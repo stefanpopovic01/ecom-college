@@ -32,7 +32,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Address'
+              $ref: '#/components/schemas/AddressRequest'
         required: true
       security:
       - jwtAuth: []
@@ -81,7 +81,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedAddress'
+              $ref: '#/components/schemas/PatchedAddressRequest'
       security:
       - jwtAuth: []
       responses:
@@ -140,7 +140,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/GoogleLogin'
+              $ref: '#/components/schemas/GoogleLoginRequest'
         required: true
       security:
       - {}
@@ -171,7 +171,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/MyTokenObtainPair'
+              $ref: '#/components/schemas/MyTokenObtainPairRequest'
         required: true
       responses:
         '200':
@@ -202,7 +202,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedUser'
+              $ref: '#/components/schemas/PatchedUserRequest'
       security:
       - jwtAuth: []
       responses:
@@ -230,7 +230,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AccountDeletionConfirm'
+              $ref: '#/components/schemas/AccountDeletionConfirmRequest'
         required: true
       security:
       - {}
@@ -263,7 +263,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ChangePassword'
+              $ref: '#/components/schemas/ChangePasswordRequest'
         required: true
       security:
       - jwtAuth: []
@@ -283,7 +283,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PasswordResetRequest'
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
         required: true
       security:
       - {}
@@ -303,7 +303,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PasswordResetConfirm'
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
         required: true
       security:
       - {}
@@ -331,7 +331,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Register'
+              $ref: '#/components/schemas/RegisterRequest'
         required: true
       security:
       - {}
@@ -354,7 +354,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/GoogleLogin'
+              $ref: '#/components/schemas/GoogleLoginRequest'
         required: true
       security:
       - {}
@@ -387,7 +387,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RefreshTokenBody'
+              $ref: '#/components/schemas/RefreshTokenBodyRequest'
       security:
       - {}
       responses:
@@ -408,7 +408,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RefreshTokenBody'
+              $ref: '#/components/schemas/RefreshTokenBodyRequest'
       responses:
         '200':
           content:
@@ -425,7 +425,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/VerifyEmail'
+              $ref: '#/components/schemas/VerifyEmailRequest'
         required: true
       security:
       - {}
@@ -493,7 +493,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AddItem'
+              $ref: '#/components/schemas/AddItemRequest'
         required: true
       security:
       - jwtAuth: []
@@ -531,7 +531,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedUpdateItem'
+              $ref: '#/components/schemas/PatchedUpdateItemRequest'
       security:
       - jwtAuth: []
       - {}
@@ -651,7 +651,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Checkout'
+              $ref: '#/components/schemas/CheckoutRequest'
         required: true
       security:
       - jwtAuth: []
@@ -701,7 +701,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CheckoutPreview'
+              $ref: '#/components/schemas/CheckoutPreviewRequest'
         required: true
       security:
       - jwtAuth: []
@@ -989,7 +989,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/StaffCategory'
+              $ref: '#/components/schemas/StaffCategoryRequest'
         required: true
       security:
       - jwtAuth: []
@@ -1048,7 +1048,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedStaffCategory'
+              $ref: '#/components/schemas/PatchedStaffCategoryRequest'
       security:
       - jwtAuth: []
       responses:
@@ -1091,7 +1091,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReorderCategories'
+              $ref: '#/components/schemas/ReorderCategoriesRequest'
         required: true
       security:
       - jwtAuth: []
@@ -1134,7 +1134,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/StaffCollection'
+              $ref: '#/components/schemas/StaffCollectionRequest'
         required: true
       security:
       - jwtAuth: []
@@ -1189,7 +1189,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedStaffCollection'
+              $ref: '#/components/schemas/PatchedStaffCollectionRequest'
       security:
       - jwtAuth: []
       responses:
@@ -1265,7 +1265,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/SetCollectionProducts'
+              $ref: '#/components/schemas/SetCollectionProductsRequest'
         required: true
       security:
       - jwtAuth: []
@@ -1289,7 +1289,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReorderCollections'
+              $ref: '#/components/schemas/ReorderCollectionsRequest'
         required: true
       security:
       - jwtAuth: []
@@ -1357,7 +1357,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/StaffDiscountCode'
+              $ref: '#/components/schemas/StaffDiscountCodeRequest'
         required: true
       security:
       - jwtAuth: []
@@ -1412,7 +1412,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedStaffDiscountCode'
+              $ref: '#/components/schemas/PatchedStaffDiscountCodeRequest'
       security:
       - jwtAuth: []
       responses:
@@ -1512,7 +1512,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/StaffImage'
+              $ref: '#/components/schemas/StaffImageRequest'
         required: true
       security:
       - jwtAuth: []
@@ -1579,7 +1579,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedStaffImage'
+              $ref: '#/components/schemas/PatchedStaffImageRequest'
       security:
       - jwtAuth: []
       responses:
@@ -1632,7 +1632,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReorderImages'
+              $ref: '#/components/schemas/ReorderImagesRequest'
         required: true
       security:
       - jwtAuth: []
@@ -1798,7 +1798,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Cancel'
+              $ref: '#/components/schemas/CancelRequest'
         required: true
       security:
       - jwtAuth: []
@@ -1829,7 +1829,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Note'
+              $ref: '#/components/schemas/NoteRequest'
       security:
       - jwtAuth: []
       responses:
@@ -1859,7 +1859,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Note'
+              $ref: '#/components/schemas/NoteRequest'
       security:
       - jwtAuth: []
       responses:
@@ -1889,7 +1889,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedUpdateDetails'
+              $ref: '#/components/schemas/PatchedUpdateDetailsRequest'
       security:
       - jwtAuth: []
       responses:
@@ -1919,7 +1919,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/FiscalReceipt'
+              $ref: '#/components/schemas/FiscalReceiptRequest'
         required: true
       security:
       - jwtAuth: []
@@ -1951,7 +1951,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Note'
+              $ref: '#/components/schemas/NoteRequest'
       security:
       - jwtAuth: []
       responses:
@@ -1981,7 +1981,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Note'
+              $ref: '#/components/schemas/NoteRequest'
       security:
       - jwtAuth: []
       responses:
@@ -2011,7 +2011,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RequiredNote'
+              $ref: '#/components/schemas/RequiredNoteRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2042,7 +2042,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Pack'
+              $ref: '#/components/schemas/PackRequest'
       security:
       - jwtAuth: []
       responses:
@@ -2072,7 +2072,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Return'
+              $ref: '#/components/schemas/ReturnRequest'
       security:
       - jwtAuth: []
       responses:
@@ -2102,7 +2102,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Ship'
+              $ref: '#/components/schemas/ShipRequest'
       security:
       - jwtAuth: []
       responses:
@@ -2223,7 +2223,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/StaffProductCreate'
+              $ref: '#/components/schemas/StaffProductCreateRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2282,7 +2282,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedStaffProductUpdate'
+              $ref: '#/components/schemas/PatchedStaffProductUpdateRequest'
       security:
       - jwtAuth: []
       responses:
@@ -2322,7 +2322,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/StaffShippingMethod'
+              $ref: '#/components/schemas/StaffShippingMethodRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2377,7 +2377,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/StaffShippingMethod'
+              $ref: '#/components/schemas/StaffShippingMethodRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2407,7 +2407,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedStaffShippingMethod'
+              $ref: '#/components/schemas/PatchedStaffShippingMethodRequest'
       security:
       - jwtAuth: []
       responses:
@@ -2445,7 +2445,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReorderShippingMethods'
+              $ref: '#/components/schemas/ReorderShippingMethodsRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2579,7 +2579,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/StaffUserDetail'
+              $ref: '#/components/schemas/StaffUserDetailRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2628,7 +2628,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedStaffUserDetail'
+              $ref: '#/components/schemas/PatchedStaffUserDetailRequest'
       security:
       - jwtAuth: []
       responses:
@@ -2749,7 +2749,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/SetGroups'
+              $ref: '#/components/schemas/SetGroupsRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2769,7 +2769,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/InviteStaff'
+              $ref: '#/components/schemas/InviteStaffRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2794,7 +2794,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/StaffVariantWrite'
+              $ref: '#/components/schemas/StaffVariantWriteRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2853,7 +2853,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedStaffVariantWrite'
+              $ref: '#/components/schemas/PatchedStaffVariantWriteRequest'
       security:
       - jwtAuth: []
       responses:
@@ -2882,7 +2882,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AdjustStock'
+              $ref: '#/components/schemas/AdjustStockRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2911,7 +2911,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReceiveStock'
+              $ref: '#/components/schemas/ReceiveStockRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2972,7 +2972,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Threshold'
+              $ref: '#/components/schemas/ThresholdRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2985,17 +2985,19 @@ paths:
           description: ''
 components:
   schemas:
-    AccountDeletionConfirm:
+    AccountDeletionConfirmRequest:
       type: object
       properties:
         uid:
           type: string
+          minLength: 1
         token:
           type: string
+          minLength: 1
       required:
       - token
       - uid
-    AddItem:
+    AddItemRequest:
       type: object
       properties:
         variant:
@@ -3060,7 +3062,49 @@ components:
       - line1
       - postal_code
       - updated_at
-    AdjustStock:
+    AddressRequest:
+      type: object
+      properties:
+        label:
+          type: string
+          maxLength: 150
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 256
+        line1:
+          type: string
+          minLength: 1
+          maxLength: 256
+        line2:
+          type: string
+          maxLength: 256
+        city:
+          type: string
+          minLength: 1
+          maxLength: 256
+        state:
+          type: string
+          maxLength: 256
+        postal_code:
+          type: string
+          minLength: 1
+          maxLength: 64
+        country:
+          $ref: '#/components/schemas/CountryEnum'
+        phone:
+          type: string
+          maxLength: 128
+        is_default_shipping:
+          type: boolean
+        is_default_billing:
+          type: boolean
+      required:
+      - city
+      - full_name
+      - line1
+      - postal_code
+    AdjustStockRequest:
       type: object
       properties:
         quantity:
@@ -3073,11 +3117,12 @@ components:
           maxLength: 500
       required:
       - quantity
-    Cancel:
+    CancelRequest:
       type: object
       properties:
         reason:
           type: string
+          minLength: 1
           maxLength: 1000
       required:
       - reason
@@ -3263,64 +3308,21 @@ components:
       - name
       - parent
       - slug
-    ChangePassword:
+    ChangePasswordRequest:
       type: object
       properties:
         old_password:
           type: string
           writeOnly: true
+          minLength: 1
         new_password:
           type: string
           writeOnly: true
+          minLength: 1
       required:
       - new_password
       - old_password
-    Checkout:
-      type: object
-      properties:
-        cart_id:
-          type: string
-          format: uuid
-        email:
-          type: string
-          format: email
-          description: Required for guests; customers default to their account email.
-        phone:
-          type: string
-          description: Required unless the account has a phone. Couriers call before
-            delivery.
-        shipping_method:
-          type: string
-          format: uuid
-        shipping_address:
-          allOf:
-          - $ref: '#/components/schemas/CheckoutAddress'
-          description: Required unless the method is in-store pickup.
-        billing_same_as_shipping:
-          type: boolean
-          default: true
-        billing_address:
-          allOf:
-          - $ref: '#/components/schemas/CheckoutAddress'
-          description: Required when billing_same_as_shipping is false, or for pickup.
-        customer_note:
-          type: string
-          default: ''
-          maxLength: 500
-        discount_code:
-          type: string
-          default: ''
-          maxLength: 50
-        expected_total:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-          description: The grand total the customer was shown (from preview).
-      required:
-      - cart_id
-      - expected_total
-      - shipping_method
-    CheckoutAddress:
+    CheckoutAddressRequest:
       type: object
       description: |-
         An address typed at checkout, stored on the order as a JSON snapshot. Not the same
@@ -3329,9 +3331,11 @@ components:
       properties:
         full_name:
           type: string
+          minLength: 1
           maxLength: 256
         line1:
           type: string
+          minLength: 1
           maxLength: 256
         line2:
           type: string
@@ -3339,9 +3343,11 @@ components:
           maxLength: 256
         city:
           type: string
+          minLength: 1
           maxLength: 256
         postal_code:
           type: string
+          minLength: 1
           maxLength: 64
         country:
           $ref: '#/components/schemas/CountryEnum'
@@ -3439,7 +3445,7 @@ components:
       - subtotal
       - tax_rate
       - tax_total
-    CheckoutPreview:
+    CheckoutPreviewRequest:
       type: object
       properties:
         cart_id:
@@ -3462,6 +3468,53 @@ components:
             maxLength: 0
       required:
       - cart_id
+      - shipping_method
+    CheckoutRequest:
+      type: object
+      properties:
+        cart_id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+          minLength: 1
+          description: Required for guests; customers default to their account email.
+        phone:
+          type: string
+          minLength: 1
+          description: Required unless the account has a phone. Couriers call before
+            delivery.
+        shipping_method:
+          type: string
+          format: uuid
+        shipping_address:
+          allOf:
+          - $ref: '#/components/schemas/CheckoutAddressRequest'
+          description: Required unless the method is in-store pickup.
+        billing_same_as_shipping:
+          type: boolean
+          default: true
+        billing_address:
+          allOf:
+          - $ref: '#/components/schemas/CheckoutAddressRequest'
+          description: Required when billing_same_as_shipping is false, or for pickup.
+        customer_note:
+          type: string
+          default: ''
+          maxLength: 500
+        discount_code:
+          type: string
+          default: ''
+          maxLength: 50
+        expected_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: The grand total the customer was shown (from preview).
+      required:
+      - cart_id
+      - expected_total
       - shipping_method
     Collection:
       type: object
@@ -4046,19 +4099,21 @@ components:
       - grand_total
       - order_number
       - order_status
-    FiscalReceipt:
+    FiscalReceiptRequest:
       type: object
       properties:
         fiscal_receipt_number:
           type: string
+          minLength: 1
           maxLength: 64
       required:
       - fiscal_receipt_number
-    GoogleLogin:
+    GoogleLoginRequest:
       type: object
       properties:
         credential:
           type: string
+          minLength: 1
       required:
       - credential
     GuestOrder:
@@ -4141,22 +4196,26 @@ components:
       - subtotal
       - tax_rate
       - tax_total
-    InviteStaff:
+    InviteStaffRequest:
       type: object
       properties:
         email:
           type: string
           format: email
+          minLength: 1
         first_name:
           type: string
+          minLength: 1
           maxLength: 150
         last_name:
           type: string
+          minLength: 1
           maxLength: 150
         groups:
           type: array
           items:
             type: string
+            minLength: 1
       required:
       - email
       - first_name
@@ -4199,19 +4258,21 @@ components:
       - quantity
       - reserved_quantity
       - sku
-    MyTokenObtainPair:
+    MyTokenObtainPairRequest:
       type: object
       properties:
         email:
           type: string
           writeOnly: true
+          minLength: 1
         password:
           type: string
           writeOnly: true
+          minLength: 1
       required:
       - email
       - password
-    Note:
+    NoteRequest:
       type: object
       description: 'confirm, pack, deliver, mark-paid, mark-refunded: an optional
         note for the timeline.'
@@ -4532,7 +4593,7 @@ components:
       - by_status
       - missing_receipt
       - total
-    Pack:
+    PackRequest:
       type: object
       description: 'confirm, pack, deliver, mark-paid, mark-refunded: an optional
         note for the timeline.'
@@ -4835,55 +4896,59 @@ components:
       required:
       - name
       - slug
-    PasswordResetConfirm:
+    PasswordResetConfirmRequest:
       type: object
       properties:
         uid:
           type: string
+          minLength: 1
         token:
           type: string
+          minLength: 1
         password:
           type: string
           writeOnly: true
+          minLength: 1
       required:
       - password
       - token
       - uid
-    PasswordResetRequest:
+    PasswordResetRequestRequest:
       type: object
       properties:
         email:
           type: string
           format: email
+          minLength: 1
       required:
       - email
-    PatchedAddress:
+    PatchedAddressRequest:
       type: object
       properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
         label:
           type: string
           maxLength: 150
         full_name:
           type: string
+          minLength: 1
           maxLength: 256
         line1:
           type: string
+          minLength: 1
           maxLength: 256
         line2:
           type: string
           maxLength: 256
         city:
           type: string
+          minLength: 1
           maxLength: 256
         state:
           type: string
           maxLength: 256
         postal_code:
           type: string
+          minLength: 1
           maxLength: 64
         country:
           $ref: '#/components/schemas/CountryEnum'
@@ -4894,26 +4959,16 @@ components:
           type: boolean
         is_default_billing:
           type: boolean
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-    PatchedStaffCategory:
+    PatchedStaffCategoryRequest:
       type: object
       properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
         name:
           type: string
+          minLength: 1
           maxLength: 128
         slug:
           type: string
+          minLength: 1
           maxLength: 128
           pattern: ^[-a-zA-Z0-9_]+$
         description:
@@ -4925,34 +4980,22 @@ components:
         image:
           type: string
           nullable: true
+          minLength: 1
           maxLength: 255
         sort_order:
           type: integer
           maximum: 2147483647
           minimum: -2147483648
-        product_count:
-          type: integer
-          readOnly: true
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-    PatchedStaffCollection:
+    PatchedStaffCollectionRequest:
       type: object
       properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
         name:
           type: string
+          minLength: 1
           maxLength: 128
         slug:
           type: string
+          minLength: 1
           maxLength: 128
           pattern: ^[-a-zA-Z0-9_]+$
         description:
@@ -4965,26 +5008,12 @@ components:
           type: integer
           maximum: 2147483647
           minimum: -2147483648
-        product_count:
-          type: integer
-          readOnly: true
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-    PatchedStaffDiscountCode:
+    PatchedStaffDiscountCodeRequest:
       type: object
       properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
         code:
           type: string
+          minLength: 1
           maxLength: 50
         description:
           type: string
@@ -5020,33 +5049,12 @@ components:
           nullable: true
         is_active:
           type: boolean
-        times_used:
-          type: integer
-          readOnly: true
-          description: 'Uses that count: cancelled orders excluded.'
-        has_been_used:
-          type: boolean
-          readOnly: true
-          description: 'Used at least once, cancelled orders included: code, type
-            and value are then fixed, and the code can''t be deleted.'
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-    PatchedStaffImage:
+    PatchedStaffImageRequest:
       type: object
       description: |-
         Attach an uploaded image (POST with `product` and the `public_id` Cloudinary returned),
         or edit one (PATCH alt_text, variant, sort_order). To replace a photo, delete and attach a new one.
       properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
         product:
           type: string
           format: uuid
@@ -5057,6 +5065,7 @@ components:
         public_id:
           type: string
           writeOnly: true
+          minLength: 1
           maxLength: 255
         alt_text:
           type: string
@@ -5064,20 +5073,18 @@ components:
         sort_order:
           type: integer
           minimum: 0
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-    PatchedStaffProductUpdate:
+    PatchedStaffProductUpdateRequest:
       type: object
       description: Edit the product itself. Variants, stock and images have their
         own endpoints.
       properties:
         name:
           type: string
+          minLength: 1
           maxLength: 255
         slug:
           type: string
+          minLength: 1
           maxLength: 128
           pattern: ^[-a-zA-Z0-9_]+$
         status:
@@ -5094,15 +5101,12 @@ components:
           maxLength: 128
         meta_description:
           type: string
-    PatchedStaffShippingMethod:
+    PatchedStaffShippingMethodRequest:
       type: object
       properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
         name:
           type: string
+          minLength: 1
           maxLength: 100
         description:
           type: string
@@ -5140,80 +5144,20 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-    PatchedStaffUserDetail:
+    PatchedStaffUserDetailRequest:
       type: object
       properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-        email:
-          type: string
-          format: email
-          readOnly: true
         first_name:
           type: string
+          minLength: 1
           maxLength: 150
         last_name:
           type: string
+          minLength: 1
           maxLength: 150
         phone:
           type: string
-        is_staff:
-          type: boolean
-          readOnly: true
-          title: Staff status
-          description: Designates whether the user can log into this admin site.
-        is_superuser:
-          type: boolean
-          readOnly: true
-          title: Superuser status
-          description: Designates that this user has all permissions without explicitly
-            assigning them.
-        is_active:
-          type: boolean
-          readOnly: true
-          title: Active
-          description: Designates whether this user should be treated as active. Unselect
-            this instead of deleting accounts.
-        groups:
-          type: array
-          items:
-            type: string
-          readOnly: true
-        email_verified_at:
-          type: string
-          format: date-time
-          readOnly: true
-          nullable: true
-        has_password:
-          type: boolean
-          readOnly: true
-        has_google:
-          type: boolean
-          readOnly: true
-        last_login:
-          type: string
-          format: date-time
-          readOnly: true
-          nullable: true
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-    PatchedStaffVariantWrite:
+    PatchedStaffVariantWriteRequest:
       type: object
       description: |-
         Create a variant for an existing product (POST, with `product` and optional starting `stock`)
@@ -5224,6 +5168,7 @@ components:
           format: uuid
         sku:
           type: string
+          minLength: 1
           maxLength: 255
         price:
           type: string
@@ -5246,60 +5191,39 @@ components:
           type: integer
           minimum: 0
           writeOnly: true
-    PatchedUpdateDetails:
+    PatchedUpdateDetailsRequest:
       type: object
       description: The customer called with a change. Send only what changes.
       properties:
         phone:
           type: string
+          minLength: 1
         shipping_address:
-          $ref: '#/components/schemas/CheckoutAddress'
+          $ref: '#/components/schemas/CheckoutAddressRequest'
         billing_address:
-          $ref: '#/components/schemas/CheckoutAddress'
+          $ref: '#/components/schemas/CheckoutAddressRequest'
         customer_note:
           type: string
           maxLength: 500
-    PatchedUpdateItem:
+    PatchedUpdateItemRequest:
       type: object
       properties:
         quantity:
           type: integer
           minimum: 1
-    PatchedUser:
+    PatchedUserRequest:
       type: object
       properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
         first_name:
           type: string
+          minLength: 1
           maxLength: 150
         last_name:
           type: string
+          minLength: 1
           maxLength: 150
-        email:
-          type: string
-          format: email
-          readOnly: true
         phone:
           type: string
-        email_verified_at:
-          type: string
-          format: date-time
-          readOnly: true
-          nullable: true
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-        has_password:
-          type: boolean
-          readOnly: true
     Payment:
       type: object
       properties:
@@ -5526,7 +5450,7 @@ components:
         * `release` - Release
         * `return` - Return
         * `correction` - Correction
-    ReceiveStock:
+    ReceiveStockRequest:
       type: object
       properties:
         quantity:
@@ -5539,27 +5463,32 @@ components:
           maxLength: 500
       required:
       - quantity
-    RefreshTokenBody:
+    RefreshTokenBodyRequest:
       type: object
       properties:
         refresh:
           type: string
+          minLength: 1
           description: Only for clients without cookies.
-    Register:
+    RegisterRequest:
       type: object
       properties:
         first_name:
           type: string
+          minLength: 1
           maxLength: 150
         last_name:
           type: string
+          minLength: 1
           maxLength: 150
         email:
           type: string
           format: email
+          minLength: 1
         password:
           type: string
           writeOnly: true
+          minLength: 1
         phone:
           type: string
       required:
@@ -5567,7 +5496,7 @@ components:
       - first_name
       - last_name
       - password
-    ReorderCategories:
+    ReorderCategoriesRequest:
       type: object
       properties:
         parent:
@@ -5585,7 +5514,7 @@ components:
       required:
       - category_ids
       - parent
-    ReorderCollections:
+    ReorderCollectionsRequest:
       type: object
       properties:
         collection_ids:
@@ -5596,7 +5525,7 @@ components:
           description: Every collection, in the new order.
       required:
       - collection_ids
-    ReorderImages:
+    ReorderImagesRequest:
       type: object
       properties:
         product:
@@ -5611,7 +5540,7 @@ components:
       required:
       - image_ids
       - product
-    ReorderShippingMethods:
+    ReorderShippingMethodsRequest:
       type: object
       properties:
         method_ids:
@@ -5623,15 +5552,16 @@ components:
             order.
       required:
       - method_ids
-    RequiredNote:
+    RequiredNoteRequest:
       type: object
       properties:
         note:
           type: string
+          minLength: 1
           maxLength: 1000
       required:
       - note
-    Return:
+    ReturnRequest:
       type: object
       description: 'confirm, pack, deliver, mark-paid, mark-refunded: an optional
         note for the timeline.'
@@ -5644,7 +5574,7 @@ components:
           type: boolean
           default: true
           description: False if the goods came back damaged.
-    SetCollectionProducts:
+    SetCollectionProductsRequest:
       type: object
       properties:
         product_ids:
@@ -5656,16 +5586,17 @@ components:
             order. Replaces the current list.
       required:
       - product_ids
-    SetGroups:
+    SetGroupsRequest:
       type: object
       properties:
         groups:
           type: array
           items:
             type: string
+            minLength: 1
       required:
       - groups
-    Ship:
+    ShipRequest:
       type: object
       description: 'confirm, pack, deliver, mark-paid, mark-refunded: an optional
         note for the timeline.'
@@ -5870,6 +5801,36 @@ components:
       required:
       - id
       - name
+    StaffCategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 128
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+        parent:
+          type: string
+          format: uuid
+          nullable: true
+        image:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 255
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+      required:
+      - name
+      - slug
     StaffCollection:
       type: object
       properties:
@@ -5954,6 +5915,31 @@ components:
       - image
       - name
       - slug
+    StaffCollectionRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 128
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+        is_active:
+          type: boolean
+        show_on_home:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+      required:
+      - name
+      - slug
     StaffDiscountCode:
       type: object
       properties:
@@ -6023,6 +6009,50 @@ components:
       - times_used
       - type
       - updated_at
+    StaffDiscountCodeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 50
+        description:
+          type: string
+          maxLength: 255
+        type:
+          $ref: '#/components/schemas/StaffDiscountCodeTypeEnum'
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        min_order_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        starts_at:
+          type: string
+          format: date-time
+          nullable: true
+        ends_at:
+          type: string
+          format: date-time
+          nullable: true
+        usage_limit:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+          nullable: true
+        usage_limit_per_email:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+          nullable: true
+        is_active:
+          type: boolean
+      required:
+      - code
+      - type
     StaffDiscountCodeTypeEnum:
       enum:
       - percentage
@@ -6050,10 +6080,6 @@ components:
           type: string
           format: uuid
           nullable: true
-        public_id:
-          type: string
-          writeOnly: true
-          maxLength: 255
         alt_text:
           type: string
           maxLength: 255
@@ -6067,6 +6093,32 @@ components:
       required:
       - created_at
       - id
+      - product
+    StaffImageRequest:
+      type: object
+      description: |-
+        Attach an uploaded image (POST with `product` and the `public_id` Cloudinary returned),
+        or edit one (PATCH alt_text, variant, sort_order). To replace a photo, delete and attach a new one.
+      properties:
+        product:
+          type: string
+          format: uuid
+        variant:
+          type: string
+          format: uuid
+          nullable: true
+        public_id:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 255
+        alt_text:
+          type: string
+          maxLength: 255
+        sort_order:
+          type: integer
+          minimum: 0
+      required:
       - product
       - public_id
     StaffMe:
@@ -6288,14 +6340,16 @@ components:
       - order_number
       - phone
       - shipping_method_name
-    StaffProductCreate:
+    StaffProductCreateRequest:
       type: object
       properties:
         name:
           type: string
+          minLength: 1
           maxLength: 255
         slug:
           type: string
+          minLength: 1
           maxLength: 128
           pattern: ^[-a-zA-Z0-9_]+$
         status:
@@ -6315,7 +6369,7 @@ components:
         variants:
           type: array
           items:
-            $ref: '#/components/schemas/VariantInput'
+            $ref: '#/components/schemas/VariantInputRequest'
       required:
       - name
       - slug
@@ -6515,6 +6569,52 @@ components:
       - name
       - price
       - updated_at
+    StaffShippingMethodRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 255
+        estimated_days_min:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        estimated_days_max:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        free_over:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Free when the cart subtotal is at least this much. Empty =
+            never free.
+        requires_address:
+          type: boolean
+        courier:
+          allOf:
+          - $ref: '#/components/schemas/CourierEnum'
+          default: manual
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - name
+      - price
     StaffStockProduct:
       type: object
       properties:
@@ -6671,6 +6771,22 @@ components:
       - last_login
       - last_name
       - updated_at
+    StaffUserDetailRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        last_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        phone:
+          type: string
+      required:
+      - first_name
+      - last_name
     StaffUserList:
       type: object
       properties:
@@ -6798,7 +6914,7 @@ components:
       - quantity
       - reserved_quantity
       - sku
-    StaffVariantWrite:
+    StaffVariantWriteRequest:
       type: object
       description: |-
         Create a variant for an existing product (POST, with `product` and optional starting `stock`)
@@ -6809,6 +6925,7 @@ components:
           format: uuid
         sku:
           type: string
+          minLength: 1
           maxLength: 255
         price:
           type: string
@@ -6877,7 +6994,7 @@ components:
       - quantity_after
       - reason
       - reserved_after
-    Threshold:
+    ThresholdRequest:
       type: object
       properties:
         low_stock_threshold:
@@ -7047,12 +7164,13 @@ components:
       - low_stock
       - price
       - sku
-    VariantInput:
+    VariantInputRequest:
       type: object
       description: One variant in the create-product request.
       properties:
         sku:
           type: string
+          minLength: 1
           maxLength: 255
         price:
           type: string
@@ -7080,13 +7198,15 @@ components:
       required:
       - price
       - sku
-    VerifyEmail:
+    VerifyEmailRequest:
       type: object
       properties:
         uid:
           type: string
+          minLength: 1
         token:
           type: string
+          minLength: 1
       required:
       - token
       - uid

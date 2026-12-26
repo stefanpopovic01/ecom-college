@@ -5,9 +5,9 @@ import { ApiError } from "../lib/api/query";
 import type { components } from "../lib/api/schema";
 
 export type UserRow = components["schemas"]["StaffUserList"];
-export type Invite = components["schemas"]["InviteStaff"];
+export type Invite = components["schemas"]["InviteStaffRequest"];
 export type UserDetail = components["schemas"]["StaffUserDetail"];
-export type UserChanges = components["schemas"]["PatchedStaffUserDetail"];
+export type UserChanges = components["schemas"]["PatchedStaffUserDetailRequest"];
 
 /** What the list shows: the tab (staff or customers), the search box and the page. */
 export type UserFilters = { staff: boolean; search: string; page: number };

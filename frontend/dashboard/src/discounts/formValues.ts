@@ -5,7 +5,7 @@
 import { ApiError } from "../lib/api/query";
 
 import { fromLocalInput, toLocalInput } from "./codes";
-import type { DiscountChanges, DiscountCode, DiscountType } from "./queries";
+import type { DiscountChanges, DiscountCode, DiscountType, NewDiscountCode } from "./queries";
 
 export type DiscountFormValues = {
   code: string;
@@ -54,7 +54,7 @@ export function formValues(code: DiscountCode): DiscountFormValues {
 }
 
 /** The values as the API takes them. Empty means "none" (null), never 0. */
-export function toApi(values: DiscountFormValues): DiscountChanges {
+export function toApi(values: DiscountFormValues): NewDiscountCode {
   const limit = (text: string) => (text.trim() === "" ? null : Number(text));
   return {
     code: values.code.trim().toUpperCase(),

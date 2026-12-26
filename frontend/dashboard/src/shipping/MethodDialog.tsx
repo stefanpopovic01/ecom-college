@@ -10,6 +10,7 @@ import {
   useCreateShippingMethod,
   useUpdateShippingMethod,
   type MethodChanges,
+  type NewMethod,
   type ShippingMethod,
 } from "./queries";
 import pageStyles from "./Shipping.module.css";
@@ -46,7 +47,7 @@ function initialValues(method: ShippingMethod | null): Values {
 }
 
 /** The values as the API takes them. Empty means "none" (null), never 0. */
-function toApi(values: Values): MethodChanges {
+function toApi(values: Values): NewMethod {
   const days = (text: string) => (text.trim() === "" ? null : Number(text));
   return {
     name: values.name.trim(),

@@ -5,7 +5,7 @@ import { ApiError } from "../lib/api/query";
 import type { components } from "../lib/api/schema";
 
 export type Collection = components["schemas"]["StaffCollection"];
-export type CollectionChanges = components["schemas"]["PatchedStaffCollection"];
+export type CollectionChanges = components["schemas"]["PatchedStaffCollectionRequest"];
 export type NewCollection = Pick<
   Collection,
   "name" | "slug" | "description" | "is_active" | "show_on_home" | "sort_order"
@@ -72,9 +72,7 @@ export function useCreateCollection() {
   return useMutation({
     mutationFn: async (collection: NewCollection) => {
       const { data, response, error } = await api.POST("/api/staff/collections/", {
-        // The schema uses one type for the request and the answer, so it lists id, count and
-        // dates as required here too. The server sets them and ignores them if sent.
-        body: collection as Collection,
+        body: collection,
       });
       if (!data) throw new ApiError(response.status, error);
       return data;

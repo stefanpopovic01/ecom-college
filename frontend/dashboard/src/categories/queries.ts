@@ -5,7 +5,7 @@ import { ApiError } from "../lib/api/query";
 import type { components } from "../lib/api/schema";
 import type { Category } from "../products/categories";
 
-export type CategoryChanges = components["schemas"]["PatchedStaffCategory"];
+export type CategoryChanges = components["schemas"]["PatchedStaffCategoryRequest"];
 export type NewCategory = Pick<Category, "name" | "slug" | "description" | "parent" | "image" | "sort_order">;
 
 /**
@@ -22,9 +22,7 @@ export function useCreateCategory() {
   return useMutation({
     mutationFn: async (category: NewCategory) => {
       const { data, response, error } = await api.POST("/api/staff/categories/", {
-        // The schema uses one type for the request and the answer, so it lists id, counts and
-        // dates as required here too. The server sets them and ignores them if sent.
-        body: category as Category,
+        body: category,
       });
       if (!data) throw new ApiError(response.status, error);
       return data;

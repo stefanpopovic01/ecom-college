@@ -6,22 +6,11 @@ import type { components } from "../lib/api/schema";
 
 export type ShippingMethod = components["schemas"]["StaffShippingMethod"];
 export type Courier = components["schemas"]["Courier"];
-/** What the form sends: the editable fields, any of them. */
-export type MethodChanges = Partial<
-  Pick<
-    ShippingMethod,
-    | "name"
-    | "description"
-    | "estimated_days_min"
-    | "estimated_days_max"
-    | "price"
-    | "free_over"
-    | "requires_address"
-    | "courier"
-    | "is_active"
-    | "sort_order"
-  >
->;
+export type NewMethod = components["schemas"]["StaffShippingMethodRequest"];
+/** A PATCH: any of the editable fields. Partial because the generated type keeps courier
+ * required (it has a default, and openapi-typescript treats a field with a default as always
+ * present, even in a request). */
+export type MethodChanges = Partial<NewMethod>;
 
 /** Every method, switched-off ones included, in checkout's order (not paged: a shop has a few). */
 export function useShippingMethods() {
@@ -55,11 +44,9 @@ function methodsChanged(queryClient: QueryClient) {
 export function useCreateShippingMethod() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (method: MethodChanges) => {
+    mutationFn: async (method: NewMethod) => {
       const { data, response, error } = await api.POST("/api/staff/shipping-methods/", {
-        // The schema uses one type for the request and the answer, so it lists id and dates
-        // as required here too. The server sets them and ignores them if sent.
-        body: method as ShippingMethod,
+        body: method,
       });
       if (!data) throw new ApiError(response.status, error);
       return data;
@@ -74,9 +61,8 @@ export function useUpdateShippingMethod() {
     mutationFn: async ({ id, changes }: { id: string; changes: MethodChanges }) => {
       const { data, response, error } = await api.PATCH("/api/staff/shipping-methods/{id}/", {
         params: { path: { id } },
-        // The schema marks courier as required even here (it has a default, and requests and
-        // answers share one type). A PATCH needs only what changed; the server allows that.
-        body: changes as components["schemas"]["PatchedStaffShippingMethod"],
+        // The one cast left: see MethodChanges. The server takes a PATCH without courier.
+        body: changes as components["schemas"]["PatchedStaffShippingMethodRequest"],
       });
       if (!data) throw new ApiError(response.status, error);
       return data;

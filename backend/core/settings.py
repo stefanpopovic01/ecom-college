@@ -278,6 +278,10 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "Shop API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # A separate "...Request" type for what a client may send: without it a serializer has one
+    # type for both directions, so the frontends' types demanded id, created_at and other
+    # read-only fields in request bodies, and write-only ones (an image's public_id) were missing.
+    "COMPONENT_SPLIT_REQUEST": True,
     "ENUM_NAME_OVERRIDES": {
         "ProductStatusEnum": "catalog.models.Product.Status",
         "OrderStatusEnum": "orders.models.Order.Status",

@@ -3,7 +3,6 @@ import { ApiError } from "../lib/api/query";
 import type { components } from "../lib/api/schema";
 
 type UploadSignature = components["schemas"]["UploadSignature"];
-type StaffImage = components["schemas"]["StaffImage"];
 
 /** The API's limit per product (ProductImage.MAX_PER_PRODUCT). */
 export const MAX_PHOTOS = 10;
@@ -58,9 +57,7 @@ export async function addPhoto(productId: string, file: File, signature: UploadS
   const publicId = await uploadToCloudinary(file, signature);
 
   const { data, response } = await api.POST("/api/staff/images/", {
-    // The schema uses one type for the request and the answer, so it lists id and
-    // created_at as required here too. The server sets them and ignores them if sent.
-    body: { product: productId, public_id: publicId } as StaffImage,
+    body: { product: productId, public_id: publicId },
   });
   if (!data) {
     throw new Error(

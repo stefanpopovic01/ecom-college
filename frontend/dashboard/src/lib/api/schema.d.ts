@@ -1701,11 +1701,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        AccountDeletionConfirm: {
+        AccountDeletionConfirmRequest: {
             uid: string;
             token: string;
         };
-        AddItem: {
+        AddItemRequest: {
             /** Format: uuid */
             variant: string;
             /** @default 1 */
@@ -1730,13 +1730,26 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
-        AdjustStock: {
+        AddressRequest: {
+            label?: string;
+            full_name: string;
+            line1: string;
+            line2?: string;
+            city: string;
+            state?: string;
+            postal_code: string;
+            country?: components["schemas"]["CountryEnum"];
+            phone?: string;
+            is_default_shipping?: boolean;
+            is_default_billing?: boolean;
+        };
+        AdjustStockRequest: {
             /** @description The real count on the shelf. */
             quantity: number;
             /** @default  */
             note: string;
         };
-        Cancel: {
+        CancelRequest: {
             reason: string;
         };
         /** @description The cart as the customer sees it: always current prices, plus any problems to fix before checkout. */
@@ -1805,44 +1818,16 @@ export interface components {
             slug: string;
             readonly parent: components["schemas"]["ParentCategory"];
         };
-        ChangePassword: {
+        ChangePasswordRequest: {
             old_password: string;
             new_password: string;
-        };
-        Checkout: {
-            /** Format: uuid */
-            cart_id: string;
-            /**
-             * Format: email
-             * @description Required for guests; customers default to their account email.
-             */
-            email?: string;
-            /** @description Required unless the account has a phone. Couriers call before delivery. */
-            phone?: string;
-            /** Format: uuid */
-            shipping_method: string;
-            /** @description Required unless the method is in-store pickup. */
-            shipping_address?: components["schemas"]["CheckoutAddress"];
-            /** @default true */
-            billing_same_as_shipping: boolean;
-            /** @description Required when billing_same_as_shipping is false, or for pickup. */
-            billing_address?: components["schemas"]["CheckoutAddress"];
-            /** @default  */
-            customer_note: string;
-            /** @default  */
-            discount_code: string;
-            /**
-             * Format: decimal
-             * @description The grand total the customer was shown (from preview).
-             */
-            expected_total: string;
         };
         /**
          * @description An address typed at checkout, stored on the order as a JSON snapshot. Not the same
          *     thing as a saved address (accounts.AddressSerializer, with label, phone and default
          *     flags): different names, so the API schema keeps them as two components.
          */
-        CheckoutAddress: {
+        CheckoutAddressRequest: {
             full_name: string;
             line1: string;
             /** @default  */
@@ -1885,7 +1870,7 @@ export interface components {
             readonly created_at: string;
             readonly guest_token: string | null;
         };
-        CheckoutPreview: {
+        CheckoutPreviewRequest: {
             /** Format: uuid */
             cart_id: string;
             /** Format: uuid */
@@ -1894,6 +1879,34 @@ export interface components {
             discount_code: string;
             /** @description If known, the per-customer limit of the code is checked too. */
             email?: string;
+        };
+        CheckoutRequest: {
+            /** Format: uuid */
+            cart_id: string;
+            /**
+             * Format: email
+             * @description Required for guests; customers default to their account email.
+             */
+            email?: string;
+            /** @description Required unless the account has a phone. Couriers call before delivery. */
+            phone?: string;
+            /** Format: uuid */
+            shipping_method: string;
+            /** @description Required unless the method is in-store pickup. */
+            shipping_address?: components["schemas"]["CheckoutAddressRequest"];
+            /** @default true */
+            billing_same_as_shipping: boolean;
+            /** @description Required when billing_same_as_shipping is false, or for pickup. */
+            billing_address?: components["schemas"]["CheckoutAddressRequest"];
+            /** @default  */
+            customer_note: string;
+            /** @default  */
+            discount_code: string;
+            /**
+             * Format: decimal
+             * @description The grand total the customer was shown (from preview).
+             */
+            expected_total: string;
         };
         Collection: {
             /** Format: uuid */
@@ -2184,10 +2197,10 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
-        FiscalReceipt: {
+        FiscalReceiptRequest: {
             fiscal_receipt_number: string;
         };
-        GoogleLogin: {
+        GoogleLoginRequest: {
             credential: string;
         };
         /**
@@ -2225,7 +2238,7 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
-        InviteStaff: {
+        InviteStaffRequest: {
             /** Format: email */
             email: string;
             first_name: string;
@@ -2244,12 +2257,12 @@ export interface components {
             readonly available: number;
             readonly low_stock_threshold: number;
         };
-        MyTokenObtainPair: {
+        MyTokenObtainPairRequest: {
             email: string;
             password: string;
         };
         /** @description confirm, pack, deliver, mark-paid, mark-refunded: an optional note for the timeline. */
-        Note: {
+        NoteRequest: {
             /** @default  */
             note: string;
         };
@@ -2383,7 +2396,7 @@ export interface components {
             by_status: components["schemas"]["OrderStatusCounts"];
         };
         /** @description confirm, pack, deliver, mark-paid, mark-refunded: an optional note for the timeline. */
-        Pack: {
+        PackRequest: {
             /** @default  */
             note: string;
             /**
@@ -2576,18 +2589,16 @@ export interface components {
             name: string;
             slug: string;
         };
-        PasswordResetConfirm: {
+        PasswordResetConfirmRequest: {
             uid: string;
             token: string;
             password: string;
         };
-        PasswordResetRequest: {
+        PasswordResetRequestRequest: {
             /** Format: email */
             email: string;
         };
-        PatchedAddress: {
-            /** Format: uuid */
-            readonly id?: string;
+        PatchedAddressRequest: {
             label?: string;
             full_name?: string;
             line1?: string;
@@ -2599,14 +2610,8 @@ export interface components {
             phone?: string;
             is_default_shipping?: boolean;
             is_default_billing?: boolean;
-            /** Format: date-time */
-            readonly created_at?: string;
-            /** Format: date-time */
-            readonly updated_at?: string;
         };
-        PatchedStaffCategory: {
-            /** Format: uuid */
-            readonly id?: string;
+        PatchedStaffCategoryRequest: {
             name?: string;
             slug?: string;
             description?: string;
@@ -2614,30 +2619,16 @@ export interface components {
             parent?: string | null;
             image?: string | null;
             sort_order?: number;
-            readonly product_count?: number;
-            /** Format: date-time */
-            readonly created_at?: string;
-            /** Format: date-time */
-            readonly updated_at?: string;
         };
-        PatchedStaffCollection: {
-            /** Format: uuid */
-            readonly id?: string;
+        PatchedStaffCollectionRequest: {
             name?: string;
             slug?: string;
             description?: string;
             is_active?: boolean;
             show_on_home?: boolean;
             sort_order?: number;
-            readonly product_count?: number;
-            /** Format: date-time */
-            readonly created_at?: string;
-            /** Format: date-time */
-            readonly updated_at?: string;
         };
-        PatchedStaffDiscountCode: {
-            /** Format: uuid */
-            readonly id?: string;
+        PatchedStaffDiscountCodeRequest: {
             code?: string;
             description?: string;
             type?: components["schemas"]["StaffDiscountCodeTypeEnum"];
@@ -2652,22 +2643,12 @@ export interface components {
             usage_limit?: number | null;
             usage_limit_per_email?: number | null;
             is_active?: boolean;
-            /** @description Uses that count: cancelled orders excluded. */
-            readonly times_used?: number;
-            /** @description Used at least once, cancelled orders included: code, type and value are then fixed, and the code can't be deleted. */
-            readonly has_been_used?: boolean;
-            /** Format: date-time */
-            readonly created_at?: string;
-            /** Format: date-time */
-            readonly updated_at?: string;
         };
         /**
          * @description Attach an uploaded image (POST with `product` and the `public_id` Cloudinary returned),
          *     or edit one (PATCH alt_text, variant, sort_order). To replace a photo, delete and attach a new one.
          */
-        PatchedStaffImage: {
-            /** Format: uuid */
-            readonly id?: string;
+        PatchedStaffImageRequest: {
             /** Format: uuid */
             product?: string;
             /** Format: uuid */
@@ -2675,11 +2656,9 @@ export interface components {
             public_id?: string;
             alt_text?: string;
             sort_order?: number;
-            /** Format: date-time */
-            readonly created_at?: string;
         };
         /** @description Edit the product itself. Variants, stock and images have their own endpoints. */
-        PatchedStaffProductUpdate: {
+        PatchedStaffProductUpdateRequest: {
             name?: string;
             slug?: string;
             status?: components["schemas"]["ProductStatusEnum"];
@@ -2690,9 +2669,7 @@ export interface components {
             meta_title?: string;
             meta_description?: string;
         };
-        PatchedStaffShippingMethod: {
-            /** Format: uuid */
-            readonly id?: string;
+        PatchedStaffShippingMethodRequest: {
             name?: string;
             description?: string;
             estimated_days_min?: number | null;
@@ -2709,51 +2686,17 @@ export interface components {
             courier: components["schemas"]["CourierEnum"];
             is_active?: boolean;
             sort_order?: number;
-            /** Format: date-time */
-            readonly created_at?: string;
-            /** Format: date-time */
-            readonly updated_at?: string;
         };
-        PatchedStaffUserDetail: {
-            /** Format: uuid */
-            readonly id?: string;
-            /** Format: email */
-            readonly email?: string;
+        PatchedStaffUserDetailRequest: {
             first_name?: string;
             last_name?: string;
             phone?: string;
-            /**
-             * Staff status
-             * @description Designates whether the user can log into this admin site.
-             */
-            readonly is_staff?: boolean;
-            /**
-             * Superuser status
-             * @description Designates that this user has all permissions without explicitly assigning them.
-             */
-            readonly is_superuser?: boolean;
-            /**
-             * Active
-             * @description Designates whether this user should be treated as active. Unselect this instead of deleting accounts.
-             */
-            readonly is_active?: boolean;
-            readonly groups?: string[];
-            /** Format: date-time */
-            readonly email_verified_at?: string | null;
-            readonly has_password?: boolean;
-            readonly has_google?: boolean;
-            /** Format: date-time */
-            readonly last_login?: string | null;
-            /** Format: date-time */
-            readonly created_at?: string;
-            /** Format: date-time */
-            readonly updated_at?: string;
         };
         /**
          * @description Create a variant for an existing product (POST, with `product` and optional starting `stock`)
          *     or edit one (PATCH). Stock can't be changed here: use the stock endpoints, so it's logged.
          */
-        PatchedStaffVariantWrite: {
+        PatchedStaffVariantWriteRequest: {
             /** Format: uuid */
             product?: string;
             sku?: string;
@@ -2767,30 +2710,19 @@ export interface components {
             stock?: number;
         };
         /** @description The customer called with a change. Send only what changes. */
-        PatchedUpdateDetails: {
+        PatchedUpdateDetailsRequest: {
             phone?: string;
-            shipping_address?: components["schemas"]["CheckoutAddress"];
-            billing_address?: components["schemas"]["CheckoutAddress"];
+            shipping_address?: components["schemas"]["CheckoutAddressRequest"];
+            billing_address?: components["schemas"]["CheckoutAddressRequest"];
             customer_note?: string;
         };
-        PatchedUpdateItem: {
+        PatchedUpdateItemRequest: {
             quantity?: number;
         };
-        PatchedUser: {
-            /** Format: uuid */
-            readonly id?: string;
+        PatchedUserRequest: {
             first_name?: string;
             last_name?: string;
-            /** Format: email */
-            readonly email?: string;
             phone?: string;
-            /** Format: date-time */
-            readonly email_verified_at?: string | null;
-            /** Format: date-time */
-            readonly created_at?: string;
-            /** Format: date-time */
-            readonly updated_at?: string;
-            readonly has_password?: boolean;
         };
         Payment: {
             /** Format: uuid */
@@ -2886,17 +2818,17 @@ export interface components {
          * @enum {string}
          */
         ReasonEnum: "received" | "sale" | "reservation" | "release" | "return" | "correction";
-        ReceiveStock: {
+        ReceiveStockRequest: {
             /** @description Units that arrived. */
             quantity: number;
             /** @default  */
             note: string;
         };
-        RefreshTokenBody: {
+        RefreshTokenBodyRequest: {
             /** @description Only for clients without cookies. */
             refresh?: string;
         };
-        Register: {
+        RegisterRequest: {
             first_name: string;
             last_name: string;
             /** Format: email */
@@ -2904,7 +2836,7 @@ export interface components {
             password: string;
             phone?: string;
         };
-        ReorderCategories: {
+        ReorderCategoriesRequest: {
             /**
              * Format: uuid
              * @description The level being reordered: its parent's id, or null for the top level.
@@ -2913,25 +2845,25 @@ export interface components {
             /** @description Every category at that level, in the new order. */
             category_ids: string[];
         };
-        ReorderCollections: {
+        ReorderCollectionsRequest: {
             /** @description Every collection, in the new order. */
             collection_ids: string[];
         };
-        ReorderImages: {
+        ReorderImagesRequest: {
             /** Format: uuid */
             product: string;
             /** @description All of the product's image ids, in the new order. */
             image_ids: string[];
         };
-        ReorderShippingMethods: {
+        ReorderShippingMethodsRequest: {
             /** @description Every shipping method, switched-off ones included, in the new order. */
             method_ids: string[];
         };
-        RequiredNote: {
+        RequiredNoteRequest: {
             note: string;
         };
         /** @description confirm, pack, deliver, mark-paid, mark-refunded: an optional note for the timeline. */
-        Return: {
+        ReturnRequest: {
             /** @default  */
             note: string;
             /**
@@ -2940,15 +2872,15 @@ export interface components {
              */
             restock: boolean;
         };
-        SetCollectionProducts: {
+        SetCollectionProductsRequest: {
             /** @description Every product that should be in the collection, in display order. Replaces the current list. */
             product_ids: string[];
         };
-        SetGroups: {
+        SetGroupsRequest: {
             groups: string[];
         };
         /** @description confirm, pack, deliver, mark-paid, mark-refunded: an optional note for the timeline. */
-        Ship: {
+        ShipRequest: {
             /** @default  */
             note: string;
             /** @default  */
@@ -3029,6 +2961,15 @@ export interface components {
             readonly id: string;
             name: string;
         };
+        StaffCategoryRequest: {
+            name: string;
+            slug: string;
+            description?: string;
+            /** Format: uuid */
+            parent?: string | null;
+            image?: string | null;
+            sort_order?: number;
+        };
         StaffCollection: {
             /** Format: uuid */
             readonly id: string;
@@ -3061,6 +3002,14 @@ export interface components {
             status?: components["schemas"]["ProductStatusEnum"];
             readonly image: string | null;
         };
+        StaffCollectionRequest: {
+            name: string;
+            slug: string;
+            description?: string;
+            is_active?: boolean;
+            show_on_home?: boolean;
+            sort_order?: number;
+        };
         StaffDiscountCode: {
             /** Format: uuid */
             readonly id: string;
@@ -3087,6 +3036,22 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
+        StaffDiscountCodeRequest: {
+            code: string;
+            description?: string;
+            type: components["schemas"]["StaffDiscountCodeTypeEnum"];
+            /** Format: decimal */
+            value?: string;
+            /** Format: decimal */
+            min_order_amount?: string | null;
+            /** Format: date-time */
+            starts_at?: string | null;
+            /** Format: date-time */
+            ends_at?: string | null;
+            usage_limit?: number | null;
+            usage_limit_per_email?: number | null;
+            is_active?: boolean;
+        };
         /**
          * @description * `percentage` - Percentage
          *     * `fixed_amount` - Fixed amount
@@ -3105,11 +3070,23 @@ export interface components {
             product: string;
             /** Format: uuid */
             variant?: string | null;
-            public_id: string;
             alt_text?: string;
             sort_order?: number;
             /** Format: date-time */
             readonly created_at: string;
+        };
+        /**
+         * @description Attach an uploaded image (POST with `product` and the `public_id` Cloudinary returned),
+         *     or edit one (PATCH alt_text, variant, sort_order). To replace a photo, delete and attach a new one.
+         */
+        StaffImageRequest: {
+            /** Format: uuid */
+            product: string;
+            /** Format: uuid */
+            variant?: string | null;
+            public_id: string;
+            alt_text?: string;
+            sort_order?: number;
         };
         StaffMe: {
             /** Format: uuid */
@@ -3189,7 +3166,7 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
-        StaffProductCreate: {
+        StaffProductCreateRequest: {
             name: string;
             slug: string;
             status?: components["schemas"]["ProductStatusEnum"];
@@ -3199,7 +3176,7 @@ export interface components {
             attributes?: unknown;
             meta_title?: string;
             meta_description?: string;
-            variants: components["schemas"]["VariantInput"][];
+            variants: components["schemas"]["VariantInputRequest"][];
         };
         StaffProductDetail: {
             /** Format: uuid */
@@ -3269,6 +3246,24 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
+        StaffShippingMethodRequest: {
+            name: string;
+            description?: string;
+            estimated_days_min?: number | null;
+            estimated_days_max?: number | null;
+            /** Format: decimal */
+            price: string;
+            /**
+             * Format: decimal
+             * @description Free when the cart subtotal is at least this much. Empty = never free.
+             */
+            free_over?: string | null;
+            requires_address?: boolean;
+            /** @default manual */
+            courier: components["schemas"]["CourierEnum"];
+            is_active?: boolean;
+            sort_order?: number;
+        };
         StaffStockProduct: {
             /** Format: uuid */
             readonly id: string;
@@ -3332,6 +3327,11 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
+        StaffUserDetailRequest: {
+            first_name: string;
+            last_name: string;
+            phone?: string;
+        };
         StaffUserList: {
             /** Format: uuid */
             readonly id: string;
@@ -3386,7 +3386,7 @@ export interface components {
          * @description Create a variant for an existing product (POST, with `product` and optional starting `stock`)
          *     or edit one (PATCH). Stock can't be changed here: use the stock endpoints, so it's logged.
          */
-        StaffVariantWrite: {
+        StaffVariantWriteRequest: {
             /** Format: uuid */
             product: string;
             sku: string;
@@ -3412,7 +3412,7 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
-        Threshold: {
+        ThresholdRequest: {
             /** @description Warn when this many or fewer can still be sold. 0: only when sold out. */
             low_stock_threshold: number;
         };
@@ -3483,7 +3483,7 @@ export interface components {
             readonly low_stock: boolean;
         };
         /** @description One variant in the create-product request. */
-        VariantInput: {
+        VariantInputRequest: {
             sku: string;
             /** Format: decimal */
             price: string;
@@ -3498,7 +3498,7 @@ export interface components {
             /** @default 0 */
             stock: number;
         };
-        VerifyEmail: {
+        VerifyEmailRequest: {
             uid: string;
             token: string;
         };
@@ -3542,7 +3542,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Address"];
+                "application/json": components["schemas"]["AddressRequest"];
             };
         };
         responses: {
@@ -3611,7 +3611,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedAddress"];
+                "application/json": components["schemas"]["PatchedAddressRequest"];
             };
         };
         responses: {
@@ -3653,7 +3653,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["GoogleLogin"];
+                "application/json": components["schemas"]["GoogleLoginRequest"];
             };
         };
         responses: {
@@ -3676,7 +3676,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MyTokenObtainPair"];
+                "application/json": components["schemas"]["MyTokenObtainPairRequest"];
             };
         };
         responses: {
@@ -3736,7 +3736,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedUser"];
+                "application/json": components["schemas"]["PatchedUserRequest"];
             };
         };
         responses: {
@@ -3759,7 +3759,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AccountDeletionConfirm"];
+                "application/json": components["schemas"]["AccountDeletionConfirmRequest"];
             };
         };
         responses: {
@@ -3807,7 +3807,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ChangePassword"];
+                "application/json": components["schemas"]["ChangePasswordRequest"];
             };
         };
         responses: {
@@ -3830,7 +3830,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PasswordResetRequest"];
+                "application/json": components["schemas"]["PasswordResetRequestRequest"];
             };
         };
         responses: {
@@ -3853,7 +3853,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PasswordResetConfirm"];
+                "application/json": components["schemas"]["PasswordResetConfirmRequest"];
             };
         };
         responses: {
@@ -3876,7 +3876,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Register"];
+                "application/json": components["schemas"]["RegisterRequest"];
             };
         };
         responses: {
@@ -3899,7 +3899,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["GoogleLogin"];
+                "application/json": components["schemas"]["GoogleLoginRequest"];
             };
         };
         responses: {
@@ -3930,7 +3930,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["RefreshTokenBody"];
+                "application/json": components["schemas"]["RefreshTokenBodyRequest"];
             };
         };
         responses: {
@@ -3953,7 +3953,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["RefreshTokenBody"];
+                "application/json": components["schemas"]["RefreshTokenBodyRequest"];
             };
         };
         responses: {
@@ -3976,7 +3976,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["VerifyEmail"];
+                "application/json": components["schemas"]["VerifyEmailRequest"];
             };
         };
         responses: {
@@ -4050,7 +4050,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AddItem"];
+                "application/json": components["schemas"]["AddItemRequest"];
             };
         };
         responses: {
@@ -4108,7 +4108,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedUpdateItem"];
+                "application/json": components["schemas"]["PatchedUpdateItemRequest"];
             };
         };
         responses: {
@@ -4203,7 +4203,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Checkout"];
+                "application/json": components["schemas"]["CheckoutRequest"];
             };
         };
         responses: {
@@ -4266,7 +4266,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CheckoutPreview"];
+                "application/json": components["schemas"]["CheckoutPreviewRequest"];
             };
         };
         responses: {
@@ -4538,7 +4538,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffCategory"];
+                "application/json": components["schemas"]["StaffCategoryRequest"];
             };
         };
         responses: {
@@ -4607,7 +4607,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedStaffCategory"];
+                "application/json": components["schemas"]["PatchedStaffCategoryRequest"];
             };
         };
         responses: {
@@ -4630,7 +4630,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReorderCategories"];
+                "application/json": components["schemas"]["ReorderCategoriesRequest"];
             };
         };
         responses: {
@@ -4672,7 +4672,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffCollection"];
+                "application/json": components["schemas"]["StaffCollectionRequest"];
             };
         };
         responses: {
@@ -4741,7 +4741,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedStaffCollection"];
+                "application/json": components["schemas"]["PatchedStaffCollectionRequest"];
             };
         };
         responses: {
@@ -4789,7 +4789,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SetCollectionProducts"];
+                "application/json": components["schemas"]["SetCollectionProductsRequest"];
             };
         };
         responses: {
@@ -4812,7 +4812,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReorderCollections"];
+                "application/json": components["schemas"]["ReorderCollectionsRequest"];
             };
         };
         responses: {
@@ -4865,7 +4865,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffDiscountCode"];
+                "application/json": components["schemas"]["StaffDiscountCodeRequest"];
             };
         };
         responses: {
@@ -4941,7 +4941,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedStaffDiscountCode"];
+                "application/json": components["schemas"]["PatchedStaffDiscountCodeRequest"];
             };
         };
         responses: {
@@ -4997,7 +4997,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffImage"];
+                "application/json": components["schemas"]["StaffImageRequest"];
             };
         };
         responses: {
@@ -5066,7 +5066,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedStaffImage"];
+                "application/json": components["schemas"]["PatchedStaffImageRequest"];
             };
         };
         responses: {
@@ -5092,7 +5092,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReorderImages"];
+                "application/json": components["schemas"]["ReorderImagesRequest"];
             };
         };
         responses: {
@@ -5221,7 +5221,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Cancel"];
+                "application/json": components["schemas"]["CancelRequest"];
             };
         };
         responses: {
@@ -5260,7 +5260,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["Note"];
+                "application/json": components["schemas"]["NoteRequest"];
             };
         };
         responses: {
@@ -5299,7 +5299,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["Note"];
+                "application/json": components["schemas"]["NoteRequest"];
             };
         };
         responses: {
@@ -5338,7 +5338,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedUpdateDetails"];
+                "application/json": components["schemas"]["PatchedUpdateDetailsRequest"];
             };
         };
         responses: {
@@ -5377,7 +5377,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["FiscalReceipt"];
+                "application/json": components["schemas"]["FiscalReceiptRequest"];
             };
         };
         responses: {
@@ -5416,7 +5416,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["Note"];
+                "application/json": components["schemas"]["NoteRequest"];
             };
         };
         responses: {
@@ -5455,7 +5455,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["Note"];
+                "application/json": components["schemas"]["NoteRequest"];
             };
         };
         responses: {
@@ -5494,7 +5494,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RequiredNote"];
+                "application/json": components["schemas"]["RequiredNoteRequest"];
             };
         };
         responses: {
@@ -5533,7 +5533,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["Pack"];
+                "application/json": components["schemas"]["PackRequest"];
             };
         };
         responses: {
@@ -5572,7 +5572,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["Return"];
+                "application/json": components["schemas"]["ReturnRequest"];
             };
         };
         responses: {
@@ -5611,7 +5611,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["Ship"];
+                "application/json": components["schemas"]["ShipRequest"];
             };
         };
         responses: {
@@ -5719,7 +5719,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffProductCreate"];
+                "application/json": components["schemas"]["StaffProductCreateRequest"];
             };
         };
         responses: {
@@ -5767,7 +5767,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedStaffProductUpdate"];
+                "application/json": components["schemas"]["PatchedStaffProductUpdateRequest"];
             };
         };
         responses: {
@@ -5809,7 +5809,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffShippingMethod"];
+                "application/json": components["schemas"]["StaffShippingMethodRequest"];
             };
         };
         responses: {
@@ -5857,7 +5857,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffShippingMethod"];
+                "application/json": components["schemas"]["StaffShippingMethodRequest"];
             };
         };
         responses: {
@@ -5883,7 +5883,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedStaffShippingMethod"];
+                "application/json": components["schemas"]["PatchedStaffShippingMethodRequest"];
             };
         };
         responses: {
@@ -5925,7 +5925,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReorderShippingMethods"];
+                "application/json": components["schemas"]["ReorderShippingMethodsRequest"];
             };
         };
         responses: {
@@ -6028,7 +6028,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffUserDetail"];
+                "application/json": components["schemas"]["StaffUserDetailRequest"];
             };
         };
         responses: {
@@ -6076,7 +6076,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedStaffUserDetail"];
+                "application/json": components["schemas"]["PatchedStaffUserDetailRequest"];
             };
         };
         responses: {
@@ -6204,7 +6204,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SetGroups"];
+                "application/json": components["schemas"]["SetGroupsRequest"];
             };
         };
         responses: {
@@ -6227,7 +6227,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["InviteStaff"];
+                "application/json": components["schemas"]["InviteStaffRequest"];
             };
         };
         responses: {
@@ -6250,7 +6250,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffVariantWrite"];
+                "application/json": components["schemas"]["StaffVariantWriteRequest"];
             };
         };
         responses: {
@@ -6298,7 +6298,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedStaffVariantWrite"];
+                "application/json": components["schemas"]["PatchedStaffVariantWriteRequest"];
             };
         };
         responses: {
@@ -6324,7 +6324,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AdjustStock"];
+                "application/json": components["schemas"]["AdjustStockRequest"];
             };
         };
         responses: {
@@ -6350,7 +6350,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReceiveStock"];
+                "application/json": components["schemas"]["ReceiveStockRequest"];
             };
         };
         responses: {
@@ -6401,7 +6401,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Threshold"];
+                "application/json": components["schemas"]["ThresholdRequest"];
             };
         };
         responses: {

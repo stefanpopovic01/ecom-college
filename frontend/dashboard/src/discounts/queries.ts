@@ -6,7 +6,8 @@ import type { components } from "../lib/api/schema";
 
 export type DiscountCode = components["schemas"]["StaffDiscountCode"];
 export type DiscountType = components["schemas"]["StaffDiscountCodeTypeEnum"];
-export type DiscountChanges = components["schemas"]["PatchedStaffDiscountCode"];
+export type NewDiscountCode = components["schemas"]["StaffDiscountCodeRequest"];
+export type DiscountChanges = components["schemas"]["PatchedStaffDiscountCodeRequest"];
 export type DiscountUsage = components["schemas"]["DiscountUsage"];
 
 /** What the list shows: the tab (null = every code), the search box and the page. */
@@ -61,11 +62,9 @@ export function useDiscountUsages(id: string, page: number) {
 export function useCreateDiscountCode() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (code: DiscountChanges) => {
+    mutationFn: async (code: NewDiscountCode) => {
       const { data, response, error } = await api.POST("/api/staff/discount-codes/", {
-        // The schema uses one type for the request and the answer, so it lists id, counts and
-        // dates as required here too. The server sets them and ignores them if sent.
-        body: code as DiscountCode,
+        body: code,
       });
       if (!data) throw new ApiError(response.status, error);
       return data;

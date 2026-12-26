@@ -57,7 +57,7 @@ export function useProduct(productId: string) {
   });
 }
 
-export type ProductChanges = components["schemas"]["PatchedStaffProductUpdate"];
+export type ProductChanges = components["schemas"]["PatchedStaffProductUpdateRequest"];
 
 /**
  * Saving the product's own fields (not variants, stock or photos). The API answers with
@@ -84,7 +84,7 @@ export function useUpdateProduct(productId: string) {
   });
 }
 
-export type NewProduct = components["schemas"]["StaffProductCreate"];
+export type NewProduct = components["schemas"]["StaffProductCreateRequest"];
 
 /**
  * A new product with its variants, in one request: the API makes them all or none. Its
@@ -149,8 +149,8 @@ export function useStockAction(productId: string) {
   });
 }
 
-export type VariantChanges = components["schemas"]["PatchedStaffVariantWrite"];
-export type NewVariant = Omit<components["schemas"]["StaffVariantWrite"], "product">;
+export type VariantChanges = components["schemas"]["PatchedStaffVariantWriteRequest"];
+export type NewVariant = Omit<components["schemas"]["StaffVariantWriteRequest"], "product">;
 
 /**
  * Adding a variant to this product (POST, every field) or changing one (PATCH, only what
@@ -228,7 +228,7 @@ export function useStockHistory(variantId: string) {
   });
 }
 
-export type PhotoChanges = components["schemas"]["PatchedStaffImage"];
+export type PhotoChanges = components["schemas"]["PatchedStaffImageRequest"];
 
 /**
  * The gallery changed: load the product again (its photos), and the list, whose

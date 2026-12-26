@@ -547,8 +547,6 @@ Known gap: if the upload to Cloudinary succeeds but attaching fails (the tab clo
 
 When the panel gets a CSP (at deployment), `connect-src` must allow `https://api.cloudinary.com` for uploads, and `img-src` must allow `https://res.cloudinary.com`. Google sign-in adds `https://accounts.google.com/gsi/` to `script-src`, `style-src`, `frame-src` and `connect-src`, as in the shop.
 
-The schema uses one type for requests and responses (drf-spectacular's `COMPONENT_SPLIT_REQUEST` is off), so the generated type for attaching a photo lists `id` and `created_at`, which the server sets, as required. The panel casts that one request body. Turning the setting on would fix this everywhere, but it renames types in both frontends, so it's a separate change.
-
 The browser test intercepts every request to `api.cloudinary.com`, and the test server runs with a fake `CLOUDINARY_URL`. So no test file reaches the client's account, and a test that deletes a photo can't delete a real file.
 
 **The stock page lists one row per variant, from its own endpoint.** `/zalihe` shows stock per variant, because that's where stock is kept. It reads from its own endpoint, `GET /api/staff/stock/`, which needs `view_inventory`, the same as seeing stock on the product page. It answers in one query plus the count (search by SKU or product name, ordering by SKU, product name or available quantity, pages of 25).
@@ -633,6 +631,16 @@ Deactivating takes effect on the next request, not when the session runs out: si
 A customer's orders open as the orders list searched by their email, not filtered by account. That also shows orders placed as a guest with the same address, which is what support usually wants to see. A filter by account would need its own parameter on the orders page; it can be added if that difference ever matters.
 
 A customer can't be turned into staff, or staff into a customer, from the panel. Staff are invited with their own address; the invite refuses an address that already has an account.
+
+## API types: separate request types
+
+drf-spectacular's `COMPONENT_SPLIT_REQUEST` is on. Each serializer gets two types in the schema: `StaffCategory` for what the API answers and `StaffCategoryRequest` (or `PatchedStaffCategoryRequest` for a PATCH) for what a client may send. With one shared type, the frontends' generated types demanded read-only fields such as `id` and `created_at` in request bodies, and a write-only field (a photo's `public_id`) was missing. The panel got around that with casts (`body: x as Category`), and a cast also hides a real mistake, such as a missing required field.
+
+The panel now uses the `...Request` types and has no request casts but one. `PatchedStaffShippingMethodRequest` still marks `courier` as required, because the field has a default and openapi-typescript treats any field with a default as always present, even in a request. The PATCH to a shipping method keeps a cast with a comment. Dropping the default on the serializer would fix the request type but make `courier` optional in the answer, which is wrong too.
+
+Two places used to hide a gap behind a cast: creating a discount code and a shipping method took the PATCH type, where every field is optional. They now take the create type (`NewDiscountCode`, `NewMethod`), so the compiler checks that the form sends the required fields.
+
+The change is types only. The panel's built JavaScript, compared unminified with the build before it, is the same, so the requests it sends didn't change. The shop's code compiled without changes; only its generated files changed.
 
 ## Deployment notes
 
