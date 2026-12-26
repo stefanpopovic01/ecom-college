@@ -23,7 +23,7 @@ from .cookies import clear_auth_cookies, set_auth_cookies
 from .mail import EMAIL_NOT_SENT_RESPONSE, send_or_503
 from .models import User, Address
 from .throttles import PasswordResetEmailThrottle
-from .services import get_or_create_google_user, send_verification_email, send_password_reset_email, reset_password, change_password, delete_account, send_account_deletion_email
+from .services import get_google_staff_user, get_or_create_google_user, send_verification_email, send_password_reset_email, reset_password, change_password, delete_account, send_account_deletion_email
 from .services import lock_refresh_token
 from .serializers import UserSerializer, RegisterSerializer, MyTokenObtainPairSerializer, DeleteAccountSerializer, GoogleLoginSerializer, VerifyEmailSerializer, PasswordResetRequestSerializer, PasswordResetConfirmSerializer, ChangePasswordSerializer
 from .serializers import AccountDeletionConfirmSerializer, AddressSerializer, RevokeCheckingTokenRefreshSerializer
@@ -273,6 +273,40 @@ class GoogleLoginView(APIView):
         response = Response({"user": UserSerializer(user, context={"request": request}).data})
         return set_auth_cookies(response, refresh.access_token, refresh)
 
+
+
+class StaffGoogleLoginView(APIView):
+    """
+    The panel's "Prijava preko Google-a". Separate from the shop's endpoint, so a flag that
+    someone forgets can't make the panel create customer accounts.
+    """
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"  # one counter with the password login: attempts per IP
+
+    @extend_schema(
+        request=GoogleLoginSerializer,
+        responses={200: UserResponseSerializer, 403: DetailResponseSerializer},
+        description="403 {code: not_staff} for a Google account with no staff account behind it, "
+                    "{code: account_disabled} for a deactivated one. No cookies are set either way.",
+    )
+    def post(self, request):
+        enforce_csrf(request)  # login CSRF, same as the password login
+        serializer = GoogleLoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        user = get_google_staff_user(serializer.validated_data["credential"])
+        if user is None:
+            return Response({"code": "not_staff", "detail": "No staff account uses this Google account."},
+                            status=status.HTTP_403_FORBIDDEN)
+        if not user.is_active:
+            return Response({"code": "account_disabled", "detail": "Account is disabled."},
+                            status=status.HTTP_403_FORBIDDEN)
+
+        refresh = RefreshToken.for_user(user)
+        response = Response({"user": UserSerializer(user, context={"request": request}).data})
+        return set_auth_cookies(response, refresh.access_token, refresh)
 
 
 class VerifyEmailView(APIView):

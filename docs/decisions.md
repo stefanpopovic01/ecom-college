@@ -536,7 +536,7 @@ Photos are reordered with "‹ ›" buttons and "Postavi kao glavnu", not drag a
 
 Known gap: if the upload to Cloudinary succeeds but attaching fails (the tab closes, the connection drops), the file stays in Cloudinary with no row pointing to it. The panel can't delete it, because that needs the API secret. It costs a little storage and breaks nothing. If it becomes a real problem, add a management command that lists the `products/` folder and deletes files that no `ProductImage` uses.
 
-When the panel gets a CSP (at deployment), `connect-src` must allow `https://api.cloudinary.com` for uploads, and `img-src` must allow `https://res.cloudinary.com`.
+When the panel gets a CSP (at deployment), `connect-src` must allow `https://api.cloudinary.com` for uploads, and `img-src` must allow `https://res.cloudinary.com`. Google sign-in adds `https://accounts.google.com/gsi/` to `script-src`, `style-src`, `frame-src` and `connect-src`, as in the shop.
 
 The schema uses one type for requests and responses (drf-spectacular's `COMPONENT_SPLIT_REQUEST` is off), so the generated type for attaching a photo lists `id` and `created_at`, which the server sets, as required. The panel casts that one request body. Turning the setting on would fix this everywhere, but it renames types in both frontends, so it's a separate change.
 
@@ -582,6 +582,23 @@ The courier choice comes from `GET .../couriers/` and shows only when there is m
 
 The delivery time needs both numbers or neither, because checkout shows it only with both: a method with only "od 2" would look fine in the panel and show nothing to customers. The panel writes the time the way checkout does ("2–3 radna dana"), so staff see what customers see.
 
+## Panel: password links and Google sign-in
+
+Staff get their password links in the panel, not the shop. An invite and a staff member's "forgotten password" email both open `/nova-lozinka` on `DASHBOARD_URL`; a customer's still opens the shop. The choice is made by `user.is_staff` when the email is sent. The panel page reads the uid and token from the part after `#` (which the browser never sends to any server, so it doesn't end up in logs) and removes them from the address bar straight away. The token itself still works once and expires after three days, as before. `/zaboravljena-lozinka` gives the same answer whether the address exists or not, so it can't be used to find out who works there.
+
+The panel's Google sign-in is its own endpoint, `POST /api/auth/staff/google/`, not the shop's `/api/auth/google/`. The shop's endpoint creates a customer account for any new Google address, which is right for a shop and wrong for a back office: anyone with a Gmail address would get an account the moment they tried. The panel's endpoint never creates anything. It signs in a user only if:
+
+- their Google ID is already linked and the account is staff; or
+- a staff account has the same email (Google has verified it). The Google ID is then linked to that account, inside a transaction.
+
+Anyone else gets 403 `not_staff`, a deactivated account 403 `account_disabled`, and neither gets cookies. So staff can choose: set a password from the invite, or ignore it and sign in with the Google account at the invited address.
+
+Linking by email doesn't remove the staff member's password, unlike the shop. The shop removes it because anyone can register any address, so a stranger might have set a password on someone else's email before that person used Google. A staff account is created only by an administrator, so that can't happen here.
+
+The trade-off: a staff account's security now also depends on the Google account at that address. If the client uses Google Workspace, that's usually what they want (one place to turn someone off). Deactivating the account in the panel still blocks both ways in.
+
+The panel shows the Google button only when `VITE_GOOGLE_CLIENT_ID` is set, so a client without Google sign-in just doesn't get it. It uses the same Google client as the shop; the panel's address has to be added to that client's "Authorized JavaScript origins" in Google Cloud Console, or Google refuses to draw the button.
+
 ## Deployment notes
 
 - Deploy only a commit with a green CI check (the repository's Actions tab).
@@ -601,5 +618,5 @@ The delivery time needs both numbers or neither, because checkout shows it only 
 - Pick a new `ADMIN_URL`; the example one is in the public repository.
 - Schedule `cleanup_carts` to run daily.
 - The shop on Vercel: Root Directory `frontend/storefront`, `NEXT_PUBLIC_API_URL` set to the production API, `SITE_URL` to the shop's own address (`https://www.<client-domain>`; canonical tags are built from it). Use the client's subdomain (`www.`), not `*.vercel.app`: the login cookies are `SameSite=Lax`, and a `vercel.app` address is a different site from the API, so the browser wouldn't send them. The build fetches from the API (cached pages are first built then), so the API must be up when deploying the shop; if it isn't, the build fails and the previous deployment stays live. Vercel's free plan is for non-commercial use: a client's shop needs a paid plan.
-- The panel: build `frontend/dashboard` (`npm run build`, the output is `dist/`) with `VITE_API_URL` set to the production API and `VITE_CLOUDINARY_CLOUD_NAME` to the client's cloud, and serve it from the client's subdomain (`admin.<client-domain>`), for the same cookie reason as the shop. Its address goes into `FRONTEND_ORIGINS` and `DASHBOARD_URL`. Every path has to serve `index.html` (a single-page app routes in the browser).
+- The panel: build `frontend/dashboard` (`npm run build`, the output is `dist/`) with `VITE_API_URL` set to the production API, `VITE_CLOUDINARY_CLOUD_NAME` to the client's cloud and `VITE_GOOGLE_CLIENT_ID` to the shop's Google client ID (leave it out for no Google sign-in), and serve it from the client's subdomain (`admin.<client-domain>`), for the same cookie reason as the shop. Its address goes into `FRONTEND_ORIGINS` and `DASHBOARD_URL`. Add it to the Google client's Authorized JavaScript origins too. Every path has to serve `index.html` (a single-page app routes in the browser).
 - One Cloudinary account per client, never shared between shops. Attaching an image only checks the `products/` folder, and deleting it deletes the file on Cloudinary, so in a shared account one shop's staff could attach and then delete another shop's images. Separate accounts also keep keys, billing and storage apart.

@@ -1,6 +1,9 @@
 // The panel's addresses, in one place so links and redirects can't drift apart.
 export const HOME_PATH = "/";
 export const LOGIN_PATH = "/prijava";
+/** The emails' link (backend: accounts/services.py, STAFF_PASSWORD_PATH). Change both together. */
+export const NEW_PASSWORD_PATH = "/nova-lozinka";
+export const FORGOT_PASSWORD_PATH = "/zaboravljena-lozinka";
 
 /** The login page, with the page to come back to after logging in (if there is one). */
 export function loginHref(returnTo: string) {

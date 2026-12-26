@@ -36,6 +36,60 @@
   color: var(--color-muted);
 }
 
+/* A field and the hint under it, kept closer together than the form's gap. */
+.fieldWithHint {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.hint {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.textLink {
+  justify-self: start;
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* A result from the page before ("Lozinka je postavljena."). */
+.message {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--status-delivered-bg);
+  color: var(--status-delivered);
+  font-weight: 600;
+}
+
+.problems {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+/* Google's button is an iframe it sizes itself; this keeps its height before it arrives. */
+.google {
+  min-height: 44px;
+}
+
+/* "ili" between Google and the password form, with a line on each side. */
+.or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--color-border);
+}
+
 /* While the first answer loads, only the brand shows, faintly, so nothing jumps. */
 .loading {
   color: var(--color-muted);

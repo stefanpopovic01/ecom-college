@@ -9,7 +9,9 @@ import { SECTIONS } from "./layout/menu";
 import { queryClient } from "./lib/api/query";
 import { PanelLayout } from "./layout/PanelLayout";
 import { HomePage } from "./home/HomePage";
+import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 import { LoginPage } from "./pages/LoginPage";
+import { NewPasswordPage } from "./pages/NewPasswordPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { OrdersRoutes } from "./orders/OrdersRoutes";
@@ -19,7 +21,7 @@ import { CategoriesPage } from "./categories/CategoriesPage";
 import { CollectionsRoutes } from "./collections/CollectionsRoutes";
 import { DiscountsRoutes } from "./discounts/DiscountsRoutes";
 import { ShippingPage } from "./shipping/ShippingPage";
-import { LOGIN_PATH } from "./paths";
+import { FORGOT_PASSWORD_PATH, LOGIN_PATH, NEW_PASSWORD_PATH } from "./paths";
 
 // The sections built so far; the others show a placeholder until their step.
 const BUILT: Record<string, ReactNode> = {
@@ -42,6 +44,9 @@ export default function App() {
         <BrowserRouter useTransitions={false}>
         <Routes>
           <Route path={LOGIN_PATH} element={<LoginPage />} />
+          {/* Outside RequireStaff: whoever opens these isn't logged in yet. */}
+          <Route path={NEW_PASSWORD_PATH} element={<NewPasswordPage />} />
+          <Route path={FORGOT_PASSWORD_PATH} element={<ForgotPasswordPage />} />
           {/* Everything else is for staff only, the 404 page included: an outsider
               shouldn't learn which panel addresses exist. */}
           <Route element={<RequireStaff />}>

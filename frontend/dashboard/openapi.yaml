@@ -342,6 +342,35 @@ paths:
               schema:
                 $ref: '#/components/schemas/UserResponse'
           description: ''
+  /api/auth/staff/google/:
+    post:
+      operationId: auth_staff_google_create
+      description: '403 {code: not_staff} for a Google account with no staff account
+        behind it, {code: account_disabled} for a deactivated one. No cookies are
+        set either way.'
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleLogin'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailResponse'
+          description: ''
   /api/auth/token/logout/:
     post:
       operationId: auth_token_logout_create

@@ -1,10 +1,13 @@
 import { useState, type FormEvent } from "react";
-import { Navigate, useLocation } from "react-router";
+import { Link, Navigate, useLocation } from "react-router";
 
+import { GoogleButton } from "../auth/GoogleButton";
 import { CenteredScreen, LoadingScreen, NoAccessScreen } from "../auth/screens";
+import screenStyles from "../auth/screens.module.css";
 import { useStaff } from "../auth/staff";
 import { api } from "../lib/api/client";
-import { pathAfterLogin } from "../paths";
+import { FORGOT_PASSWORD_PATH, pathAfterLogin } from "../paths";
+import { stateText } from "../products/navigation";
 
 import styles from "./LoginPage.module.css";
 
@@ -25,6 +28,8 @@ export function LoginPage() {
   const location = useLocation();
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  // From the new-password page: "Lozinka je postavljena. Prijavite se njom."
+  const message = stateText(location.state, "message");
 
   // Already logged in (or just did): straight to where they were going.
   if (state.status === "staff") return <Navigate to={pathAfterLogin(location.search)} replace />;
@@ -56,6 +61,12 @@ export function LoginPage() {
 
   return (
     <CenteredScreen title="Prijava">
+      {message && (
+        <p role="status" className={screenStyles.message}>
+          {message}
+        </p>
+      )}
+      <GoogleButton onLoggedIn={reload} />
       <form onSubmit={onSubmit} className={styles.form}>
         <label className="field">
           Email
@@ -73,6 +84,9 @@ export function LoginPage() {
         <button type="submit" disabled={sending} className="button button-primary">
           {sending ? "Prijavljivanje…" : "Prijavi se"}
         </button>
+        <Link to={FORGOT_PASSWORD_PATH} className={screenStyles.textLink}>
+          Zaboravili ste lozinku?
+        </Link>
       </form>
     </CenteredScreen>
   );

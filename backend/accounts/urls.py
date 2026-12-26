@@ -2,7 +2,7 @@ from django.urls import path, include
 
 from rest_framework.routers import SimpleRouter
 
-from .views import RegisterView, MyTokenObtainPairView, MeView, GoogleLoginView, VerifyEmailView, ResendVerificationEmailView, PasswordResetRequestView, PasswordResetConfirmView, ChangePasswordView
+from .views import RegisterView, MyTokenObtainPairView, MeView, GoogleLoginView, StaffGoogleLoginView, VerifyEmailView, ResendVerificationEmailView, PasswordResetRequestView, PasswordResetConfirmView, ChangePasswordView
 from .views import AccountDeletionConfirmView, AccountDeletionRequestView, AddressViewSet, CsrfTokenView, CookieTokenRefreshView, LogoutView
 
 router = SimpleRouter()
@@ -16,6 +16,7 @@ urlpatterns = [
     path('token/refresh/', CookieTokenRefreshView.as_view(), name='token_refresh'), # POST, refresh cookie (or {"refresh"} in the body)
     path('token/logout/', LogoutView.as_view(), name='logout'), # POST, refresh cookie (or {"refresh"} in the body)
     path('google/', GoogleLoginView.as_view(), name='google_login'), # POST {"credential": "..."}
+    path('staff/google/', StaffGoogleLoginView.as_view(), name='panel_google_login'), # POST {"credential": "..."}, staff accounts only
     path('verify-email/', VerifyEmailView.as_view(), name='verify_email'), # POST {"uid": "...", "token": "..."}
     path('verify-email/resend/', ResendVerificationEmailView.as_view(), name='verify_email_resend'), # POST, authenticated
     path("password-reset/", PasswordResetRequestView.as_view(), name="password_reset"),                 # POST {"email": "..."}

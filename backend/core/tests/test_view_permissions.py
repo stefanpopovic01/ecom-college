@@ -19,6 +19,8 @@ PUBLIC = {
     ("token_refresh", "CookieTokenRefreshView"),
     ("logout", "LogoutView"),
     ("google_login", "GoogleLoginView"),
+    # The panel's Google sign-in: public like any login, but it only ever signs in existing staff.
+    ("panel_google_login", "StaffGoogleLoginView"),
     ("verify_email", "VerifyEmailView"),
     ("password_reset", "PasswordResetRequestView"),
     ("password_reset_confirm", "PasswordResetConfirmView"),

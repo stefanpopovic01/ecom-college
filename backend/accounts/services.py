@@ -60,12 +60,49 @@ def get_or_create_google_user(payload: dict) -> User:
 
 
 
+def get_google_staff_user(payload: dict) -> User | None:
+    """
+    The panel's Google login: the staff account this Google account belongs to, or None.
+    Unlike the shop's, it never creates an account and never links one that isn't staff,
+    so a stray click on the panel can't leave a customer account behind.
+    """
+    sub = payload["sub"]
+    email = payload["email"].lower()
+
+    # 1. Signed in with Google before: matched by Google's stable ID.
+    link = (
+        OAuthAccount.objects.select_related("user")
+        .filter(provider=OAuthAccount.Provider.GOOGLE, provider_user_id=sub)
+        .first()
+    )
+    if link:
+        return link.user if link.user.is_staff else None
+
+    # 2. A staff account with this address (an invite not yet accepted, or someone who used
+    #    a password until now): link Google to it. Google has checked the address is theirs.
+    user = User.objects.filter(email__iexact=email, is_staff=True).first()
+    if user is None:
+        return None
+    with transaction.atomic():
+        if user.email_verified_at is None:
+            # Only the address is marked as confirmed. The shop's login also removes a password
+            # here, against someone who registered a stranger's address first; staff accounts
+            # are made only by an administrator, so there's no such stranger to lock out.
+            user.email_verified_at = timezone.now()
+            user.save(update_fields=["email_verified_at", "updated_at"])
+        OAuthAccount.objects.create(
+            user=user, provider=OAuthAccount.Provider.GOOGLE, provider_user_id=sub, email=email)
+    return user
+
+
 # The storefront's pages for account emails (Serbian, like every storefront address).
 # uid and token go after #: a browser never sends that part to any server and never puts it
 # in a Referer, so these keys to an account stay out of server logs and analytics. The page
 # reads them from location.hash. core/privacy.py also redacts any uid=...&token=... it sees.
 VERIFY_EMAIL_PATH = "/nalog/potvrda-emaila"
 RESET_PASSWORD_PATH = "/nalog/nova-lozinka"  # noqa: S105 - a page path, not a password
+# The panel's page for both an invite and a staff password reset: the same token, the same form.
+STAFF_PASSWORD_PATH = "/nova-lozinka"  # noqa: S105 - a page path, not a password
 ACCOUNT_DELETION_PATH = "/nalog/brisanje"
 
 
@@ -94,7 +131,11 @@ def send_verification_email(user):
 def send_password_reset_email(user):
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = default_token_generator.make_token(user)
-    link = _link(settings.FRONTEND_URL, RESET_PASSWORD_PATH, uid, token)
+    # Staff set their password on the panel's page and log in there; customers in the shop.
+    if user.is_staff:
+        link = _link(settings.DASHBOARD_URL, STAFF_PASSWORD_PATH, uid, token)
+    else:
+        link = _link(settings.FRONTEND_URL, RESET_PASSWORD_PATH, uid, token)
 
     send_mail(
         subject="Resetovanje lozinke",
@@ -204,7 +245,7 @@ def invite_staff(email, first_name, last_name, groups):
 def send_staff_invite_email(user):
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = default_token_generator.make_token(user)
-    link = _link(settings.DASHBOARD_URL, "/set-password", uid, token)  # the dashboard's page, when it exists
+    link = _link(settings.DASHBOARD_URL, STAFF_PASSWORD_PATH, uid, token)
 
     send_mail(
         subject="Pozivnica za administraciju prodavnice",
