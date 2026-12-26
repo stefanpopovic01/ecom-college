@@ -51,9 +51,9 @@ class StaffUserDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ["id", "email", "first_name", "last_name", "phone",
-                  "is_staff", "is_active", "groups", "email_verified_at",
+                  "is_staff", "is_superuser", "is_active", "groups", "email_verified_at",
                   "has_password", "has_google", "last_login", "created_at", "updated_at"]
-        read_only_fields = ["id", "email", "is_staff", "is_active", "groups",
+        read_only_fields = ["id", "email", "is_staff", "is_superuser", "is_active", "groups",
                             "email_verified_at", "last_login", "created_at", "updated_at"]
 
     def get_has_password(self, obj) -> bool:

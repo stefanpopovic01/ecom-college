@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 
 import { useCan, useStaff } from "../auth/staff";
 import listStyles from "../components/ListPage.module.css";
@@ -192,6 +192,7 @@ export function UsersPage() {
 function StaffTable({ users }: { users: UserRow[] }) {
   const { state } = useStaff();
   const myId = state.status === "staff" ? state.staff.id : null;
+  const open = useOpenUser();
 
   return (
     <table className={`${styles.table} ${styles.staffList}`}>
@@ -205,7 +206,8 @@ function StaffTable({ users }: { users: UserRow[] }) {
       </thead>
       <tbody>
         {users.map((user) => (
-          <tr key={user.id}>
+          // The whole row opens the person for a mouse; the name is the real link, for the keyboard.
+          <tr key={user.id} className={styles.row} onClick={() => open(user.id)}>
             <td>
               <NameCell user={user} isMe={user.id === myId} />
             </td>
@@ -225,6 +227,7 @@ function StaffTable({ users }: { users: UserRow[] }) {
 }
 
 function CustomersTable({ users }: { users: UserRow[] }) {
+  const open = useOpenUser();
   return (
     <table className={`${styles.table} ${styles.customerList}`}>
       <thead>
@@ -237,7 +240,8 @@ function CustomersTable({ users }: { users: UserRow[] }) {
       </thead>
       <tbody>
         {users.map((user) => (
-          <tr key={user.id}>
+          // The whole row opens the person for a mouse; the name is the real link, for the keyboard.
+          <tr key={user.id} className={styles.row} onClick={() => open(user.id)}>
             <td>
               <NameCell user={user} isMe={false} />
             </td>
@@ -254,10 +258,18 @@ function CustomersTable({ users }: { users: UserRow[] }) {
 }
 
 function NameCell({ user, isMe }: { user: UserRow; isMe: boolean }) {
+  const location = useLocation();
   return (
     <span className={styles.nameCell}>
       <span className={styles.name}>
-        {fullName(user) || user.email}
+        <Link
+          to={user.id}
+          state={{ listSearch: location.search }}
+          onClick={(event) => event.stopPropagation()}
+          className={styles.nameLink}
+        >
+          {fullName(user) || user.email}
+        </Link>
         {isMe && <span className={styles.muted}> (Vi)</span>}
       </span>
       <span className={`${styles.muted} ${styles.email}`}>{user.email}</span>
@@ -265,6 +277,13 @@ function NameCell({ user, isMe }: { user: UserRow; isMe: boolean }) {
       {!user.is_staff && !user.email_verified_at && <span className={styles.note}>Email nije potvrđen</span>}
     </span>
   );
+}
+
+/** Opens a person's page. The list's filters go along, so "← Korisnici" returns to the same view. */
+function useOpenUser() {
+  const navigate = useNavigate();
+  const listSearch = useLocation().search;
+  return (id: string) => void navigate(id, { state: { listSearch } });
 }
 
 function StatusBadge({ user }: { user: UserRow }) {

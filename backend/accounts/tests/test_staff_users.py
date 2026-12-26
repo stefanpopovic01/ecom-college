@@ -265,3 +265,37 @@ def test_staff_cannot_set_groups(client_for, staff_member, staff_admin):
         action_url(staff_admin, "set-groups"), {"groups": ["Podrška"]}, format="json"
     )
     assert response.status_code == 403
+
+
+def test_roles_stay_unchanged_if_signing_out_fails(staff_member, staff_groups, monkeypatch):
+    # set_staff_groups is one transaction: new roles without the sign-out would leave the person
+    # in a panel that still shows the old permissions.
+    from accounts import services
+
+    def broken(user):
+        raise RuntimeError("token table unavailable")
+
+    monkeypatch.setattr(services, "blacklist_all_tokens", broken)
+
+    with pytest.raises(RuntimeError):
+        services.set_staff_groups(staff_member, [staff_groups["Administrator"]])
+
+    assert list(staff_member.groups.values_list("name", flat=True)) == ["Podrška"]
+
+
+def test_detail_says_whether_the_user_is_a_superuser(client_for, superuser, staff_member):
+    # The panel shows "every permission, no role needed" instead of empty role boxes.
+    client = client_for(superuser)
+    assert client.get(detail_url(superuser)).data["is_superuser"] is True
+    assert client.get(detail_url(staff_member)).data["is_superuser"] is False
+
+
+def test_deactivated_staff_loses_the_panel_at_once(client_for, staff_admin, staff_member):
+    # The panel's "Deaktiviraj" dialog promises this. The access token itself is still valid
+    # for minutes; simplejwt's CHECK_USER_IS_ACTIVE refuses it on the next request anyway.
+    staff_session = client_for(staff_member)
+    assert staff_session.get("/api/staff/me/").status_code == 200
+
+    client_for(staff_admin).post(action_url(staff_member, "deactivate"))
+
+    assert staff_session.get("/api/staff/me/").status_code == 401

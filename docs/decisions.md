@@ -611,6 +611,20 @@ The list also sends `groups` and `is_superuser`. A superuser has every permissio
 
 The role names and descriptions in the panel (`users/roles.ts`) are written there, not fetched. They're fixed in code (`setup_groups` and `ASSIGNABLE_STAFF_GROUPS`), the same for every client, so an endpoint would only add a request. If a role is added, all three places change together.
 
+## Panel: one user's page
+
+`/korisnici/:id` shows a person's details, roles and how they sign in, with the actions an administrator (`accounts.change_user`) can take. Podrška sees the same page without any buttons. Every rule below is enforced by the API; the panel only hides what would be refused.
+
+Saving roles signs the person out everywhere (`set_staff_groups` blacklists their tokens, in one transaction with the role change), so their panel loads the new permissions at the next sign-in. The page says so before saving. A role that isn't on the panel's list (an old group such as "Osoblje") is named on the page, because saving replaces all roles and removes it.
+
+Nobody can change their own roles or deactivate themselves, so the shop always keeps at least the administrator doing the change. On your own page those controls aren't shown. A superuser needs no role and gets none: the page says they have every permission.
+
+Deactivating takes effect on the next request, not when the session runs out: simplejwt's `CHECK_USER_IS_ACTIVE` refuses even an access token that hasn't expired, and the refresh tokens are blacklisted. Orders and addresses stay. Activating needs no confirmation; deactivating asks first.
+
+A customer's orders open as the orders list searched by their email, not filtered by account. That also shows orders placed as a guest with the same address, which is what support usually wants to see. A filter by account would need its own parameter on the orders page; it can be added if that difference ever matters.
+
+A customer can't be turned into staff, or staff into a customer, from the panel. Staff are invited with their own address; the invite refuses an address that already has an account.
+
 ## Deployment notes
 
 - Deploy only a commit with a green CI check (the repository's Actions tab).

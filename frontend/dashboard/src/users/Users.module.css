@@ -86,6 +86,10 @@
   font-weight: 600;
 }
 
+.block {
+  display: block;
+}
+
 .date,
 .phone {
   font-size: var(--text-sm);
@@ -116,6 +120,79 @@
   50% {
     opacity: 0.5;
   }
+}
+
+/* --- Rows that open the person's page ---------------------------------------------- */
+
+.row {
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease);
+}
+
+.row:hover {
+  background: var(--color-surface-hover);
+}
+
+.nameLink {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.nameLink:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+/* --- One person's page ----------------------------------------------------------------- */
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+.roleList {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roleList li {
+  display: grid;
+  gap: 2px;
+}
+
+/* Why something can't be changed, or what saving will also do: quiet, under the content. */
+.lockNote {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-page);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.panelButtons {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: var(--space-3);
+}
+
+.sideActions {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+/* Read by screen readers, not shown: the panel's heading already says "Uloge" on screen. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Phone: each person becomes a short block. Name and status on top, the rest below. */

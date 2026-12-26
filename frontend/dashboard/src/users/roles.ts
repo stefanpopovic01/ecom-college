@@ -38,6 +38,23 @@ export function rolesText(user: Pick<UserRow, "is_superuser" | "groups">) {
   return user.groups.length > 0 ? user.groups.join(", ") : null;
 }
 
+/** How someone signs in: "Lozinka", "Google nalog", both, or nothing yet (an invite not accepted). */
+export function signInText(user: Pick<UserRow, "has_password" | "has_google">) {
+  if (user.has_password && user.has_google) return "Lozinka i Google nalog";
+  if (user.has_password) return "Lozinka";
+  if (user.has_google) return "Google nalog";
+  return "Još nijedan: pozivnica nije prihvaćena";
+}
+
+/** The person's roles split in two: the ones on the checkbox list, and old ones that aren't. */
+export function splitRoles(groups: readonly string[]) {
+  const known: readonly string[] = ROLES.map((role) => role.name);
+  return {
+    assignable: groups.filter((name) => known.includes(name)),
+    other: groups.filter((name) => !known.includes(name)),
+  };
+}
+
 export function fullName(user: Pick<UserRow, "first_name" | "last_name">) {
   return `${user.first_name} ${user.last_name}`.trim();
 }

@@ -71,6 +71,7 @@ class StaffUserViewSet(viewsets.ModelViewSet):
         user = invite_staff(**serializer.validated_data)
         return Response(StaffUserDetailSerializer(user).data, status=status.HTTP_201_CREATED)
 
+    @extend_schema(request=SetGroupsSerializer, responses=StaffUserDetailSerializer)
     @action(detail=True, methods=["post"], url_path="set-groups",
             permission_classes=[IsAdminUser, require_perm("accounts.change_user")])
     def set_groups(self, request, pk=None):
@@ -88,6 +89,7 @@ class StaffUserViewSet(viewsets.ModelViewSet):
         set_staff_groups(user, serializer.validated_data["groups"])
         return Response(StaffUserDetailSerializer(user).data)
 
+    @extend_schema(request=None, responses=StaffUserDetailSerializer)
     @action(detail=True, methods=["post"], permission_classes=[IsAdminUser, require_perm("accounts.change_user")])
     def deactivate(self, request, pk=None):
         user = self.get_object()
@@ -101,6 +103,7 @@ class StaffUserViewSet(viewsets.ModelViewSet):
         
         return Response(StaffUserDetailSerializer(user).data)
 
+    @extend_schema(request=None, responses=StaffUserDetailSerializer)
     @action(detail=True, methods=["post"], permission_classes=[IsAdminUser, require_perm("accounts.change_user")])
     def activate(self, request, pk=None):
         user = self.get_object()
@@ -109,7 +112,7 @@ class StaffUserViewSet(viewsets.ModelViewSet):
 
         return Response(StaffUserDetailSerializer(user).data)
 
-    @extend_schema(responses={200: DetailResponseSerializer, 503: EMAIL_NOT_SENT_RESPONSE})
+    @extend_schema(request=None, responses={200: DetailResponseSerializer, 503: EMAIL_NOT_SENT_RESPONSE})
     @action(detail=True, methods=["post"], url_path="send-password-reset", permission_classes=[IsAdminUser, require_perm("accounts.change_user")])
     def send_password_reset(self, request, pk=None):
         user = self.get_object()
@@ -120,7 +123,7 @@ class StaffUserViewSet(viewsets.ModelViewSet):
 
         return Response({"detail": "Password reset email sent."})
 
-    @extend_schema(responses={200: DetailResponseSerializer, 503: EMAIL_NOT_SENT_RESPONSE})
+    @extend_schema(request=None, responses={200: DetailResponseSerializer, 503: EMAIL_NOT_SENT_RESPONSE})
     @action(detail=True, methods=["post"], url_path="resend-verification", permission_classes=[IsAdminUser, require_perm("accounts.change_user")])
     def resend_verification(self, request, pk=None):
         user = self.get_object()
