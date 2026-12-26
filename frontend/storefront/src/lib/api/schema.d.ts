@@ -1634,7 +1634,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Stock count correction: set the shelf quantity to what was actually counted. */
+        /**
+         * @description Stock count correction: set the shelf quantity to what was actually counted.
+         *     409 stock_changed if the shelf quantity is no longer expected_quantity.
+         */
         post: operations["staff_variants_adjust_create"];
         delete?: never;
         options?: never;
@@ -1746,6 +1749,8 @@ export interface components {
         AdjustStockRequest: {
             /** @description The real count on the shelf. */
             quantity: number;
+            /** @description The shelf quantity shown before counting. 409 if it has changed since. */
+            expected_quantity: number;
             /** @default  */
             note: string;
         };

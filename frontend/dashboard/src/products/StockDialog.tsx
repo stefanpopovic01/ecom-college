@@ -12,6 +12,7 @@ export type StockKind = "receive" | "adjust";
  * "Prijem robe" adds what arrived; "Popis" sets the shelf to what was counted. Both are
  * logged in the variant's history with this person's name and the note. The backend locks
  * the stock row while it changes it, so two people receiving at once both get counted.
+ * A count also sends the shelf number shown here, and is refused if that has changed since.
  */
 export function StockDialog({
   productId,
@@ -39,7 +40,7 @@ export function StockDialog({
     event.preventDefault();
     const amount = Number(quantity);
     run.mutate(
-      { variantId: variant.id, kind, quantity: amount, note: note.trim() },
+      { variantId: variant.id, kind, quantity: amount, shown: variant.quantity, note: note.trim() },
       {
         onSuccess: (updated) => {
           onDone(
@@ -80,7 +81,8 @@ export function StockDialog({
             step={1}
             required
             autoFocus
-            aria-invalid={run.isError && !receiving ? true : undefined}
+            // Only "below reserved" is about this number; after a 409 it just needs checking again.
+            aria-invalid={run.error instanceof ApiError && run.error.status === 400 ? true : undefined}
           />
           <span className={styles.hint}>
             {receiving
@@ -128,6 +130,11 @@ function errorMessage(error: Error, variant: Variant) {
     // The only 400 a count gets: below what's reserved. The product reloads after it
     // (useStockAction), so `variant` and this number are the current ones.
     return `Na polici ne može biti manje od rezervisanog (${variant.reserved_quantity} kom.).`;
+  }
+  if (error instanceof ApiError && error.status === 409) {
+    // Someone shipped an order or received stock while this was open. The numbers above
+    // reload; the count may or may not include that change, so only the person can say.
+    return "Stanje na polici se promenilo dok je prozor bio otvoren. Gore je sada tačan broj: proverite svoj i sačuvajte ponovo.";
   }
   if (error instanceof ApiError && error.status === 403) return "Vaša uloga ne može da menja stanje.";
   return "Nije sačuvano. Proverite vezu i pokušajte ponovo.";

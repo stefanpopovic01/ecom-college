@@ -2866,8 +2866,9 @@ paths:
   /api/staff/variants/{id}/adjust/:
     post:
       operationId: staff_variants_adjust_create
-      description: 'Stock count correction: set the shelf quantity to what was actually
-        counted.'
+      description: |-
+        Stock count correction: set the shelf quantity to what was actually counted.
+        409 stock_changed if the shelf quantity is no longer expected_quantity.
       parameters:
       - in: path
         name: id
@@ -3111,11 +3112,17 @@ components:
           type: integer
           minimum: 0
           description: The real count on the shelf.
+        expected_quantity:
+          type: integer
+          minimum: 0
+          description: The shelf quantity shown before counting. 409 if it has changed
+            since.
         note:
           type: string
           default: ''
           maxLength: 500
       required:
+      - expected_quantity
       - quantity
     CancelRequest:
       type: object

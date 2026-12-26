@@ -121,7 +121,7 @@ def test_receive_unknown_variant_is_404(warehouse, product):
 
 def test_adjust_down_logs_the_difference(warehouse, product):
     v = variant(product, "MAJ-M")
-    response = warehouse.post(action(v, "adjust"), {"quantity": 17, "note": "Popis, 3 oštećene"},
+    response = warehouse.post(action(v, "adjust"), {"quantity": 17, "expected_quantity": 20, "note": "Popis, 3 oštećene"},
                               format="json")
 
     assert response.status_code == 200
@@ -133,7 +133,8 @@ def test_adjust_down_logs_the_difference(warehouse, product):
 
 def test_adjust_to_zero(warehouse, product):
     v = variant(product, "MAJ-L")
-    assert warehouse.post(action(v, "adjust"), {"quantity": 0}, format="json").status_code == 200
+    assert warehouse.post(action(v, "adjust"), {"quantity": 0, "expected_quantity": 3},
+                          format="json").status_code == 200
     assert stock(v) == (0, 0)
 
 
@@ -141,7 +142,7 @@ def test_adjust_below_reserved_is_400_with_reason(warehouse, product):
     v = variant(product, "MAJ-M")
     reserve_stock({v.id: 5})
 
-    response = warehouse.post(action(v, "adjust"), {"quantity": 4}, format="json")
+    response = warehouse.post(action(v, "adjust"), {"quantity": 4, "expected_quantity": 20}, format="json")
 
     assert response.status_code == 400
     assert "reserved" in str(response.data["quantity"])
@@ -150,13 +151,52 @@ def test_adjust_below_reserved_is_400_with_reason(warehouse, product):
 
 def test_adjust_to_same_number_logs_nothing(warehouse, product):
     v = variant(product, "MAJ-M")
-    assert warehouse.post(action(v, "adjust"), {"quantity": 20}, format="json").status_code == 200
+    assert warehouse.post(action(v, "adjust"), {"quantity": 20, "expected_quantity": 20},
+                          format="json").status_code == 200
     assert not StockMovement.objects.filter(variant=v, reason="correction").exists()
 
 
 def test_adjust_rejects_negative(warehouse, product):
     v = variant(product, "MAJ-M")
-    assert warehouse.post(action(v, "adjust"), {"quantity": -1}, format="json").status_code == 400
+    assert warehouse.post(action(v, "adjust"), {"quantity": -1, "expected_quantity": 20},
+                          format="json").status_code == 400
+
+
+
+def test_adjust_refused_when_the_shelf_changed_since_it_was_shown(warehouse, product):
+    # The dialog showed 20; a delivery of 5 came in before Save. The count of 20 may or may
+    # not include it, so nothing is written and the person is told to check again.
+    v = variant(product, "MAJ-M")
+    warehouse.post(action(v, "receive"), {"quantity": 5}, format="json")
+    movements_before = StockMovement.objects.filter(variant=v).count()
+
+    response = warehouse.post(action(v, "adjust"), {"quantity": 20, "expected_quantity": 20}, format="json")
+
+    assert response.status_code == 409
+    assert response.data["code"] == "stock_changed"
+    assert stock(v) == (25, 0)
+    assert StockMovement.objects.filter(variant=v).count() == movements_before
+
+
+def test_adjust_needs_the_number_that_was_shown(warehouse, product):
+    v = variant(product, "MAJ-M")
+    response = warehouse.post(action(v, "adjust"), {"quantity": 17}, format="json")
+
+    assert response.status_code == 400
+    assert "expected_quantity" in response.data
+    assert stock(v) == (20, 0)
+
+
+def test_adjust_not_refused_when_only_the_reserved_number_changed(warehouse, product):
+    # A new order reserves stock but doesn't take anything off the shelf, so a count of
+    # the shelf is still right.
+    v = variant(product, "MAJ-M")
+    reserve_stock({v.id: 2})
+
+    response = warehouse.post(action(v, "adjust"), {"quantity": 18, "expected_quantity": 20}, format="json")
+
+    assert response.status_code == 200
+    assert stock(v) == (18, 2)
 
 
 # --- History ----------------------------------------------------------------
@@ -164,7 +204,7 @@ def test_adjust_rejects_negative(warehouse, product):
 def test_history_newest_first_with_staff_email(warehouse, product):
     v = variant(product, "MAJ-M")
     warehouse.post(action(v, "receive"), {"quantity": 5}, format="json")
-    warehouse.post(action(v, "adjust"), {"quantity": 24, "note": "Popis"}, format="json")
+    warehouse.post(action(v, "adjust"), {"quantity": 24, "expected_quantity": 25, "note": "Popis"}, format="json")
 
     response = warehouse.get(action(v, "stock-history"))
 

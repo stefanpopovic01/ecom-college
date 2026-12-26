@@ -17,7 +17,7 @@ from rest_framework.response import Response
 from core.permissions import StrictModelPermissions, require_perm
 
 from .filters import StaffProductFilter, StaffStockFilter
-from .inventory import InsufficientStock, adjust_stock, receive_stock
+from .inventory import InsufficientStock, StockChanged, adjust_stock, receive_stock
 from .models import Category, Collection, CollectionProduct, Product, ProductImage, ProductVariant, StockMovement
 from .staff_serializers import (
     ReorderCategoriesSerializer,
@@ -234,13 +234,19 @@ class StaffVariantViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin,
     @action(detail=True, methods=["post"],
             permission_classes=[IsAdminUser, require_perm("catalog.change_inventory")])
     def adjust(self, request, pk=None):
-        """Stock count correction: set the shelf quantity to what was actually counted."""
+        """
+        Stock count correction: set the shelf quantity to what was actually counted.
+        409 stock_changed if the shelf quantity is no longer expected_quantity.
+        """
         variant = self.get_object()
         serializer = AdjustStockSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
         try:
-            adjust_stock(variant, serializer.validated_data["quantity"],
-                         user=request.user, note=serializer.validated_data["note"])
+            adjust_stock(variant, data["quantity"], user=request.user, note=data["note"],
+                         expected_quantity=data["expected_quantity"])
+        except StockChanged as e:
+            return Response({"code": "stock_changed", "detail": str(e)}, status=status.HTTP_409_CONFLICT)
         except InsufficientStock as e:
             return Response({"quantity": [str(e)]}, status=status.HTTP_400_BAD_REQUEST)
         return self._variant_response(variant, status.HTTP_200_OK)

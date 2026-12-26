@@ -120,19 +120,24 @@ export function useStockAction(productId: string) {
       variantId,
       kind,
       quantity,
+      shown,
       note,
     }: {
       variantId: string;
       kind: "receive" | "adjust";
       quantity: number;
+      /** The shelf number the dialog showed. A count is refused (409) if it has changed since. */
+      shown: number;
       note: string;
     }) => {
       const params = { path: { id: variantId } };
-      const body = { quantity, note };
       const { data, error, response } =
         kind === "receive"
-          ? await api.POST("/api/staff/variants/{id}/receive/", { params, body })
-          : await api.POST("/api/staff/variants/{id}/adjust/", { params, body });
+          ? await api.POST("/api/staff/variants/{id}/receive/", { params, body: { quantity, note } })
+          : await api.POST("/api/staff/variants/{id}/adjust/", {
+              params,
+              body: { quantity, expected_quantity: shown, note },
+            });
       if (!data) throw new ApiError(response.status, error);
       return data;
     },
@@ -141,10 +146,14 @@ export function useStockAction(productId: string) {
       void queryClient.invalidateQueries({ queryKey: ["variants", variant.id, "history"] });
     },
     onError: (error) => {
-      // 400: the count is below what's reserved, which may have grown since the page
-      // loaded. Load the product again, so the dialog shows the current numbers.
-      if (error instanceof ApiError && error.status === 400)
+      // 400: the count is below what's reserved, which may have grown since the page loaded.
+      // 409: the shelf number changed while the dialog was open. Either way, load the numbers
+      // again (the product page, and Zalihe, which opens this dialog too), so the dialog shows
+      // the current ones.
+      if (error instanceof ApiError && (error.status === 400 || error.status === 409)) {
         void queryClient.invalidateQueries({ queryKey: ["products", "detail", productId] });
+        void queryClient.invalidateQueries({ queryKey: ["stock"] });
+      }
     },
   });
 }

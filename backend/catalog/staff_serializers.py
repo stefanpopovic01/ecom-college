@@ -344,6 +344,10 @@ class ReceiveStockSerializer(serializers.Serializer):
 
 class AdjustStockSerializer(serializers.Serializer):
     quantity = serializers.IntegerField(min_value=0, help_text="The real count on the shelf.")
+    # Required: if a client could leave it out, it would skip the check without noticing.
+    expected_quantity = serializers.IntegerField(
+        min_value=0, help_text="The shelf quantity shown before counting. 409 if it has changed since.",
+    )
     note = serializers.CharField(required=False, allow_blank=True, default="", max_length=500)
 
 

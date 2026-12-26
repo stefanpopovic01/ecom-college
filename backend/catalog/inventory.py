@@ -8,6 +8,10 @@ class InsufficientStock(Exception):
     """Raised when there isn't enough available stock for an operation."""
 
 
+class StockChanged(Exception):
+    """The shelf quantity isn't the one the person saw: someone changed it meanwhile."""
+
+
 class InventoryError(Exception):
     """Inconsistent stock operation; indicates a bug, not a normal business outcome."""
 
@@ -38,13 +42,24 @@ def receive_stock(variant, quantity, user=None, note=""):
 
 
 @transaction.atomic
-def adjust_stock(variant, new_quantity, user=None, note=""):
-    """Stock count correction: set the shelf quantity to what was actually counted."""
+def adjust_stock(variant, new_quantity, user=None, note="", expected_quantity=None):
+    """
+    Stock count correction: set the shelf quantity to what was actually counted.
+
+    expected_quantity is the shelf number the person saw before counting. If it's no longer
+    the shelf number (an order shipped, a delivery came in), the count may or may not include
+    that change, so it's refused instead of overwriting it. Compared after the row is locked,
+    so nothing can change the shelf between the check and the save.
+    """
     if new_quantity < 0:
         raise ValueError("Quantity cannot be negative.")
 
     inv = Inventory.objects.select_for_update().get(variant=variant)
 
+    if expected_quantity is not None and inv.quantity != expected_quantity:
+        raise StockChanged(
+            f"The shelf quantity is now {inv.quantity}, not {expected_quantity}. Check the count and save again."
+        )
     if new_quantity == inv.quantity:
         return inv
     if new_quantity < inv.reserved_quantity:
