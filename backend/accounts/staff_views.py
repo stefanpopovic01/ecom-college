@@ -1,5 +1,6 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from django.db import transaction
+from django.db.models import Exists, OuterRef
 
 from rest_framework import generics, viewsets
 from rest_framework.filters import OrderingFilter, SearchFilter
@@ -14,7 +15,7 @@ from rest_framework.response import Response
 
 from core.permissions import require_perm
 
-from .models import User
+from .models import OAuthAccount, User
 from .staff_serializers import (
     StaffMeSerializer,
     StaffUserDetailSerializer,
@@ -46,7 +47,9 @@ class StaffUserViewSet(viewsets.ModelViewSet):
     ordering = ["-created_at"]
 
     def get_queryset(self):
-        qs = User.objects.prefetch_related("groups")
+        qs = User.objects.prefetch_related("groups").annotate(
+            has_google=Exists(OAuthAccount.objects.filter(user=OuterRef("pk")))
+        )
         if not self.request.user.is_superuser:
             qs = qs.filter(is_superuser=False)
         return qs
@@ -60,6 +63,7 @@ class StaffUserViewSet(viewsets.ModelViewSet):
         # users are never created through a plain POST here; only via the invite action
         return self.http_method_not_allowed(request, *args, **kwargs)
 
+    @extend_schema(request=InviteStaffSerializer, responses={201: StaffUserDetailSerializer})
     @action(detail=False, methods=["post"], url_path="invite-staff")
     def invite_staff(self, request):
         serializer = InviteStaffSerializer(data=request.data)

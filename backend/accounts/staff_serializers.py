@@ -23,11 +23,22 @@ class StaffMeSerializer(serializers.ModelSerializer):
 
 
 class StaffUserListSerializer(serializers.ModelSerializer):
+    groups = serializers.SlugRelatedField(many=True, read_only=True, slug_field="name")
+    has_password = serializers.SerializerMethodField()
+    # From the view's Exists() annotation: one subquery for the whole page, not a query per row.
+    has_google = serializers.BooleanField(read_only=True)
+
     class Meta:
         model = User
+        # is_superuser: a superuser has every permission without any group, so the panel says
+        # "Sve dozvole" instead of "no role". Only superusers see superusers (get_queryset).
         fields = ["id", "email", "first_name", "last_name", "phone",
-                  "is_staff", "is_active", "email_verified_at", "created_at"]
+                  "is_staff", "is_superuser", "is_active", "groups", "email_verified_at",
+                  "has_password", "has_google", "last_login", "created_at"]
         read_only_fields = fields
+
+    def get_has_password(self, obj) -> bool:
+        return obj.has_usable_password()  # reads the password field; no query
 
 
 

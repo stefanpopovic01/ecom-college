@@ -308,6 +308,11 @@ SIMPLE_JWT = {
     # password change or reset makes all earlier tokens (access ones too) invalid
     # at once. Refresh checks it in RevokeCheckingTokenRefreshSerializer.
     "CHECK_REVOKE_TOKEN": True,
+    # Password login writes user.last_login (the panel's "Poslednja prijava"). The Google
+    # logins do it themselves. A refresh doesn't count: it's "last signed in", not "last seen".
+    # Side effect, as Django intends: a password link sent earlier stops working after the
+    # user signs in, because Django's reset token includes last_login.
+    "UPDATE_LAST_LOGIN": True,
 }
 
 # Login cookies (accounts/cookies.py sets them, accounts/authentication.py reads them).

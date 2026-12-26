@@ -599,6 +599,18 @@ The trade-off: a staff account's security now also depends on the Google account
 
 The panel shows the Google button only when `VITE_GOOGLE_CLIENT_ID` is set, so a client without Google sign-in just doesn't get it. It uses the same Google client as the shop; the panel's address has to be added to that client's "Authorized JavaScript origins" in Google Cloud Console, or Google refuses to draw the button.
 
+## Panel: users list, last login and invite state
+
+Logins now record `last_login`. Until this step nothing did: simplejwt doesn't by default, and the Google logins never did, so only accounts that had once used the Django admin had a date. Password login turns it on with `UPDATE_LAST_LOGIN` in `SIMPLE_JWT`; both Google logins call Django's `update_last_login` themselves. A session refresh doesn't count, so the panel's "Poslednja prijava" means the last time someone signed in, not the last time they used the shop or the panel. That costs one small write per login.
+
+One side effect, as Django intends it: Django's password-reset token includes `last_login`, so a password link (reset or invite) stops working once its owner signs in. A link that was sent but no longer needed can't be used later by someone who finds the email. Our email-verification and account-deletion tokens don't include `last_login`, so they're not affected.
+
+"Pozvan" (invited) means a staff account with neither a usable password nor a linked Google account: nobody has accepted the invite yet. It's not "never logged in", because that would be wrong for every account that signed in before logins were recorded. The list endpoint sends `has_password` (read from the password field, no query) and `has_google` (one `Exists` subquery for the whole page, not a query per row), and the panel decides the status from them.
+
+The list also sends `groups` and `is_superuser`. A superuser has every permission without any group, so the panel shows "Sve dozvole" for them instead of "Bez uloge". Only superusers see superusers in the list, as before.
+
+The role names and descriptions in the panel (`users/roles.ts`) are written there, not fetched. They're fixed in code (`setup_groups` and `ASSIGNABLE_STAFF_GROUPS`), the same for every client, so an endpoint would only add a request. If a role is added, all three places change together.
+
 ## Deployment notes
 
 - Deploy only a commit with a green CI check (the repository's Actions tab).

@@ -1,0 +1,167 @@
+/* The Korisnici pages. Tabs, filters and paging come from ListPage.module.css; the result
+   message from the product page. */
+
+.muted {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+/* --- Status badge ------------------------------------------------------------------ */
+
+.badge {
+  display: inline-block;
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.active {
+  background: var(--status-delivered-bg);
+  color: var(--status-delivered);
+}
+
+/* Amber: the account exists, but nobody has accepted the invite yet. */
+.invited {
+  background: var(--status-pending-bg);
+  color: var(--status-pending);
+}
+
+.deactivated {
+  background: var(--status-cancelled-bg);
+  color: var(--status-cancelled);
+}
+
+/* --- The list ---------------------------------------------------------------------- */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: 0;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
+}
+
+.nameCell {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 650;
+}
+
+.email {
+  overflow-wrap: break-word; /* breaks a long address only when it can't fit on a line of its own */
+}
+
+.note {
+  color: var(--status-pending);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.date,
+.phone {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.skeleton {
+  border-top: 1px solid var(--color-border);
+}
+
+.skeletonRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.skeletonRow span {
+  height: 0.875rem;
+  border-radius: var(--radius);
+  background: var(--color-skeleton);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Phone: each person becomes a short block. Name and status on top, the rest below. */
+@media (max-width: 48rem) {
+  .table thead {
+    display: none;
+  }
+
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name status"
+      "second date";
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .table td:nth-child(1) {
+    grid-area: name;
+  }
+
+  .table td:nth-child(2) {
+    grid-area: second;
+    font-size: var(--text-sm);
+  }
+
+  .table td:nth-child(3) {
+    grid-area: date;
+    color: var(--color-muted);
+    text-align: right;
+  }
+
+  .table td:nth-child(4) {
+    grid-area: status;
+    text-align: right;
+  }
+}

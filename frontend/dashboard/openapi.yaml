@@ -2793,12 +2793,12 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/StaffUserDetail'
+              $ref: '#/components/schemas/InviteStaff'
         required: true
       security:
       - jwtAuth: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -4165,6 +4165,27 @@ components:
       - subtotal
       - tax_rate
       - tax_total
+    InviteStaff:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        groups:
+          type: array
+          items:
+            type: string
+      required:
+      - email
+      - first_name
+      - groups
+      - last_name
     LowStock:
       type: object
       description: A variant that's running out, for the dashboard's 'needs reordering'
@@ -6677,13 +6698,35 @@ components:
           readOnly: true
           title: Staff status
           description: Designates whether the user can log into this admin site.
+        is_superuser:
+          type: boolean
+          readOnly: true
+          title: Superuser status
+          description: Designates that this user has all permissions without explicitly
+            assigning them.
         is_active:
           type: boolean
           readOnly: true
           title: Active
           description: Designates whether this user should be treated as active. Unselect
             this instead of deleting accounts.
+        groups:
+          type: array
+          items:
+            type: string
+          readOnly: true
         email_verified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        has_password:
+          type: boolean
+          readOnly: true
+        has_google:
+          type: boolean
+          readOnly: true
+        last_login:
           type: string
           format: date-time
           readOnly: true
@@ -6697,9 +6740,14 @@ components:
       - email
       - email_verified_at
       - first_name
+      - groups
+      - has_google
+      - has_password
       - id
       - is_active
       - is_staff
+      - is_superuser
+      - last_login
       - last_name
       - phone
     StaffVariant:

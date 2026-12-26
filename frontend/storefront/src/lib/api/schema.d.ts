@@ -2225,6 +2225,13 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        InviteStaff: {
+            /** Format: email */
+            email: string;
+            first_name: string;
+            last_name: string;
+            groups: string[];
+        };
         /** @description A variant that's running out, for the dashboard's 'needs reordering' list. */
         LowStock: {
             /** Format: uuid */
@@ -3326,12 +3333,22 @@ export interface components {
              */
             readonly is_staff: boolean;
             /**
+             * Superuser status
+             * @description Designates that this user has all permissions without explicitly assigning them.
+             */
+            readonly is_superuser: boolean;
+            /**
              * Active
              * @description Designates whether this user should be treated as active. Unselect this instead of deleting accounts.
              */
             readonly is_active: boolean;
+            readonly groups: string[];
             /** Format: date-time */
             readonly email_verified_at: string | null;
+            readonly has_password: boolean;
+            readonly has_google: boolean;
+            /** Format: date-time */
+            readonly last_login: string | null;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -6213,11 +6230,11 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffUserDetail"];
+                "application/json": components["schemas"]["InviteStaff"];
             };
         };
         responses: {
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

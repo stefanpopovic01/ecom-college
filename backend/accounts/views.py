@@ -1,6 +1,7 @@
 import logging
 
 from django.conf import settings
+from django.contrib.auth.models import update_last_login
 from django.db import transaction
 from django.middleware.csrf import get_token
 from django.utils import timezone
@@ -269,6 +270,7 @@ class GoogleLoginView(APIView):
         if not user.is_active:
             return Response({"detail": "Account is disabled."}, status=status.HTTP_403_FORBIDDEN)
 
+        update_last_login(None, user)  # what UPDATE_LAST_LOGIN does for the password login
         refresh = RefreshToken.for_user(user)
         response = Response({"user": UserSerializer(user, context={"request": request}).data})
         return set_auth_cookies(response, refresh.access_token, refresh)
@@ -304,6 +306,7 @@ class StaffGoogleLoginView(APIView):
             return Response({"code": "account_disabled", "detail": "Account is disabled."},
                             status=status.HTTP_403_FORBIDDEN)
 
+        update_last_login(None, user)
         refresh = RefreshToken.for_user(user)
         response = Response({"user": UserSerializer(user, context={"request": request}).data})
         return set_auth_cookies(response, refresh.access_token, refresh)
