@@ -24,8 +24,9 @@ const RECENT = 3;
 export function AccountHome() {
   const [leaving, setLeaving] = useState(false);
   const [deleted, setDeleted] = useState(false);
+  const [logoutFailed, setLogoutFailed] = useState(false);
   const user = useRequireLogin(!leaving);
-  const { logOut } = useAccount();
+  const { logOut, forgetLogin } = useAccount();
   const router = useRouter();
   const { orders, count, failed } = useCustomerOrders(user !== null);
   const { addresses } = useSavedAddresses(user !== null);
@@ -51,13 +52,19 @@ export function AccountHome() {
   async function accountDeleted() {
     setLeaving(true); // the login guard stays quiet: this page says what happened instead
     setDeleted(true);
-    await logOut(); // the API already cleared the cookies; this tells the header and the cart
+    forgetLogin(); // the API already cleared the cookies; this tells the header and the cart
   }
 
   async function leave() {
+    if (leaving) return; // a second click while the first is on its way
     setLeaving(true);
-    await logOut();
-    router.replace("/");
+    setLogoutFailed(false);
+    if (await logOut()) {
+      router.replace("/");
+      return;
+    }
+    setLeaving(false); // still logged in: the page stays as it was, with the reason
+    setLogoutFailed(true);
   }
 
   return (
@@ -71,6 +78,11 @@ export function AccountHome() {
           Odjavi se
         </button>
       </div>
+      {logoutFailed && (
+        <p className={styles.error} role="alert">
+          Odjava nije uspela. Proverite vezu i pokušajte ponovo.
+        </p>
+      )}
 
       {!user.email_verified_at && <VerifyEmailNotice email={user.email} />}
 

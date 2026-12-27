@@ -36,11 +36,19 @@ export function StaffProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logOut = useCallback(async () => {
-    // Clears both cookies on the API's side. Even if this request fails, the panel
-    // forgets the user; the cookies then simply expire (after 14 days).
-    await api.POST("/api/auth/token/logout/").catch(() => undefined);
-    forgetData();
-    setState({ status: "logged-out" });
+    // Clears both cookies on the API's side, but only if the request gets there. Without an
+    // answer (no network) the cookies stay in the browser and the session would come back on
+    // the next reload, so the panel doesn't pretend: the staff member stays logged in and is
+    // told to try again. On a shared computer, "logged out" has to be true.
+    const ended = await api
+      .POST("/api/auth/token/logout/")
+      .then(({ response }) => response.ok)
+      .catch(() => false);
+    if (ended) {
+      forgetData();
+      setState({ status: "logged-out" });
+    }
+    return ended;
   }, []);
 
   useEffect(() => {

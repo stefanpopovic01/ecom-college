@@ -21,7 +21,10 @@ type AccountContextValue = AccountState & {
   updated: (user: User) => void;
   /** Ask the API again (the email was just verified on another page). */
   reload: () => void;
-  logOut: () => Promise<void>;
+  /** "Odjavi se": true once the API ended the session. False when it couldn't be reached. */
+  logOut: () => Promise<boolean>;
+  /** The account was just deleted (that answer already cleared the cookies): forget it here. */
+  forgetLogin: () => void;
 };
 
 const AccountContext = createContext<AccountContextValue | null>(null);
@@ -89,19 +92,31 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
       .catch(() => {}); // can't reach the API: keep what we have
   }
 
-  /**
-   * Logout always succeeds on the API's side (it clears both cookies whatever state they're
-   * in), so the shop forgets the login even if the request fails. The event tells the
-   * cart too: the account's cart stays with the account, and this browser starts empty.
-   */
-  async function logOut() {
-    await browserApi.POST("/api/auth/token/logout/", {}).catch(() => undefined);
+  /** The event tells the cart too: the account's cart stays with the account, and this browser starts empty. */
+  function forgetLogin() {
     setLoginHint(false);
     window.dispatchEvent(new Event(LOGGED_OUT_EVENT));
     tellOtherTabs("account-changed");
   }
 
-  return <AccountContext value={{ ...state, loggedIn, updated, reload, logOut }}>{children}</AccountContext>;
+  /**
+   * Logout always succeeds on the API's side (it clears both cookies whatever state they're
+   * in), but only if the request gets there. Without an answer (no network) the cookies are
+   * still in the browser and the session goes on, so the shop doesn't pretend: it keeps the
+   * customer logged in and the page says to try again.
+   */
+  async function logOut() {
+    const ended = await browserApi
+      .POST("/api/auth/token/logout/", {})
+      .then(({ response }) => response.ok)
+      .catch(() => false);
+    if (ended) forgetLogin();
+    return ended;
+  }
+
+  return (
+    <AccountContext value={{ ...state, loggedIn, updated, reload, logOut, forgetLogin }}>{children}</AccountContext>
+  );
 }
 
 export function useAccount() {

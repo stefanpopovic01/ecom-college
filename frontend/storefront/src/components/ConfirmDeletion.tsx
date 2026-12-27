@@ -17,7 +17,7 @@ type State = "ready" | "deleting" | "deleted" | "invalid" | "failed";
  * link opened by accident (or by an email scanner) does no harm.
  */
 export function ConfirmDeletion() {
-  const { logOut } = useAccount();
+  const { forgetLogin } = useAccount();
   const link = useRef<LinkToken | null | undefined>(undefined);
   const [state, setState] = useState<State>("ready");
 
@@ -36,7 +36,7 @@ export function ConfirmDeletion() {
       const { response } = await browserApi.POST("/api/auth/me/delete/confirm/", { body: link.current });
       if (response.status === 204) {
         setState("deleted");
-        await logOut(); // if this browser was logged in, it isn't anymore
+        forgetLogin(); // if this browser was logged in, it isn't anymore (the answer cleared the cookies)
       } else {
         setState(response.status === 400 ? "invalid" : "failed");
       }

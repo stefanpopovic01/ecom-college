@@ -15,6 +15,7 @@ export function PanelLayout() {
   const { state, logOut } = useStaff();
   const can = useCan();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [logoutFailed, setLogoutFailed] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
 
@@ -92,9 +93,23 @@ export function PanelLayout() {
         <div className={styles.account}>
           <p className={styles.name}>{name}</p>
           <p className={styles.role}>{role}</p>
-          <button type="button" className={styles.logOut} onClick={() => void logOut()}>
+          <button
+            type="button"
+            className={styles.logOut}
+            onClick={() => void logOut().then((ended) => ended || setLogoutFailed(true))}
+          >
             Odjavi se
           </button>
+          {logoutFailed && (
+            // The sidebar scrolls, and on a short window this line would be below its edge.
+            <p
+              className={styles.logOutError}
+              role="alert"
+              ref={(line) => line?.scrollIntoView({ block: "nearest" })}
+            >
+              Odjava nije uspela. Proverite vezu i pokušajte ponovo.
+            </p>
+          )}
         </div>
       </aside>
 

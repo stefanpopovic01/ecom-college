@@ -141,6 +141,12 @@
   text-decoration: underline;
 }
 
+.logOutError {
+  margin: var(--space-2) 0 0;
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
 .backdrop {
   display: none;
 }

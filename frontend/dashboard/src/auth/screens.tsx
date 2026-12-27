@@ -1,5 +1,5 @@
 // The full-page screens for the states that aren't "a staff member is logged in".
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import styles from "./screens.module.css";
 import { useStaff } from "./staff";
@@ -32,14 +32,20 @@ export function LoadingScreen() {
 /** 403: logged in, but as a customer. Their login stays theirs; they can log out here. */
 export function NoAccessScreen() {
   const { logOut } = useStaff();
+  const [failed, setFailed] = useState(false);
   return (
     <CenteredScreen title="Ovaj nalog nema pristup panelu">
       <p className={styles.text}>
         Panel je samo za zaposlene. Ako ste zaposleni, prijavite se nalogom na koji ste dobili pozivnicu.
       </p>
-      <button type="button" className="button" onClick={() => void logOut()}>
+      <button type="button" className="button" onClick={() => void logOut().then((ended) => ended || setFailed(true))}>
         Odjavi se
       </button>
+      {failed && (
+        <p className="form-error" role="alert">
+          Odjava nije uspela. Proverite vezu i pokušajte ponovo.
+        </p>
+      )}
     </CenteredScreen>
   );
 }

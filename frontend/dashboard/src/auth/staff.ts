@@ -23,7 +23,8 @@ type StaffContextValue = {
   state: StaffState;
   /** Ask the API again (after logging in, or "Pokušajte ponovo"). */
   reload: () => Promise<void>;
-  logOut: () => Promise<void>;
+  /** True once the API ended the session; false when it couldn't be reached (say so, stay logged in). */
+  logOut: () => Promise<boolean>;
 };
 
 export const StaffContext = createContext<StaffContextValue | null>(null);

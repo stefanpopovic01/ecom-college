@@ -231,6 +231,11 @@
   color: var(--color-accent);
 }
 
+/* "Odjava nije uspela", right under the name and the button. */
+.head + .error {
+  margin-top: var(--space-3);
+}
+
 .skeletonTitle {
   display: block;
   width: min(22rem, 70%);

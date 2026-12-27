@@ -13,7 +13,7 @@ Checked against the code on 2026-12-28.
 | 3. Only the grand total is compared | Left as is, on purpose |
 | 4. The open-order limit isn't strict | Left as is, already an accepted limitation |
 | 5. Expired access cookie can split a customer's cart | **Fixed** |
-| 6. Failed logout can leave a session active | Investigate before launch |
+| 6. Failed logout can leave a session active | **Fixed** |
 | 7. Dashboard logout leaves data visible in other tabs | Open |
 | 8. Cart removal can race with checkout or quantity changes | **Fixed** |
 | 9. Guest items can merge into a converted cart | **Fixed** |
@@ -107,6 +107,8 @@ See [cookie lifetime](../backend/accounts/cookies.py), [browser refresh logic](.
 Hide sensitive data immediately, show when sign-out is unconfirmed and offer a retry. Test both applications by disconnecting before logout, reconnecting and checking that a successful retry ends the session across a reload.
 
 See [dashboard logout](../frontend/dashboard/src/auth/StaffProvider.tsx#L38) and [storefront logout](../frontend/storefront/src/components/AccountProvider.tsx#L97).
+
+**Status: fixed.** Confirmed; both apps did it on purpose, assuming the cookies would expire soon, but the refresh cookie lasts 14 days. Now `logOut` in both apps returns whether the API ended the session, and forgets the login only then. Without an answer the person stays logged in, and "Odjava nije uspela. Proverite vezu i pokušajte ponovo." appears under the button: on the shop's account page, in the panel's sidebar (scrolled into view, since the sidebar can be taller than the window) and on the panel's "no access" screen. We chose not to hide the page meanwhile, as the review suggested: it would look logged out while the session goes on. After an account deletion the shop forgets the login without waiting (`forgetLogin`), because the deletion's answer already cleared the cookies. Checked in a real browser with the logout request blocked, then let through: the message shows, a reload is still logged in, and the retry logs out for good in both apps. That check was a throwaway test and isn't kept.
 
 ### 7. Dashboard logout can leave customer data visible in other tabs
 
