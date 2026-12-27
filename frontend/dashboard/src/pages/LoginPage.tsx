@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Link, Navigate, useLocation } from "react-router";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
 
 import { GoogleButton } from "../auth/GoogleButton";
 import { CenteredScreen, LoadingScreen, NoAccessScreen } from "../auth/screens";
@@ -26,10 +26,18 @@ function loginErrorMessage(status: number) {
 export function LoginPage() {
   const { state, reload } = useStaff();
   const location = useLocation();
+  const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  // From the new-password page: "Lozinka je postavljena. Prijavite se njom."
-  const message = stateText(location.state, "message");
+  // From the new-password page: "Lozinka je postavljena. Prijavite se njom." Read once and
+  // kept here, because the effect below takes it out of the history entry: the browser keeps
+  // that entry on a refresh, and the message would come back after it had been dealt with.
+  const [message] = useState(() => stateText(location.state, "message"));
+  useEffect(() => {
+    if (stateText(location.state, "message")) {
+      void navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    }
+  }, [location, navigate]);
 
   // Already logged in (or just did): straight to where they were going.
   if (state.status === "staff") return <Navigate to={pathAfterLogin(location.search)} replace />;
