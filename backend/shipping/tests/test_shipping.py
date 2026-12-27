@@ -5,6 +5,7 @@ from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
 from rest_framework.test import APIClient
 
+from orders.models import Order
 from shipping.couriers import CourierError, ManualProvider, get_provider
 from shipping.models import ShippingMethod
 
@@ -137,6 +138,50 @@ def test_staff_days_min_above_max_rejected(methods, staff_with):
     # PATCH sends only one side: still compared with the saved max (3)
     response = client.patch(f"{STAFF}{methods['address'].pk}/", {"estimated_days_min": 4}, format="json")
     assert response.status_code == 400
+
+
+def place_order_with(method):
+    address = {"full_name": "Marko Petrović", "line1": "Knez Mihailova 1", "city": "Beograd",
+               "postal_code": "11000", "country": "RS"}
+    return Order.objects.create(
+        order_number="SR-AAAAAA", email="kupac@example.com", phone="+381601234567",
+        subtotal=Decimal("1990.00"), shipping_total=Decimal("0.00"), grand_total=Decimal("1990.00"),
+        tax_rate=Decimal("20.00"), tax_total=Decimal("331.67"),
+        shipping_address={} if not method.requires_address else address, billing_address=address,
+        shipping_method=method, shipping_method_name=method.name,
+    )
+
+
+@pytest.mark.parametrize("name", ["address", "pickup"])
+def test_requires_address_is_locked_once_the_method_has_orders(methods, staff_with, name):
+    method = methods[name]
+    place_order_with(method)
+    client = staff_with("view_shippingmethod", "change_shippingmethod")
+
+    response = client.patch(f"{STAFF}{method.pk}/", {"requires_address": not method.requires_address},
+                            format="json")
+
+    assert response.status_code == 400 and "requires_address" in response.data
+    method.refresh_from_db()
+    assert method.requires_address == (name == "address")
+
+
+def test_method_with_orders_can_still_change_other_fields(methods, staff_with):
+    method = methods["address"]
+    place_order_with(method)
+    client = staff_with("view_shippingmethod", "change_shippingmethod")
+
+    # The flag sent unchanged (a full form) is fine too.
+    response = client.patch(f"{STAFF}{method.pk}/", {"price": "500", "requires_address": True,
+                                                     "is_active": False}, format="json")
+
+    assert response.status_code == 200
+
+
+def test_requires_address_can_change_before_any_order(methods, staff_with):
+    client = staff_with("view_shippingmethod", "change_shippingmethod")
+    response = client.patch(f"{STAFF}{methods['address'].pk}/", {"requires_address": False}, format="json")
+    assert response.status_code == 200 and response.data["requires_address"] is False
 
 
 def test_database_refuses_days_min_above_max():

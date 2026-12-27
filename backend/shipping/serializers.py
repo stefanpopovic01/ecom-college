@@ -2,6 +2,8 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
+from orders.models import Order
+
 from .couriers import courier_choices
 from .models import ShippingMethod
 
@@ -42,6 +44,16 @@ class StaffShippingMethodSerializer(serializers.ModelSerializer):
         high = attrs.get("estimated_days_max", getattr(self.instance, "estimated_days_max", None))
         if low is not None and high is not None and low > high:
             raise serializers.ValidationError({"estimated_days_max": "Must be at least estimated_days_min."})
+
+        # Orders read this flag live to decide pickup or delivery (orders/services.py, _is_pickup).
+        # Flipped on a method in use, open orders would switch workflow: a pickup order could
+        # be "shipped" with no address, a delivery order "handed over" without being sent.
+        editing = self.instance is not None
+        if editing and "requires_address" in attrs and attrs["requires_address"] != self.instance.requires_address:
+            if Order.objects.filter(shipping_method=self.instance).exists():
+                raise serializers.ValidationError({"requires_address": (
+                    "This method already has orders, so this can't change. "
+                    "Add a new method and switch this one off.")})
         return attrs
 
 class ReorderShippingMethodsSerializer(serializers.Serializer):

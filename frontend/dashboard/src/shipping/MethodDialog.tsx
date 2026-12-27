@@ -277,10 +277,16 @@ export function MethodDialog({
             type="checkbox"
             checked={values.requires_address}
             onChange={(event) => set("requires_address", event.target.checked)}
+            {...describe("method-requires-address", errors.requires_address)}
           />
           <span>
             Potrebna adresa
             <span className={styles.hint}>Kupac upisuje adresu za dostavu. Isključite za lično preuzimanje.</span>
+            {errors.requires_address && (
+              <span id="method-requires-address-error" className={styles.error}>
+                {errors.requires_address}
+              </span>
+            )}
           </span>
         </label>
 
@@ -370,6 +376,10 @@ function apiErrors(error: Error | null): Partial<Record<FieldName, string>> {
     estimated_days_min: ["days_min", "Unesite ceo broj, 0 ili više."],
     estimated_days_max: ["days_max", "Ne može biti manje od „od”."],
     courier: ["courier", "Izaberite kurira sa liste."],
+    requires_address: [
+      "requires_address",
+      "Metoda već ima porudžbine, pa ovo ne može da se promeni. Dodajte novu metodu, a ovu isključite.",
+    ],
   };
   const errors: Partial<Record<FieldName, string>> = {};
   for (const field of Object.keys(error.body)) {

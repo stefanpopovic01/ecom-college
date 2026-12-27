@@ -15,6 +15,7 @@ from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 
 from core.permissions import StrictModelPermissions, require_perm
+from orders.models import OrderItem
 
 from .filters import StaffProductFilter, StaffStockFilter
 from .inventory import InsufficientStock, StockChanged, adjust_stock, receive_stock
@@ -382,9 +383,28 @@ class StaffImageViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, mixi
     def perform_destroy(self, image):
         public_id = image.image.public_id if image.image else None
         image.delete()
-        if public_id:
+        if public_id and not _file_still_used(public_id):
             # Only after the row is really gone; a failed Cloudinary call must not undo the delete.
             transaction.on_commit(lambda: _delete_from_cloudinary(public_id))
+
+
+def _file_still_used(public_id):
+    """
+    Does anything else still show this Cloudinary file? Past orders keep the product's
+    main photo as their thumbnail, and two rows can name the same file. Deleting it
+    then would break those images, so the file stays.
+
+    Order items store the bare public_id. Product and category images don't always:
+    a row loaded and saved again is written back as "image/upload/products/abc", so
+    those are compared by their parsed public_id.
+    """
+    if OrderItem.objects.filter(image=public_id).exists():
+        return True
+    for model in (ProductImage, Category):
+        for row in model.objects.filter(image__contains=public_id).only("image"):
+            if row.image and row.image.public_id == public_id:
+                return True
+    return False
 
 
 def _delete_from_cloudinary(public_id):

@@ -111,6 +111,8 @@ Add to it whenever a choice isn't obvious from the code.
 
 **In-store pickup is just a method with `requires_address = False`.** Checkout skips the delivery address for it. Pickup orders go packed → delivered (collected in the shop) and are never shipped.
 
+**`requires_address` is locked once a method has orders.** Orders don't keep their own copy of it: pickup or delivery is read from the method each time staff act on an order. Flipped on a method in use, its open orders would switch workflow: a pickup order could be shipped with no address, and a delivery order handed over in the shop without ever being sent. So the API refuses the change (400 on `requires_address`) as soon as any order uses the method, and the panel says to add a new method and switch this one off. Everything else on the method can still change. The other way, a copy of the flag on every order, needs a migration and a backfill for the same protection. Found by an outside review.
+
 **Delivery only within `SHIPPING_COUNTRIES`.** Serbia by default. Billing addresses can be in any country.
 
 ---
@@ -543,7 +545,9 @@ The API reports a variant's errors on that variant: `{"variants": {"1": {"sku": 
 
 Photos are reordered with "‹ ›" buttons and "Postavi kao glavnu", not drag and drop. They work with a keyboard and on a phone and need no library; drag and drop can be added later. The first photo is the main one (lists, Google, sharing). Reorder sends the whole list, so if someone added or deleted a photo meanwhile, the API refuses it (400). The panel then reloads the gallery and asks to try again, instead of saving an order based on a list that's out of date. A photo can be tied to one variant; the storefront shows it when a customer picks that variant. Deleting asks first, because the API also deletes the file from Cloudinary (after the database commit).
 
-Known gap: if the upload to Cloudinary succeeds but attaching fails (the tab closes, the connection drops), the file stays in Cloudinary with no row pointing to it. The panel can't delete it, because that needs the API secret. It costs a little storage and breaks nothing. If it becomes a real problem, add a management command that lists the `products/` folder and deletes files that no `ProductImage` uses.
+**A photo's file is deleted only when nothing else shows it.** Past orders keep the product's main photo as their thumbnail (the same `public_id`, not a copy of the file), and two rows can name one file. Deleting the file with the row broke those images, on "Moje porudžbine", the guest order page and in the panel, the first time staff replaced a product photo. Now the delete first checks order items, other product photos and category pictures (`_file_still_used` in `catalog/staff_views.py`), and keeps the file if any of them uses it. Photos of products that were ever ordered stay in Cloudinary for good, which is the point: the order history needs them. Product and category rows don't always store the bare `public_id` (a row loaded and saved again is written back as `image/upload/products/abc`), so they're compared by the parsed `public_id`, not by the raw column.
+
+Known gap: if the upload to Cloudinary succeeds but attaching fails (the tab closes, the connection drops), the file stays in Cloudinary with no row pointing to it. The panel can't delete it, because that needs the API secret. It costs a little storage and breaks nothing. If it becomes a real problem, add a management command that lists the `products/` folder and deletes files that nothing uses: no product photo, category picture or order item (the same check as above).
 
 When the panel gets a CSP (at deployment), `connect-src` must allow `https://api.cloudinary.com` for uploads, and `img-src` must allow `https://res.cloudinary.com`. Google sign-in adds `https://accounts.google.com/gsi/` to `script-src`, `style-src`, `frame-src` and `connect-src`, as in the shop.
 

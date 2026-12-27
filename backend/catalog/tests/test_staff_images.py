@@ -13,8 +13,10 @@ import pytest
 from django.contrib.auth.models import Permission
 from rest_framework.test import APIClient
 
-from catalog.models import Product, ProductImage
+from catalog.models import Category, Product, ProductImage
 from catalog.services import create_product
+from orders.models import Order, OrderItem
+from shipping.models import ShippingMethod
 
 pytestmark = pytest.mark.django_db
 
@@ -228,6 +230,65 @@ def test_cloudinary_failure_does_not_undo_delete(editor, gallery, monkeypatch,
 
     assert response.status_code == 204
     assert not ProductImage.objects.filter(pk=gallery[0].pk).exists()
+
+
+def delete_and_run_callbacks(client, image, capture):
+    with capture(execute=True):
+        assert client.delete(detail(image)).status_code == 204
+
+
+def test_file_stays_when_a_past_order_shows_it(editor, gallery, fake_cloudinary,
+                                                django_capture_on_commit_callbacks):
+    method = ShippingMethod.objects.create(name="Dostava na adresu", price=Decimal("450.00"))
+    address = {"full_name": "Marko Petrović", "line1": "Knez Mihailova 1", "city": "Beograd",
+               "postal_code": "11000", "country": "RS"}
+    order = Order.objects.create(
+        order_number="SR-AAAAAA", email="kupac@example.com", phone="+381601234567",
+        subtotal=Decimal("1990.00"), shipping_total=Decimal("450.00"), grand_total=Decimal("2440.00"),
+        tax_rate=Decimal("20.00"), tax_total=Decimal("406.67"),
+        shipping_address=address, billing_address=address,
+        shipping_method=method, shipping_method_name=method.name,
+    )
+    variant = gallery[0].product.variants.first()
+    OrderItem.objects.create(order=order, variant=variant, product_name="Majica", sku=variant.sku,
+                             image="products/img-0", unit_price=Decimal("1990.00"), quantity=1,
+                             line_total=Decimal("1990.00"))
+
+    delete_and_run_callbacks(editor, gallery[0], django_capture_on_commit_callbacks)
+
+    assert not ProductImage.objects.filter(pk=gallery[0].pk).exists()
+    assert fake_cloudinary == []
+
+
+def test_file_stays_when_another_image_row_uses_it(editor, gallery, fake_cloudinary,
+                                                    django_capture_on_commit_callbacks):
+    other = create_product(name="Duks", slug="duks", variants=[{"sku": "DUK", "price": Decimal("3990.00")}])
+    copy = ProductImage.objects.create(product=other, image="products/img-0")
+    copy.refresh_from_db()
+    copy.save()   # saved again, it's stored in Cloudinary's long form
+    assert ProductImage.objects.filter(pk=copy.pk).values_list("image", flat=True).get() != "products/img-0"
+
+    delete_and_run_callbacks(editor, gallery[0], django_capture_on_commit_callbacks)
+
+    assert fake_cloudinary == []
+
+
+def test_file_stays_when_a_category_uses_it(editor, gallery, fake_cloudinary,
+                                             django_capture_on_commit_callbacks):
+    Category.objects.create(name="Majice", slug="majice", image="products/img-0")
+
+    delete_and_run_callbacks(editor, gallery[0], django_capture_on_commit_callbacks)
+
+    assert fake_cloudinary == []
+
+
+def test_a_similar_file_name_does_not_keep_the_file(editor, product, gallery, fake_cloudinary,
+                                                    django_capture_on_commit_callbacks):
+    ProductImage.objects.create(product=product, image="products/img-10")   # contains "products/img-1"
+
+    delete_and_run_callbacks(editor, gallery[1], django_capture_on_commit_callbacks)
+
+    assert fake_cloudinary == ["products/img-1"]
 
 
 def test_delete_needs_delete_permission(staff_with, gallery):
