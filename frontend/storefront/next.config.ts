@@ -55,6 +55,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // The browser tests (e2e/) build the shop into a folder of their own, so a test run never
+  // replaces this project's build in .next.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // No "X-Powered-By: Next.js" on every response: it isn't a hole, but it tells anyone
   // probing the shop which framework to look up weaknesses for.
   poweredByHeader: false,

@@ -1,0 +1,73 @@
+"""
+`manage.py seed_e2e`: empty the browser tests' database and load what the tests expect.
+
+The browser tests (e2e/ at the repository root) start Django with this command first, so
+every run begins from the same data. Only a database whose name ends in "_e2e" is
+accepted: the command deletes everything, and must never run on development or
+production data by mistake.
+
+No photos: the starter catalog (seed_catalog) uploads to Cloudinary, and tests never do.
+"""
+from decimal import Decimal
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.core.cache import cache
+from django.core.management import call_command
+from django.core.management.base import BaseCommand, CommandError
+from django.db import connection
+
+from catalog.models import Category, Product
+from catalog.services import create_product
+from shipping.models import ShippingMethod
+
+# The browser tests log in with it. Public on purpose: these accounts exist only in the
+# _e2e database, which nothing but the tests uses.
+PASSWORD = "e2e-test-password"  # noqa: S105 (a test password, on purpose: see above)
+
+# One staff member per role, so the tests can check what each one sees.
+STAFF = {
+    "e2e-admin@example.com": "Administrator",
+    "e2e-katalog@example.com": "Katalog",
+    "e2e-magacin@example.com": "Magacin",
+    "e2e-podrska@example.com": "Podrška",
+}
+
+
+class Command(BaseCommand):
+    help = "Empty the browser tests' database (name ending in _e2e) and load their data."
+
+    def handle(self, *args, **options):
+        name = connection.settings_dict["NAME"]
+        if not name.endswith("_e2e"):
+            raise CommandError(f'Refusing to empty "{name}": seed_e2e only runs on a database named *_e2e.')
+
+        call_command("flush", interactive=False, verbosity=0)
+        # The throttles count in the cache: without this, the logins of the previous run
+        # would still count against the limit (10 a minute) and the next run's would be refused.
+        cache.clear()
+        call_command("setup_groups", verbosity=0)
+
+        User = get_user_model()
+        for email, group in STAFF.items():
+            user = User.objects.create_user(email=email, password=PASSWORD, is_staff=True,
+                                            first_name="Test", last_name=group)
+            user.groups.add(Group.objects.get(name=group))
+
+        face = Category.objects.create(name="Nega lica", slug="nega-lica")
+        create_product(
+            name="Krema za lice", slug="krema-za-lice", category=face, status=Product.Status.ACTIVE,
+            description="Lagana krema za svaki dan.",
+            variants=[{"sku": "E2E-KREMA-50", "price": Decimal("1500.00"), "stock": 50,
+                       "attributes": {"Zapremina": "50 ml"}}],
+        )
+        create_product(
+            name="Serum za lice", slug="serum-za-lice", category=face, status=Product.Status.ACTIVE,
+            variants=[{"sku": "E2E-SERUM-30", "price": Decimal("2200.00"), "stock": 20,
+                       "attributes": {"Zapremina": "30 ml"}}],
+        )
+
+        ShippingMethod.objects.create(name="Dostava na adresu", price=Decimal("350.00"),
+                                      requires_address=True, estimated_days_min=1, estimated_days_max=3)
+
+        self.stdout.write(self.style.SUCCESS(f"Loaded the browser tests' data into {name}."))

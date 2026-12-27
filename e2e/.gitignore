@@ -1,0 +1,5 @@
+node_modules/
+# The panel's test build, and what a run leaves behind.
+.build/
+test-results/
+playwright-report/
