@@ -102,7 +102,7 @@ How things are built, and why, is in `decisions.md`.
 - Fixed number of database queries per page, tested (no slowdowns as data grows)
 - Interactive API documentation (development only)
 - 940+ automated tests, including real parallel-request tests
-- CI on every push: backend tests, lint and migrations; both frontends' lint, types and build; a check that the API types match the backend; a weekly audit of dependencies
+- CI on every push: backend tests, lint and migrations; both frontends' lint, types and build; a check that the API types match the backend; browser tests of a guest order shipped from the panel and of each role's menu; a weekly audit of dependencies
 
 ## 11. Security
 - Rate limiting on login, registration, cart, checkout and discount codes
@@ -150,7 +150,7 @@ How things are built, and why, is in `decisions.md`.
 ---
 
 ## Before launch
-- Deployment (hosting, domain, email sending, the panel's CSP, production Google sign-in origins)
+- Deployment (hosting, domain, email sending, the panel's CSP, production Google sign-in origins, deploys that wait for a green CI run)
 - Replace the starter brand with the client's own
 
 ## After launch

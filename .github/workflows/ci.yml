@@ -164,8 +164,8 @@ jobs:
       - name: Type check and build
         run: npm run build
 
-  # The shop (Next.js). Not built here: `next build` fetches pages from the API, and CI has
-  # none. A build that breaks is refused by Vercel, which keeps the previous version live.
+  # The shop (Next.js). Not built here: `next build` fetches pages from the API. The e2e job
+  # below builds it against a real Django, so a build that breaks fails that job.
   storefront:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
@@ -203,6 +203,90 @@ jobs:
         run: |
           npx next typegen
           npx tsc --noEmit
+
+  # Browser tests (e2e/README.md): Django, the panel and the shop started together, and a
+  # guest order placed in the shop and shipped from the panel in a real browser. They catch
+  # what the other jobs can't: the three not working together (CORS, cookies, the CSP, an
+  # upgrade that changed behaviour, not types).
+  e2e:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ecom_e2e   # seed_e2e only runs on a database named *_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    # The same fake development values as the tests job. Playwright hands them to Django;
+    # its own (ports, origins, the fake Cloudinary account) are in e2e/playwright.config.ts.
+    env:
+      SECRET_KEY: ci-only-not-a-secret-for-tests
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/ecom_e2e
+      GOOGLE_CLIENT_ID: ci-fake.apps.googleusercontent.com
+      DEFAULT_FROM_EMAIL: Prodavnica <prodaja@example.rs>
+      DEBUG: "True"
+      COOKIE_SECURE: "False"
+      PYTHON: python   # no env/ virtualenv here: setup-python's python is on the PATH
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: "3.15"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+
+      - name: Install backend dependencies
+        run: pip install --require-hashes -r requirements.txt
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce   # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            frontend/dashboard/package-lock.json
+            frontend/storefront/package-lock.json
+            e2e/package-lock.json
+
+      - name: Install the panel's, the shop's and the tests' dependencies
+        run: |
+          npm ci --prefix ../frontend/dashboard
+          npm ci --prefix ../frontend/storefront
+          npm ci --prefix ../e2e
+
+      # The browser, and the Linux libraries it needs (--with-deps). Not cached: the download
+      # takes seconds, and a cache would need its key kept in step with Playwright's version.
+      - name: Install Chromium
+        working-directory: e2e
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Browser tests
+        working-directory: e2e
+        run: npm test
+
+      # What a failed test left behind: open the run's page, download "e2e-report", and run
+      # `npx playwright show-trace <test>/trace.zip` on a test's trace to step through it.
+      # Only the tests' seeded data is in it.
+      - name: Keep the report of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: e2e-report
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 7
 
   audit:
     runs-on: ubuntu-24.04

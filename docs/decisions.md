@@ -642,9 +642,23 @@ Two places used to hide a gap behind a cast: creating a discount code and a ship
 
 The change is types only. The panel's built JavaScript, compared unminified with the build before it, is the same, so the requests it sends didn't change. The shop's code compiled without changes; only its generated files changed.
 
+## Browser tests
+
+**A few browser tests check that the shop, the panel and the API work together.** `e2e/` (Playwright, Chromium) has two files: a guest orders in the shop with cash on delivery and staff confirm, pack and ship the order in the panel, and each role logs in and sees only its own menu sections. That's the money path and the permissions. The backend tests check the rules in detail, the generated types catch the frontends and the API drifting apart, and lint and builds catch broken code; none of them notice the three parts failing in a browser. That's what usually breaks after upgrading Next, React, Vite or Django, or after changing CORS, cookies or the CSP. Deliberately few: every test is slower than a backend test and has to change when a button's text or a flow changes on purpose, so details stay in the backend tests. Elements are found by role and visible text, as a person (or a screen reader) finds them, not by CSS classes.
+
+**The tests start their own servers and database.** `playwright.config.ts` starts Django (8002), the panel (5175, a production build) and the shop (3001, `next build` and `next start`), one after another because the shop's build reads pages from the API, and stops them at the end. Their own ports and the database `ecom_e2e`, so a run never touches the development servers or their data. The shop builds into `.next-e2e` (`distDir` from `NEXT_DIST_DIR`), so a run doesn't replace the project's own build in `.next`. Next adds a new build folder's types to `tsconfig.json` and reformats the file when it does; the two lines are committed, so it finds them and leaves the file alone.
+
+**`seed_e2e` empties the database before every run.** It refuses any database whose name doesn't end in `_e2e`, because it deletes everything. It loads one staff member per role with a known password (public on purpose: those accounts exist only there), two products and a shipping method, no photos, and clears the cache. The cache clear matters: the throttles count there, so without it the previous run's logins would still count against the limit of 10 a minute.
+
+**The browser may only reach localhost.** `tests/fixtures.ts` refuses every other request: nothing is uploaded to or loaded from the client's Cloudinary account, Google's sign-in script never loads, and no test depends on another site being up. Django runs with a fake Cloudinary account and prints emails instead of sending them. Staff use a separate browser context in each test, because the shop and the panel are both on localhost and would otherwise share login cookies.
+
+**One test at a time** (`workers: 1`): the tests share a database and a login throttle per address. Six logins per run stay under the limit.
+
+**In CI** the `e2e` job runs them on every push and pull request, against a PostgreSQL service that creates `ecom_e2e`. It also builds the shop against a real API, which the `storefront` job can't. When a test fails, the job keeps Playwright's report, screenshots and traces as the run's `e2e-report` artifact for 7 days; `npx playwright show-trace` on a test's `trace.zip` steps through every action, the page and the network. The browser isn't cached: it downloads in seconds, and a cache would need a key kept in step with Playwright's version. `npm audit` skips `e2e/`, because nothing in it ships to users.
+
 ## Deployment notes
 
-- Deploy only a commit with a green CI check (the repository's Actions tab).
+- Deploy only a commit with a green CI check (the repository's Actions tab). Set the host to deploy only after CI passes (most have a "wait for checks" option, or a deploy step can run after the CI workflow), so a red commit on `main` never goes live. `main` has no required check (a ruleset would force pull requests for every change, and you work alone); this is where the risk of a broken commit is closed instead.
 - Install with `pip install --require-hashes -r requirements.txt` (never `requirements-dev.txt`). Run `pip-audit -r requirements.txt` before each deploy.
 - Generate a new `SECRET_KEY` on the server (`python -c 'import secrets; print(secrets.token_urlsafe(50))'`); rotate with `SECRET_KEY_FALLBACKS` (see Production settings).
 - Run `python manage.py check --deploy` with the server's environment before going live.
