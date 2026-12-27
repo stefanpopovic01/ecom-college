@@ -17,11 +17,11 @@ Checked against the code on 2026-12-28.
 | 7. Dashboard logout leaves data visible in other tabs | Open |
 | 8. Cart removal can race with checkout or quantity changes | Open |
 | 9. Guest items can merge into a converted cart | Open |
-| 10. Courier totals can misstate outstanding payouts | Open |
+| 10. Courier totals can misstate outstanding payouts | **Fixed** |
 | 11. Large cart totals can exceed monetary field limits | Low priority, serializer failure reproduced |
 | Before launch | Still to do, at deployment |
 
-Tests after the fixes: 960 passed (13 new); the browser tests pass too. Ruff, the API schema check and the panel's TypeScript and lint checks pass.
+Tests after the fixes: 962 passed (15 new); the browser tests pass too. Ruff, the API schema check and the panel's TypeScript and lint checks pass.
 
 ## Code findings
 
@@ -142,6 +142,8 @@ The dashboard's **Kod kurira** figure includes unpaid, shipped or delivered cash
 Exclude pickups and account for pending courier payouts after delivery returns. Test both cases alongside a parcel returned undelivered, where the courier collected no cash.
 
 See [dashboard figure](../frontend/dashboard/src/home/OrderFigures.tsx#L39), [statistics filter](../backend/orders/stats.py#L25) and [payment eligibility](../backend/orders/services.py#L437).
+
+**Status: fixed.** Both cases were confirmed. "Kod kurira" now counts the same orders "Označi kao plaćeno" accepts (`_can_be_marked_paid`), minus pickup: cash on delivery, sent by courier, not marked paid, and either shipped, delivered, or returned after delivery with the payout still pending. A parcel returned undelivered drops out by itself, because its payment is marked failed when it comes back. The pending payment is checked with `Exists` instead of a join, so an order with more than one payment row is never counted twice. Still one query. See `WITH_COURIERS` in `orders/stats.py` and two new tests in `orders/tests/test_staff_orders_api.py`, which fail with the old filter.
 
 ### 11. Large cart totals can exceed monetary field limits
 

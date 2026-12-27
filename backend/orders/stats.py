@@ -8,11 +8,11 @@ Belgrade is 23:30 UTC the day before, and staff would rightly call that "today".
 from datetime import datetime, time, timedelta
 from decimal import Decimal
 
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Exists, OuterRef, Q, Sum
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
-from .models import Order
+from .models import Order, Payment
 
 S = Order.Status
 DAYS = 30
@@ -20,10 +20,22 @@ DAYS = 30
 # Cancelled and returned orders aren't sales. Everything else counts from the moment it's placed.
 COUNTED = ~Q(status__in=[S.CANCELLED, S.RETURNED])
 
-# Cash on delivery, the parcel left the shop, and nobody marked the money as received yet:
-# the courier is holding it (or the customer hasn't paid the courier yet).
-WITH_COURIERS = Q(payment_method=Order.PaymentMethod.COD, status__in=[S.SHIPPED, S.DELIVERED],
-                  payment_status=Order.PaymentStatus.UNPAID)
+# Cash on delivery, sent by courier, and nobody marked the money as received yet: the courier
+# is holding it (or the customer hasn't paid the courier yet). The same orders mark_paid
+# accepts (_can_be_marked_paid in services.py), minus pickup:
+# - shipped or delivered;
+# - returned after delivery (the 14-day withdrawal) while the payout is still pending: the
+#   courier collected the cash and still owes it. A parcel returned undelivered has its
+#   payment failed, so it drops out by itself: no cash was ever collected.
+# Pickup is paid in the shop, so that money was never with a courier.
+# Exists, not a join on payments: a join would repeat an order once per payment row and
+# count it, and its total, twice.
+PAYOUT_PENDING = Exists(Payment.objects.filter(order=OuterRef("pk"), status=Payment.Status.PENDING))
+WITH_COURIERS = (
+    Q(payment_method=Order.PaymentMethod.COD, payment_status=Order.PaymentStatus.UNPAID,
+      shipping_method__requires_address=True)
+    & (Q(status__in=[S.SHIPPED, S.DELIVERED]) | (Q(status=S.RETURNED) & Q(PAYOUT_PENDING)))
+)
 
 
 def order_stats(now=None):

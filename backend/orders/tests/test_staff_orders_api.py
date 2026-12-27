@@ -519,6 +519,36 @@ def test_stats_money_with_couriers(place):
     assert order_stats()["with_couriers"] == {"orders": 2, "value": MAJICA + DUKS}
 
 
+def test_stats_couriers_leave_out_pickup_collected_in_the_shop(place):
+    """Collected but not yet marked paid: the money is in the shop, not with a courier."""
+    pickup = place(method="pickup")
+    services.confirm_order(pickup, by=None)
+    services.pack_order(pickup, by=None)
+    services.deliver_order(pickup, by=None)
+
+    assert order_stats()["with_couriers"] == {"orders": 0, "value": 0}
+
+
+def test_stats_couriers_after_a_return(place):
+    """
+    Returned after delivery, payout still pending: the courier collected the cash and still
+    owes it. Returned undelivered: the payment failed, no cash was collected.
+    """
+    withdrawn, undelivered = place(), place("duks")
+    for number, order in enumerate((withdrawn, undelivered)):
+        services.confirm_order(order, by=None)
+        services.pack_order(order, by=None)
+        services.ship_order(order, by=None, tracking_number=f"DE{number}")
+    services.deliver_order(withdrawn, by=None)
+    services.return_order(withdrawn, by=None)
+    services.return_order(undelivered, by=None)
+
+    assert order_stats()["with_couriers"] == {"orders": 1, "value": MAJICA}
+
+    services.mark_paid(withdrawn, by=None)      # the payout arrived after all
+    assert order_stats()["with_couriers"] == {"orders": 0, "value": 0}
+
+
 def test_stats_endpoint_returns_money_as_strings(place, admin):
     place()
 
