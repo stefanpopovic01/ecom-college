@@ -13,6 +13,7 @@ from .serializers import AddItemSerializer, CartSerializer, UpdateItemSerializer
 from .services import (
     CART_TOKEN_HEADER,
     CartError,
+    ItemGone,
     add_item,
     get_cart,
     merge_guest_cart,
@@ -110,15 +111,21 @@ class CartItemDetailView(APIView):
             set_quantity(item, serializer.validated_data["quantity"])
         except CartError as e:
             return cart_error_response(e)
+        except ItemGone:
+            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
         return cart_response(item.cart)
 
-    @extend_schema(parameters=[TOKEN_PARAM], request=None, responses=CartSerializer)
+    @extend_schema(parameters=[TOKEN_PARAM], request=None,
+                   responses={200: CartSerializer, 400: CART_ERROR_RESPONSE})
     def delete(self, request, item_id):
         item = find_item(request, item_id)
         if item is None:
             return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
         cart = item.cart
-        remove_item(item)
+        try:
+            remove_item(item)
+        except CartError as e:
+            return cart_error_response(e)
         return cart_response(cart)
 
 

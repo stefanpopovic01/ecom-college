@@ -4090,8 +4090,16 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description No response body */
-            204: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cart"];
+                };
+            };
+            /** @description {code, detail}: unavailable, out_of_stock, not_enough_stock (+ available), over_limit (+ max_quantity), cart_not_active (reload the cart). Or field errors for bad input. */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -567,8 +567,16 @@ paths:
       - jwtAuth: []
       - {}
       responses:
-        '204':
-          description: No response body
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+          description: ''
+        '400':
+          description: '{code, detail}: unavailable, out_of_stock, not_enough_stock
+            (+ available), over_limit (+ max_quantity), cart_not_active (reload the
+            cart). Or field errors for bad input.'
   /api/cart/merge/:
     post:
       operationId: cart_merge_create

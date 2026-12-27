@@ -15,13 +15,13 @@ Checked against the code on 2026-12-28.
 | 5. Expired access cookie can split a customer's cart | **Fixed** |
 | 6. Failed logout can leave a session active | Investigate before launch |
 | 7. Dashboard logout leaves data visible in other tabs | Open |
-| 8. Cart removal can race with checkout or quantity changes | Open |
+| 8. Cart removal can race with checkout or quantity changes | **Fixed** |
 | 9. Guest items can merge into a converted cart | **Fixed** |
 | 10. Courier totals can misstate outstanding payouts | **Fixed** |
 | 11. Large cart totals can exceed monetary field limits | Low priority, serializer failure reproduced |
 | Before launch | Still to do, at deployment |
 
-Tests after the fixes: 963 passed (16 new); the browser tests pass too. Ruff, the API schema check and the panel's TypeScript and lint checks pass.
+Tests after the fixes: 967 passed (20 new); the browser tests pass too. Ruff, the API schema check and the panel's TypeScript and lint checks pass.
 
 ## Code findings
 
@@ -123,6 +123,8 @@ Removal deletes the item without locking the cart or checking that it is still a
 Lock the active cart before removal and re-read the item under that lock for both removal and quantity updates. Test concurrent deletion against checkout and against a quantity update. A stale operation should receive a clear response without a server error.
 
 See [cart mutations](../backend/cart/services.py#L126), [item lookup](../backend/cart/views.py#L63) and [checkout](../backend/orders/services.py#L251).
+
+**Status: fixed.** Both cases were confirmed. Removal now takes the cart lock and checks the cart is still active, like adding and quantity changes already did: if checkout ordered the cart while it waited, it's refused with `cart_not_active` (400). A quantity change reads its line again under the lock and answers 404 if another tab removed it, instead of a 500. The storefront already reloads the cart on both answers, so it needed no change. Removing a line that's already gone succeeds. See `remove_item` and `set_quantity` in `cart/services.py`, the two views in `cart/views.py`, and four new tests in `cart/tests/test_cart.py` (three fail with the old code; the fourth guards the "already gone" case). The removal endpoint's 400 is now in the API schema, and both frontends' types are regenerated.
 
 ### 9. Guest items can merge into a converted cart
 

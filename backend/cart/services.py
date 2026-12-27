@@ -122,9 +122,18 @@ def add_item(cart, variant_id, quantity):
     return item
 
 
+class ItemGone(Exception):
+    """The cart line was removed (in another tab) after the request found it. The view answers 404."""
+
+
 @transaction.atomic
 def set_quantity(item, quantity):
     _lock_active(item.cart_id)
+    # Read again under the lock: a removal that finished while we waited has deleted the
+    # row, and saving it now would fail with a 500 instead of a clear answer.
+    item = CartItem.objects.filter(pk=item.pk).first()
+    if item is None:
+        raise ItemGone()
     variant = ProductVariant.objects.select_related("product", "inventory").get(pk=item.variant_id)
     if not is_purchasable(variant):
         raise CartError("This product is no longer available. Remove it from the cart.", "unavailable")
@@ -138,8 +147,14 @@ def set_quantity(item, quantity):
 
 @transaction.atomic
 def remove_item(item):
-    cart = item.cart
-    item.delete()
+    """
+    Locked like every other change: if checkout is ordering this cart, the removal waits,
+    then finds the cart ordered and is refused (cart_not_active). Without the lock it would
+    "succeed" while the order kept the item. A line another tab already removed is fine:
+    the customer wanted it gone, and it is.
+    """
+    cart = _lock_active(item.cart_id)
+    CartItem.objects.filter(pk=item.pk).delete()
     _touch(cart)
 
 

@@ -7,7 +7,7 @@ import pytest
 from rest_framework.test import APIClient
 
 from cart.models import Cart, CartItem, new_cart_token
-from cart.services import CartError, add_item, merge_guest_cart, set_quantity
+from cart.services import CartError, ItemGone, add_item, merge_guest_cart, remove_item, set_quantity
 from catalog.inventory import adjust_stock, reserve_stock
 from catalog.models import Product
 from catalog.services import create_product
@@ -230,6 +230,53 @@ def test_quantity_change_on_a_cart_that_was_just_ordered_is_refused(shop):
     item.refresh_from_db()
     assert item.quantity == 1
 
+
+
+def test_removal_from_a_cart_that_was_just_ordered_is_refused(shop):
+    """Checkout ordered the cart while the removal waited for its lock: the order keeps the
+    item, so the removal must not report success."""
+    cart = Cart.objects.create(token=new_cart_token())
+    item = add_item(cart, shop["m"].pk, 1)
+    converted_behind_its_back(cart)
+
+    with pytest.raises(CartError) as e:
+        remove_item(item)
+    assert e.value.code == "cart_not_active"
+    assert CartItem.objects.filter(pk=item.pk).exists()
+
+
+def test_removal_answers_with_the_code_the_shop_reloads_on(guest, shop, monkeypatch):
+    """The request found the line just before checkout ordered the cart."""
+    item_id = guest.add(shop["m"]).data["items"][0]["id"]
+    found = CartItem.objects.get(pk=item_id)
+    monkeypatch.setattr("cart.views.find_item", lambda request, item_id: found)
+    converted_behind_its_back(Cart.objects.get(token=guest.token))
+
+    response = guest.delete(item_id)
+
+    assert response.status_code == 400
+    assert response.data["code"] == "cart_not_active"
+
+
+def test_removing_a_line_another_tab_already_removed_is_fine(shop):
+    cart = Cart.objects.create(token=new_cart_token())
+    item = add_item(cart, shop["m"].pk, 1)
+    CartItem.objects.filter(pk=item.pk).delete()          # the other tab was faster
+
+    remove_item(item)                                      # no error: the line is gone either way
+
+
+def test_quantity_change_on_a_line_another_tab_removed(guest, shop, monkeypatch):
+    """The request found the line, then another tab's removal finished first: a clear 404
+    (the shop reloads the cart on it), not a 500 from saving a row that no longer exists."""
+    item_id = guest.add(shop["m"]).data["items"][0]["id"]
+    stale = CartItem.objects.get(pk=item_id)
+    monkeypatch.setattr("cart.views.find_item", lambda request, item_id: stale)
+    CartItem.objects.filter(pk=item_id).delete()
+
+    with pytest.raises(ItemGone):
+        set_quantity(stale, 3)
+    assert guest.patch(item_id, 3).status_code == 404
 
 def test_remove_item(guest, shop):
     item_id = guest.add(shop["m"]).data["items"][0]["id"]
