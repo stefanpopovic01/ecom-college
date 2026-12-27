@@ -39,15 +39,42 @@ export function useOrderSummary() {
 }
 
 /** One order, with its items, history, shipments and payments. */
+async function fetchOrder(orderNumber: string) {
+  const { data, response } = await api.GET("/api/staff/orders/{order_number}/", {
+    params: { path: { order_number: orderNumber } },
+  });
+  if (!data) throw new ApiError(response.status);
+  return data;
+}
+
 export function useOrder(orderNumber: string) {
   return useQuery({
     queryKey: ["orders", "detail", orderNumber],
+    queryFn: () => fetchOrder(orderNumber),
+  });
+}
+
+/**
+ * Every confirmed order, oldest first, with everything its packing slip needs ("Štampaj sve").
+ * The list is paged and has no items or addresses, so this collects the order numbers page
+ * by page and then loads each order: one request per order, in parallel. Fine for a small
+ * shop's day of orders; at a few hundred a day this would want one endpoint that returns
+ * them all at once.
+ */
+export function useOrdersToPack() {
+  return useQuery({
+    queryKey: ["orders", "to-pack"],
     queryFn: async () => {
-      const { data, response } = await api.GET("/api/staff/orders/{order_number}/", {
-        params: { path: { order_number: orderNumber } },
-      });
-      if (!data) throw new ApiError(response.status);
-      return data;
+      const numbers: string[] = [];
+      for (let page = 1; ; page++) {
+        const { data, response } = await api.GET("/api/staff/orders/", {
+          params: { query: { status: "confirmed", ordering: "created_at", page } },
+        });
+        if (!data) throw new ApiError(response.status);
+        numbers.push(...data.results.map((order) => order.order_number));
+        if (!data.next) break;
+      }
+      return Promise.all(numbers.map(fetchOrder));
     },
   });
 }

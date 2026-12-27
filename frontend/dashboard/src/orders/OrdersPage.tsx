@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 
+import { useCan } from "../auth/staff";
 import { PageHeader } from "../components/PageHeader";
 import { ApiError } from "../lib/api/query";
 
@@ -17,6 +18,7 @@ export function OrdersPage() {
   const filters = readFilters(params);
   const orders = useOrders(filters);
   const summary = useOrderSummary();
+  const can = useCan();
 
   /** Change some filters; any change but the page itself goes back to page 1. */
   function update(changes: Partial<OrderFilters>) {
@@ -34,10 +36,19 @@ export function OrdersPage() {
   const tabHref = (status: OrderFilters["status"]) => `?${writeFilters({ ...filters, status, page: 1 })}`;
   const counts = summary.data;
   const pages = orders.data ? Math.max(1, Math.ceil(orders.data.count / PAGE_SIZE)) : 1;
+  // On "Potvrđene", for whoever packs: every confirmed order's slip in one print.
+  const canPrintAll =
+    filters.status === "confirmed" && can("orders.fulfill_orders") && (counts?.by_status.confirmed ?? 0) > 0;
 
   return (
     <>
-      <PageHeader title="Porudžbine" />
+      <PageHeader title="Porudžbine">
+        {canPrintAll && (
+          <Link to="stampa" className="button">
+            Štampaj liste za pakovanje
+          </Link>
+        )}
+      </PageHeader>
 
       <nav aria-label="Status porudžbina" className={styles.tabs}>
         <Link to={tabHref(null)} className={styles.tab} aria-current={filters.status === null ? "page" : undefined}>

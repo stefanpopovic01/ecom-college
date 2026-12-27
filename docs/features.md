@@ -138,7 +138,7 @@ How things are built, and why, is in `decisions.md`.
 - Sign-in with email and password or Google, forgotten password, invite links to set a first password
 - Each person sees only the sections and buttons their role allows
 - Home: what needs doing today, order figures, a daily chart of orders and low stock, block by block by role
-- Orders: list with tabs, search and filters; order page with only the actions valid now (confirm, pack, ship, deliver, cancel, return, paid, refunded), notes, history, editing details before packing, fiscal receipt number, packing slip to print
+- Orders: list with tabs, search and filters; order page with only the actions valid now (confirm, pack, ship, deliver, cancel, return, paid, refunded), notes, history, editing details before packing, fiscal receipt number, packing slip to print, or all confirmed orders' slips at once
 - Products: list, search and filters; new product with its variants; editing that sends only what changed; photos uploaded straight to Cloudinary, reordered and tied to variants; stock receiving, corrections and history
 - Stock: one row per variant, with low-stock and sold-out tabs
 - Categories as a tree with order per level; collections with their own product order

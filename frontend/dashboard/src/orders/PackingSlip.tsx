@@ -43,7 +43,8 @@ export function PackingSlip() {
   );
 }
 
-function Sheet({ order }: { order: OrderDetail }) {
+/** One order's sheet. Also printed in a stack by PrintAllSlips. */
+export function Sheet({ order }: { order: OrderDetail }) {
   // Pickup orders have no delivery address: the billing one says who collects it.
   const recipient = readAddress(order.requires_address ? order.shipping_address : order.billing_address);
   const pieces = order.items.reduce((sum, item) => sum + item.quantity, 0);
