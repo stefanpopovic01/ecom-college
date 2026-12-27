@@ -2,8 +2,6 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
-from orders.models import Order
-
 from .couriers import courier_choices
 from .models import ShippingMethod
 
@@ -50,7 +48,7 @@ class StaffShippingMethodSerializer(serializers.ModelSerializer):
         # be "shipped" with no address, a delivery order "handed over" without being sent.
         editing = self.instance is not None
         if editing and "requires_address" in attrs and attrs["requires_address"] != self.instance.requires_address:
-            if Order.objects.filter(shipping_method=self.instance).exists():
+            if self.instance.has_orders():
                 raise serializers.ValidationError({"requires_address": (
                     "This method already has orders, so this can't change. "
                     "Add a new method and switch this one off.")})

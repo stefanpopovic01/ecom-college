@@ -3,6 +3,7 @@ from decimal import Decimal
 import pytest
 from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
+from django.urls import reverse
 from rest_framework.test import APIClient
 
 from orders.models import Order
@@ -182,6 +183,37 @@ def test_requires_address_can_change_before_any_order(methods, staff_with):
     client = staff_with("view_shippingmethod", "change_shippingmethod")
     response = client.patch(f"{STAFF}{methods['address'].pk}/", {"requires_address": False}, format="json")
     assert response.status_code == 200 and response.data["requires_address"] is False
+
+
+def admin_save(client, method):
+    """The admin's change form, sent with every field but requires_address: an unticked checkbox."""
+    return client.post(reverse("admin:shipping_shippingmethod_change", args=[method.pk]), {
+        "name": method.name, "description": "", "price": "450.00", "free_over": "",
+        "estimated_days_min": "", "estimated_days_max": "", "courier": "manual",
+        "is_active": "on", "sort_order": "1",
+    })
+
+
+def test_admin_cannot_change_requires_address_once_the_method_has_orders(methods, superuser, client):
+    method = methods["address"]
+    place_order_with(method)
+    client.force_login(superuser)
+
+    page = client.get(reverse("admin:shipping_shippingmethod_change", args=[method.pk]))
+    assert 'name="requires_address"' not in page.content.decode()       # shown, not editable
+
+    assert admin_save(client, method).status_code == 302
+    method.refresh_from_db()
+    assert method.requires_address is True
+
+
+def test_admin_can_change_requires_address_before_any_order(methods, superuser, client):
+    method = methods["address"]
+    client.force_login(superuser)
+
+    assert admin_save(client, method).status_code == 302
+    method.refresh_from_db()
+    assert method.requires_address is False
 
 
 def test_database_refuses_days_min_above_max():

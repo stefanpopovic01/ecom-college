@@ -14,7 +14,7 @@ Checked against the code on 2026-12-28.
 | 4. The open-order limit isn't strict | Left as is, already an accepted limitation |
 | Before launch | Still to do, at deployment |
 
-Tests after the fixes: 955 passed (8 new). Ruff, the API schema check and the panel's TypeScript and lint checks pass.
+Tests after the fixes: 957 passed (10 new). Ruff, the API schema check and the panel's TypeScript and lint checks pass.
 
 ## Code findings
 
@@ -26,7 +26,7 @@ Save the fulfillment type on the order at checkout, or prevent changing it once 
 
 See [order creation and pickup detection](../backend/orders/services.py#L285) at lines 285–286 and 393–394, and [staff shipping fields](../backend/shipping/serializers.py#L25).
 
-**Status: fixed.** The finding was right, but it's medium priority rather than high: only an administrator can edit a shipping method. The API now refuses to change `requires_address` once any order uses the method (400 on that field), and the panel shows under the checkbox: "Metoda već ima porudžbine, pa ovo ne može da se promeni. Dodajte novu metodu, a ovu isključite." Every other field can still change, and the flag can still change on a method with no orders. We chose this over storing the flag on each order, which needs a migration and a backfill for the same protection. See `StaffShippingMethodSerializer.validate` and three new tests in `shipping/tests/test_shipping.py`.
+**Status: fixed.** The finding was right, but it's medium priority rather than high: only an administrator can edit a shipping method. The API now refuses to change `requires_address` once any order uses the method (400 on that field), and the panel shows under the checkbox: "Metoda već ima porudžbine, pa ovo ne može da se promeni. Dodajte novu metodu, a ovu isključite." Every other field can still change, and the flag can still change on a method with no orders. The Django admin follows the same rule: for a method with orders the field is read-only. Both places ask `ShippingMethod.has_orders()`. We chose this over storing the flag on each order, which needs a migration and a backfill for the same protection. See `StaffShippingMethodSerializer.validate` `get_readonly_fields` in `shipping/admin.py`, and five new tests in `shipping/tests/test_shipping.py` (three for the API, two for the admin).
 
 ### 2. Deleting one photo can break another product's image
 

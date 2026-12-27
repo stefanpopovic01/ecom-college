@@ -55,6 +55,13 @@ class ShippingMethod(models.Model):
     def __str__(self):
         return self.name
 
+    def has_orders(self):
+        """
+        True once any order uses this method. requires_address is then locked (the API
+        serializer and the admin both ask this): orders read it live to decide pickup or delivery.
+        """
+        return self.orders.exists()
+
     def price_for(self, subtotal) -> Decimal:
         """What this method costs for a cart with this subtotal. Checkout uses this, so the rule lives here."""
         if self.free_over is not None and subtotal >= self.free_over:
