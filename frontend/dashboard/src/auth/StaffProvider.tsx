@@ -37,7 +37,7 @@ export function StaffProvider({ children }: { children: ReactNode }) {
 
   const logOut = useCallback(async () => {
     // Clears both cookies on the API's side. Even if this request fails, the panel
-    // forgets the user; the cookies then simply expire (10 minutes, 14 days).
+    // forgets the user; the cookies then simply expire (after 14 days).
     await api.POST("/api/auth/token/logout/").catch(() => undefined);
     forgetData();
     setState({ status: "logged-out" });

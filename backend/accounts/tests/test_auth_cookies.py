@@ -5,13 +5,16 @@ APIClient skips CSRF checks unless created with enforce_csrf_checks=True, so eve
 test here that cares about CSRF uses that. Without it these tests would pass even
 if the CSRF check were missing.
 """
+from datetime import timedelta
+
 import pytest
 from django.http import HttpResponse
 from rest_framework.test import APIClient
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from accounts.cookies import clear_auth_cookies, set_auth_cookies
 from accounts.models import User
+from cart.models import Cart
 from accounts.tests.helpers import refresh_works
 from conftest import PASSWORD
 
@@ -70,6 +73,37 @@ def test_broken_cookie_gives_401_so_frontend_refreshes(browser, db):
 
     assert response.status_code == 401
     assert response["WWW-Authenticate"].startswith("Bearer")
+
+
+# --- An expired login on the endpoints that also serve guests -------------
+#
+# The access cookie outlives its token (accounts/cookies.py), so a logged-in customer who
+# was idle for 10 minutes still sends it. These endpoints serve guests too, and the 401 is
+# what makes the frontend refresh the login instead of carrying on as a guest.
+
+def log_in_with_expired_cookie(client, user):
+    token = AccessToken.for_user(user)
+    token.set_exp(lifetime=-timedelta(minutes=1))
+    client.cookies["access_token"] = str(token)
+
+
+def test_expired_cookie_on_the_cart_gives_401_not_a_guest_cart(browser, customer):
+    log_in_with_expired_cookie(browser, customer)
+    csrf = get_csrf_token(browser)
+
+    assert browser.get("/api/cart/").status_code == 401
+    response = browser.post("/api/cart/items/", {"variant": "00000000-0000-0000-0000-000000000000", "quantity": 1},
+                            format="json", HTTP_X_CSRFTOKEN=csrf)
+    assert response.status_code == 401
+    assert not Cart.objects.exists()        # no guest cart was started behind the customer's back
+
+
+@pytest.mark.parametrize("url", ["/api/checkout/", "/api/checkout/preview/"])
+def test_expired_cookie_on_checkout_gives_401(browser, customer, url):
+    log_in_with_expired_cookie(browser, customer)
+    csrf = get_csrf_token(browser)
+
+    assert browser.post(url, {}, format="json", HTTP_X_CSRFTOKEN=csrf).status_code == 401
 
 
 def test_no_cookie_no_header_is_anonymous(browser, db):
@@ -166,7 +200,7 @@ def test_set_auth_cookies_attributes(settings):
     access = response.cookies["access_token"]
     assert access.value == "ACCESS"
     assert access["path"] == "/api/"
-    assert access["max-age"] == 10 * 60
+    assert access["max-age"] == 14 * 24 * 60 * 60   # as long as the refresh token, not the access token
     assert access["httponly"] and access["secure"]
     assert access["samesite"] == "Lax"
     assert access["domain"] == ""       # host-only unless COOKIE_DOMAIN is set

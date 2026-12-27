@@ -12,9 +12,16 @@ Checked against the code on 2026-12-28.
 | 2. Deleting a photo breaks another image | **Fixed**, including a case the review missed |
 | 3. Only the grand total is compared | Left as is, on purpose |
 | 4. The open-order limit isn't strict | Left as is, already an accepted limitation |
+| 5. Expired access cookie can split a customer's cart | **Fixed** |
+| 6. Failed logout can leave a session active | Investigate before launch |
+| 7. Dashboard logout leaves data visible in other tabs | Open |
+| 8. Cart removal can race with checkout or quantity changes | Open |
+| 9. Guest items can merge into a converted cart | Open |
+| 10. Courier totals can misstate outstanding payouts | Open |
+| 11. Large cart totals can exceed monetary field limits | Low priority, serializer failure reproduced |
 | Before launch | Still to do, at deployment |
 
-Tests after the fixes: 957 passed (10 new). Ruff, the API schema check and the panel's TypeScript and lint checks pass.
+Tests after the fixes: 960 passed (13 new); the browser tests pass too. Ruff, the API schema check and the panel's TypeScript and lint checks pass.
 
 ## Code findings
 
@@ -26,7 +33,7 @@ Save the fulfillment type on the order at checkout, or prevent changing it once 
 
 See [order creation and pickup detection](../backend/orders/services.py#L285) at lines 285–286 and 393–394, and [staff shipping fields](../backend/shipping/serializers.py#L25).
 
-**Status: fixed.** The finding was right, but it's medium priority rather than high: only an administrator can edit a shipping method. The API now refuses to change `requires_address` once any order uses the method (400 on that field), and the panel shows under the checkbox: "Metoda već ima porudžbine, pa ovo ne može da se promeni. Dodajte novu metodu, a ovu isključite." Every other field can still change, and the flag can still change on a method with no orders. The Django admin follows the same rule: for a method with orders the field is read-only. Both places ask `ShippingMethod.has_orders()`. We chose this over storing the flag on each order, which needs a migration and a backfill for the same protection. See `StaffShippingMethodSerializer.validate` `get_readonly_fields` in `shipping/admin.py`, and five new tests in `shipping/tests/test_shipping.py` (three for the API, two for the admin).
+**Status: fixed.** The finding was right, but it's medium priority rather than high: only an administrator can edit a shipping method. The API now refuses to change `requires_address` once any order uses the method (400 on that field), and the panel shows under the checkbox: "Metoda već ima porudžbine, pa ovo ne može da se promeni. Dodajte novu metodu, a ovu isključite." Every other field can still change, and the flag can still change on a method with no orders. The Django admin follows the same rule: for a method with orders the field is read-only. Both places ask `ShippingMethod.has_orders()`. We chose this over storing the flag on each order, which needs a migration and a backfill for the same protection. See `StaffShippingMethodSerializer.validate`, `get_readonly_fields` in `shipping/admin.py` and five new tests in `shipping/tests/test_shipping.py` (three for the API, two for the admin).
 
 ### 2. Deleting one photo can break another product's image
 
@@ -78,3 +85,68 @@ The last two items are documented operational dependencies in [deployment notes]
 Django's standard system check and both frontend application TypeScript checks passed. The local Django deployment check failed as described above.
 
 Production builds, database concurrency tests, browser flows, live integrations and dependency vulnerability checks were not run. Production readiness remains unverified.
+
+## Follow-up review — 2026-12-28
+
+Findings 5–10 come from code inspection. The verification steps below are proposed regression tests. For finding 11, only the decimal serialization failure was reproduced locally.
+
+### 5. An expired access cookie can split a customer's cart
+
+**Investigate before launch.** The browser drops the access cookie after 10 minutes. The refresh cookie lasts 14 days. The storefront refreshes on HTTP 401, but the cart endpoint accepts anonymous requests. After an idle period, adding an item can create a guest cart while the page still shows the customer as signed in. Their original items remain in the account cart.
+
+When a login hint exists, resolve the session before sending a cart request that could succeed anonymously. Verify by leaving a signed-in tab idle past access expiry, then adding another item. Both items should appear in the same account cart.
+
+See [cookie lifetime](../backend/accounts/cookies.py), [browser refresh logic](../frontend/storefront/src/lib/api/browser.ts#L78), [cart provider](../frontend/storefront/src/components/CartProvider.tsx#L39) and [cart selection](../backend/cart/services.py#L76).
+
+**Status: fixed.** Confirmed, and it reached checkout too: a customer who spent more than 10 minutes on the checkout form got `cart_not_found` when ordering, and the page then showed an empty cart. The fix is on the API instead of the storefront: the access cookie now lives as long as the refresh cookie (14 days), while the token inside still expires after 10 minutes. The browser keeps sending the expired token, the API answers 401, and the refresh that both frontends already do on a 401 renews the login and repeats the request. No frontend change was needed. Nobody stays logged in for longer: an expired token is refused like any other, and logout clears both cookies. See `set_auth_cookies` in `accounts/cookies.py` and three new tests in `accounts/tests/test_auth_cookies.py` (an expired cookie on the cart, checkout and the preview answers 401 and starts no guest cart).
+
+### 6. Failed logout can leave a session active
+
+**Investigate before launch.** Both applications clear local login state even if the logout request fails. If the request never reaches the API, the browser may retain valid cookies. On a shared computer, reloading the dashboard after reconnecting could restore the previous staff session.
+
+Hide sensitive data immediately, show when sign-out is unconfirmed and offer a retry. Test both applications by disconnecting before logout, reconnecting and checking that a successful retry ends the session across a reload.
+
+See [dashboard logout](../frontend/dashboard/src/auth/StaffProvider.tsx#L38) and [storefront logout](../frontend/storefront/src/components/AccountProvider.tsx#L97).
+
+### 7. Dashboard logout can leave customer data visible in other tabs
+
+Logging out clears the current tab's query cache. Another dashboard tab can continue showing previously loaded orders and customer details until it checks authentication again. This concerns data already on screen.
+
+Broadcast logout to other dashboard tabs and clear each tab's staff state and cache. Open an order in one tab, sign out in another and verify the first tab hides the order without a reload.
+
+See [dashboard staff state](../frontend/dashboard/src/auth/StaffProvider.tsx) and [storefront tab synchronization](../frontend/storefront/src/components/AccountProvider.tsx#L74).
+
+### 8. Cart removal can race with checkout or quantity changes
+
+Removal deletes the item without locking the cart or checking that it is still active. Checkout may already have read the item when removal reports success. A quantity update can also try to save an item that another request has deleted.
+
+Lock the active cart before removal and re-read the item under that lock for both removal and quantity updates. Test concurrent deletion against checkout and against a quantity update. A stale operation should receive a clear response without a server error.
+
+See [cart mutations](../backend/cart/services.py#L126), [item lookup](../backend/cart/views.py#L63) and [checkout](../backend/orders/services.py#L251).
+
+### 9. Guest items can merge into a converted cart
+
+The merge selects an active customer cart before locking it and discards the freshly locked row. If checkout converts that cart while the merge waits, guest items can be written to the converted cart. The merge then closes the guest cart, leaving those items out of the active cart.
+
+Recheck the destination status under lock. If it changed, obtain an active destination before closing the guest cart. Test a merge that waits for checkout to commit and verify the guest items remain available exactly once.
+
+See [guest cart merge](../backend/cart/services.py#L155).
+
+### 10. Courier totals can misstate outstanding payouts
+
+The dashboard's **Kod kurira** figure includes unpaid, shipped or delivered cash-on-delivery orders. Two cases can distort the total.
+
+- A collected pickup awaiting payment confirmation counts as money with a courier.
+- A delivered order returned before the courier pays out disappears from the figure even though the payment can still be pending.
+
+Exclude pickups and account for pending courier payouts after delivery returns. Test both cases alongside a parcel returned undelivered, where the courier collected no cash.
+
+See [dashboard figure](../frontend/dashboard/src/home/OrderFigures.tsx#L39), [statistics filter](../backend/orders/stats.py#L25) and [payment eligibility](../backend/orders/services.py#L437).
+
+### 11. Large cart totals can exceed monetary field limits
+
+**Low priority.** Unit prices and totals both allow ten digits including two decimal places. Ten items at 10,000,000.00 RSD each yield 100,000,000.00 RSD, above the 99,999,999.99 RSD maximum. A DRF decimal field with these settings raised `decimal.InvalidOperation` when serializing that total.
+
+Either validate the aggregate limit before accepting cart changes or widen aggregate fields consistently across the API and database. Test the maximum and one cent above it through cart, preview and checkout.
+
+See [unit price](../backend/catalog/models.py#L76), [cart subtotal](../backend/cart/serializers.py#L79), [checkout totals](../backend/orders/serializers.py#L81) and [order money fields](../backend/orders/models.py#L12).

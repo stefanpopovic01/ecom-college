@@ -24,13 +24,18 @@ def _attrs(path):
 def set_auth_cookies(response, access, refresh=None):
     """Put the access token (and the refresh token, if given) into cookies on the response.
 
-    max_age matches the token's lifetime, so the browser drops the cookie
-    around the time the token stops working anyway.
+    Both cookies live as long as the refresh token (14 days), the access token inside for
+    only 10 minutes. The browser keeps sending the expired access token, and the API answers
+    401, which makes the frontend refresh the login. If the cookie went away with the token,
+    a logged-in customer's next request would arrive with no login at all. The cart and
+    checkout also serve guests, so it would be treated as a guest's: no 401, no refresh, and
+    the item would go into a new guest cart instead of the customer's own.
+    An expired token is refused anyway, so the longer cookie lets nobody in for longer.
     """
     response.set_cookie(
         settings.AUTH_COOKIE_ACCESS,
         str(access),
-        max_age=int(jwt_settings.ACCESS_TOKEN_LIFETIME.total_seconds()),
+        max_age=int(jwt_settings.REFRESH_TOKEN_LIFETIME.total_seconds()),
         **_attrs(settings.AUTH_COOKIE_ACCESS_PATH),
     )
     if refresh is not None:
