@@ -16,12 +16,12 @@ Checked against the code on 2026-12-28.
 | 6. Failed logout can leave a session active | Investigate before launch |
 | 7. Dashboard logout leaves data visible in other tabs | Open |
 | 8. Cart removal can race with checkout or quantity changes | Open |
-| 9. Guest items can merge into a converted cart | Open |
+| 9. Guest items can merge into a converted cart | **Fixed** |
 | 10. Courier totals can misstate outstanding payouts | **Fixed** |
 | 11. Large cart totals can exceed monetary field limits | Low priority, serializer failure reproduced |
 | Before launch | Still to do, at deployment |
 
-Tests after the fixes: 962 passed (15 new); the browser tests pass too. Ruff, the API schema check and the panel's TypeScript and lint checks pass.
+Tests after the fixes: 963 passed (16 new); the browser tests pass too. Ruff, the API schema check and the panel's TypeScript and lint checks pass.
 
 ## Code findings
 
@@ -131,6 +131,8 @@ The merge selects an active customer cart before locking it and discards the fre
 Recheck the destination status under lock. If it changed, obtain an active destination before closing the guest cart. Test a merge that waits for checkout to commit and verify the guest items remain available exactly once.
 
 See [guest cart merge](../backend/cart/services.py#L155).
+
+**Status: fixed.** Confirmed. The merge now keeps the row it locks and checks its status: if checkout converted the cart while the merge waited, the guest items go into a new active cart (`get_or_create`, as at the start of the merge). The guest cart is closed only after that, so the items are available exactly once. See `merge_guest_cart` in `cart/services.py` and a new test in `cart/tests/test_cart_concurrency.py`: one thread holds the customer's cart lock and converts it while the merge waits. It fails with the old code (the items land in the ordered cart).
 
 ### 10. Courier totals can misstate outstanding payouts
 

@@ -156,9 +156,13 @@ def merge_guest_cart(guest_cart, user):
     user_cart, _ = Cart.objects.get_or_create(user=user, status=Cart.Status.ACTIVE)
     if guest_cart.status != Cart.Status.ACTIVE or guest_cart.pk == user_cart.pk:
         return user_cart  # already merged (a repeated request): nothing to do
-    Cart.objects.select_for_update().get(pk=user_cart.pk)
+    user_cart = Cart.objects.select_for_update().get(pk=user_cart.pk)
+    if user_cart.status != Cart.Status.ACTIVE:
+        # Checkout ordered this cart while we waited for its lock. Items written into it
+        # now would belong to no order and no active cart, so they go into a new one.
+        user_cart, _ = Cart.objects.get_or_create(user=user, status=Cart.Status.ACTIVE)
 
-    existing = {item.variant_id: item for item in user_cart.items.all()}
+    existing ={item.variant_id: item for item in user_cart.items.all()}
     guest_items = guest_cart.items.select_related("variant__product", "variant__inventory")
 
     for guest_item in guest_items:
