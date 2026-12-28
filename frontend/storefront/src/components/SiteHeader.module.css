@@ -101,6 +101,17 @@
   }
 }
 
+/* Tablets on their side: a little smaller and tighter still, for the same reason. */
+@media (max-width: 68rem) {
+  .links {
+    column-gap: 0.75rem;
+  }
+
+  .link {
+    font-size: 0.8125rem;
+  }
+}
+
 /* Small screens: logo, menu and cart, then the search field on its own line. The row's
    links and the account are in the menu. --header-height grows to match (theme.css). */
 @media (max-width: 60rem) {

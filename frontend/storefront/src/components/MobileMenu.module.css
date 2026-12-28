@@ -43,12 +43,20 @@
   background: color-mix(in srgb, var(--color-text) 35%, transparent);
 }
 
+/* The same dark bar as the page's header, edge to edge. */
 .top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   height: var(--panel-top-height);
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  border-bottom: 1px solid var(--color-border);
+  justify-content: space-between;
+  margin-inline: calc(-1 * var(--page-gutter));
+  padding-inline: var(--page-gutter);
+  background: var(--color-hero);
+  color: var(--color-on-hero);
+  --color-focus: var(--color-decor);
 }
 
 .categories,
@@ -59,9 +67,11 @@
 }
 
 .categories {
-  display: grid;
-  gap: var(--space-5);
-  padding-block: var(--space-6);
+  padding-top: var(--space-2);
+}
+
+.categories > li {
+  border-bottom: 1px solid var(--color-border);
 }
 
 .categories a,
@@ -69,24 +79,44 @@
   text-decoration: none;
 }
 
+/* A full-width row, tall enough for a thumb, with a small arrow drawn in the background. */
 .category {
-  font-size: var(--text-xl);
-  font-weight: 400;
-  letter-spacing: -0.025em;
-  line-height: var(--leading-tight);
+  display: block;
+  padding-block: 0.8rem;
+  font-weight: 600;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='12' fill='none' stroke='%235f656e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l5 5-5 5'/%3E%3C/svg%3E")
+    no-repeat right var(--space-1) center;
 }
 
+/* Subcategories: small pills under their category, like on the category pages. */
 .children {
-  display: grid;
-  gap: var(--space-1);
-  margin-top: var(--space-3);
-  color: var(--color-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+}
+
+.children a {
+  display: block;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-soft);
+  font-size: var(--text-sm);
 }
 
 .secondary {
-  display: grid;
-  gap: var(--space-3);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--color-border);
-  font-size: var(--text-md);
+  padding-top: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.secondary a {
+  display: block;
+  padding-block: 0.6rem;
+}
+
+.category:hover,
+.children a:hover,
+.secondary a:hover {
+  color: var(--color-accent);
 }

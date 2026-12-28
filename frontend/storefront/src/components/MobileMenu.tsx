@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useRef } from "react";
 
-import { categoryHref, type CategoryNode } from "@/lib/catalog";
+import { ALL_PRODUCTS_HREF, categoryHref, type CategoryNode } from "@/lib/catalog";
 
 import { AccountLink } from "./AccountLink";
+import { Logo } from "./Logo";
 import styles from "./MobileMenu.module.css";
 import { SHOP_LINKS } from "./shopLinks";
 
@@ -36,33 +37,37 @@ export function MobileMenu({ categories }: { categories: CategoryNode[] }) {
         }}
       >
         <div className={styles.top}>
+          <Logo />
           <button type="button" className={styles.close} onClick={close}>
             Zatvori
           </button>
         </div>
 
-        {categories.length > 0 && (
-          <nav aria-label="Kategorije">
-            <ul className={styles.categories}>
-              {categories.map((category) => (
-                <li key={category.slug}>
-                  <Link href={categoryHref(category.slug)} className={styles.category}>
-                    {category.name}
-                  </Link>
-                  {category.children.length > 0 && (
-                    <ul className={styles.children}>
-                      {category.children.map((child) => (
-                        <li key={child.slug}>
-                          <Link href={categoryHref(child.slug)}>{child.name}</Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+        <nav aria-label="Kategorije">
+          <ul className={styles.categories}>
+            <li>
+              <Link href={ALL_PRODUCTS_HREF} className={styles.category}>
+                Svi proizvodi
+              </Link>
+            </li>
+            {categories.map((category) => (
+              <li key={category.slug}>
+                <Link href={categoryHref(category.slug)} className={styles.category}>
+                  {category.name}
+                </Link>
+                {category.children.length > 0 && (
+                  <ul className={styles.children}>
+                    {category.children.map((child) => (
+                      <li key={child.slug}>
+                        <Link href={categoryHref(child.slug)}>{child.name}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <ul className={styles.secondary}>
           {SHOP_LINKS.map(({ label, href }) => (

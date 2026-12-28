@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { shop } from "@/config/shop";
-import { categoryHref, getCategoryTree } from "@/lib/catalog";
+import { ALL_PRODUCTS_HREF, categoryHref, getCategoryTree } from "@/lib/catalog";
 
 import { AccountLink } from "./AccountLink";
 import { CartLink } from "./CartLink";
@@ -59,19 +59,22 @@ export async function SiteHeader() {
 
       <div className={styles.row}>
         <div className={`page-width ${styles.rowInner}`}>
-          {categories.length > 0 && (
-            <nav aria-label="Kategorije">
-              <ul className={styles.links}>
-                {categories.map((category) => (
-                  <li key={category.slug}>
-                    <Link href={categoryHref(category.slug)} className={styles.link}>
-                      {category.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
+          <nav aria-label="Kategorije">
+            <ul className={styles.links}>
+              <li>
+                <Link href={ALL_PRODUCTS_HREF} className={styles.link}>
+                  Svi proizvodi
+                </Link>
+              </li>
+              {categories.map((category) => (
+                <li key={category.slug}>
+                  <Link href={categoryHref(category.slug)} className={styles.link}>
+                    {category.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <ul className={`${styles.links} ${styles.shopLinks}`}>
             {SHOP_LINKS.map(({ label, href }) => (
               <li key={href}>
