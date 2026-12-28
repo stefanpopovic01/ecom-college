@@ -74,13 +74,16 @@ COLLECTIONS = {
     ),
 }
 
-# Pictures for the homepage category tiles, by category slug. Photos no product uses, so
-# the tiles don't repeat the product cards. Subcategories have none.
+# Pictures for the homepage category tiles, by category slug. Mostly photos no product uses,
+# so the tiles don't repeat the product cards. Subcategories have none.
 CATEGORY_IMAGES = {
-    slug: photo(f"tile-{slug}-1")
-    for slug in (
-        "mobilni-telefoni", "laptopovi", "tableti", "audio", "gejming", "pametni-satovi", "dodatna-oprema",
-    )
+    "mobilni-telefoni": photo("apple-iphone-13-pro-1"),
+    "laptopovi": photo("tile-laptopovi-1"),
+    "tableti": photo("tile-tableti-1"),
+    "audio": photo("tile-audio-1"),
+    "gejming": photo("tile-gejming-1"),
+    "pametni-satovi": photo("tile-pametni-satovi-1"),
+    "dodatna-oprema": photo("tile-dodatna-oprema-1"),
 }
 
 PRODUCTS = [

@@ -51,7 +51,7 @@ def test_seeds_an_empty_shop(uploads):
     # The top-level categories have a picture for the homepage tiles; subcategories don't.
     with_image = {c.slug: c.image.public_id for c in Category.objects.all() if c.image}
     assert with_image == {
-        "mobilni-telefoni": "products/seed-tile-mobilni-telefoni-1",
+        "mobilni-telefoni": "products/seed-apple-iphone-13-pro-1",
         "laptopovi": "products/seed-tile-laptopovi-1",
         "tableti": "products/seed-tile-tableti-1",
         "audio": "products/seed-tile-audio-1",
@@ -89,8 +89,10 @@ def test_every_photo_has_its_credit():
             "https://amazon-berkeley-objects.s3.amazonaws.com/",
             "https://dummyjson.com/products/",
         )), photo["id"]
-    # The id names the file on Cloudinary, so two photos with one id would show the same picture.
-    assert len({photo["id"] for photo in photos}) == len(photos)
+    # The id names the file on Cloudinary, so two product photos with one id would show the same
+    # picture. A category tile may borrow a product's photo.
+    product_photos = [photo["id"] for product in seed_data.PRODUCTS for photo in product["images"]]
+    assert len(set(product_photos)) == len(product_photos)
 
 
 def test_photo_files_match_the_catalog():
