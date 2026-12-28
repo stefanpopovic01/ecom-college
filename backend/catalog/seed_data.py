@@ -1,461 +1,1056 @@
 """
-The starter catalog that `manage.py seed_catalog` loads: a skincare shop.
+The starter catalog that `manage.py seed_catalog` loads: a tech and gadget shop.
 
 Plain data, no logic, so another shop gets its own catalog by replacing this file.
-Attribute keys are written as the shop shows them ("Zapremina", "Tip kože"), so the
-storefront can print them as labels without knowing the niche.
+Attribute keys are written as the shop shows them ("Boja", "Memorija"), so the
+storefront can print them as labels without knowing the niche. Use the same key for the
+same thing everywhere ("Ekran", never "Displej"): filters will rely on it.
 
-Photos are free stock photos (Pexels and Unsplash: free for commercial use, no attribution
-required), mostly from one photographer so the shop looks like one brand. Each is
-(photo id, full image URL, photographer, alt text) and is uploaded to Cloudinary on the
-first seed. Every one was checked to show no real brand.
+The products are real models, for a college project; prices and stock are made up.
+
+Every photo shows the product alone on white, like in a real tech shop. They come from two
+places:
+
+  - DummyJSON, a demo catalog for practice projects. It doesn't say who made the photos, so
+    they are fine for this college project but must not end up in a real shop.
+  - Wikimedia Commons, under free licenses that mostly require naming the author, the license
+    and the source.
+
+Each photo keeps its author, license and source. Show those credits in the shop before it
+goes online.
 """
 from decimal import Decimal
+from urllib.parse import quote
 
 # (name, slug) -> subcategories. A top-level category with no children is a leaf.
 CATEGORIES = {
-    ("Nega lica", "nega-lica"): [
-        ("Čišćenje", "ciscenje"),
-        ("Serumi i ulja", "serumi-i-ulja"),
-        ("Kreme", "kreme"),
-        ("Maske", "maske"),
+    ("Mobilni telefoni", "mobilni-telefoni"): [],
+    ("Laptopovi", "laptopovi"): [],
+    ("Tableti", "tableti"): [],
+    ("Audio", "audio"): [
+        ("Slušalice", "slusalice"),
+        ("Zvučnici", "zvucnici"),
     ],
-    ("Nega tela", "nega-tela"): [],
-    ("Setovi", "setovi"): [],
+    ("Gejming", "gejming"): [],
+    ("Pametni satovi", "pametni-satovi"): [],
+    ("Dodatna oprema", "dodatna-oprema"): [],
 }
 
 # slug -> collection; products are listed in display order. show_on_home makes it a homepage row.
 COLLECTIONS = {
     "najprodavanije": dict(
         name="Najprodavanije",
-        description="Proizvodi kojima se kupci najčešće vraćaju.",
+        description="Uređaji koje kupci najčešće biraju.",
         show_on_home=True,
         products=[
-            "serum-sa-vitaminom-c", "hijaluronski-serum", "nocna-krema-sa-ceramidima",
-            "nocni-serum-sa-retinolom", "serum-sa-niacinamidom",
+            "apple-iphone-13-pro", "apple-airpods-3", "apple-macbook-pro-14-m1-pro",
+            "sony-dualsense", "samsung-galaxy-s10-plus",
         ],
     ),
-    "pokloni": dict(
-        name="Pokloni",
-        description="Setovi i omiljeni proizvodi koji se lepo poklanjaju.",
-        products=["set-jutarnji-ritual", "set-vecernji-ritual", "ulje-za-lice-od-sipka", "krema-za-ruke"],
+    "za-studente": dict(
+        name="Za studente",
+        description="Sve za predavanja, učenje i pauzu između ispita.",
+        show_on_home=True,
+        products=[
+            "lenovo-yoga-920", "apple-ipad-mini-2021", "realme-c35",
+            "amazon-kindle-paperwhite", "logitech-mx-master",
+        ],
     ),
 }
 
 
-def volume(sku, ml, price, stock, compare_at_price=None):
-    """One variant per bottle size."""
+def variant(sku, price, stock, compare_at_price=None, **options):
+    """One thing the customer can buy: variant("X-1", "990.00", 5, Boja="Crna"). No options = sold in one form."""
     return {
         "sku": sku,
         "price": Decimal(price),
         "compare_at_price": Decimal(compare_at_price) if compare_at_price else None,
-        "attributes": {"Zapremina": f"{ml} ml"},
+        "attributes": options,
         "stock": stock,
     }
 
 
-def single(sku, price, stock, compare_at_price=None):
-    """A product sold in one form only: no options to choose."""
+def photo(photo_id, file_name, author, license_name, alt=""):
+    """A Wikimedia Commons photo; file_name is the exact name of its page there, without "File:"."""
+    name = quote(file_name.replace(" ", "_"))
     return {
-        "sku": sku,
-        "price": Decimal(price),
-        "compare_at_price": Decimal(compare_at_price) if compare_at_price else None,
-        "stock": stock,
+        "id": f"{photo_id}-white",
+        # 1920 px wide is enough for any screen; Cloudinary resizes on delivery.
+        "url": f"https://commons.wikimedia.org/wiki/Special:FilePath/{name}?width=1920",
+        "source": f"https://commons.wikimedia.org/wiki/File:{name}",
+        "author": author,
+        "license": license_name,
+        "alt": alt,
+        # Their white is slightly grey, which shows as a box on the white tile. The photo
+        # credits must say the photos were brightened: the licenses ask for changes to be named.
+        "upload_options": {"effect": "brightness:8"},
     }
 
 
-# Photo URLs: 2000 px wide is enough for any screen; Cloudinary resizes on delivery.
-def pexels(photo_id):
-    return f"https://images.pexels.com/photos/{photo_id}/pexels-photo-{photo_id}.jpeg?auto=compress&w=2000"
+def demo_photo(photo_id, product_number, path, alt=""):
+    """A DummyJSON photo: product_number is the product's number there, path the end of the photo's URL."""
+    return {
+        "id": photo_id,
+        "url": f"https://cdn.dummyjson.com/product-images/{path}",
+        "source": f"https://dummyjson.com/products/{product_number}",
+        "author": "DummyJSON",
+        "license": "Demo photo, author not stated",
+        "alt": alt,
+        "upload_options": {},
+    }
 
 
-def unsplash(path):
-    return f"https://images.unsplash.com/{path}?w=2000&q=85&fm=jpg"
-
-
-# Pictures for the homepage category tiles: category slug -> (photo id, URL, photographer).
-# Photos no product uses, so the tiles don't repeat the product cards. Subcategories have none.
+# Pictures for the homepage category tiles, by category slug. Photos no product uses, so
+# the tiles don't repeat the product cards. Subcategories have none.
 CATEGORY_IMAGES = {
-    "nega-lica": ("pexels-8101533", pexels(8101533), "Polina Tankilevitch"),
-    "nega-tela": ("pexels-8101520", pexels(8101520), "Polina Tankilevitch"),
-    "setovi": ("pexels-8101148", pexels(8101148), "Polina Tankilevitch"),
+    "mobilni-telefoni": demo_photo("tile-mobilni-telefoni", 130, "smartphones/realme-xt/3.webp"),
+    "laptopovi": demo_photo("tile-laptopovi", 78, "laptops/apple-macbook-pro-14-inch-space-grey/2.webp"),
+    "tableti": demo_photo("tile-tableti", 160, "tablets/samsung-galaxy-tab-s8-plus-grey/4.webp"),
+    "audio": demo_photo("tile-audio", 100, "mobile-accessories/apple-airpods/2.webp"),
+    "gejming": photo("kategorija-gejming", "Playstation 5 DualSense controller in Midnight Black, 2026-02-07 (detail of joysticks).jpg",
+                     "Chris Woodrich", "CC BY-SA 4.0"),
+    "pametni-satovi": demo_photo("tile-pametni-satovi", 106, "mobile-accessories/apple-watch-series-4-gold/3.webp"),
+    "dodatna-oprema": demo_photo("tile-dodatna-oprema", 109, "mobile-accessories/monopod/2.webp"),
 }
 
 
 PRODUCTS = [
+    # --- Mobilni telefoni ---
     dict(
-        name="Hijaluronski serum",
-        slug="hijaluronski-serum",
-        category="serumi-i-ulja",
+        name="Apple iPhone 13 Pro",
+        slug="apple-iphone-13-pro",
+        category="mobilni-telefoni",
         description=(
-            "Lagani serum sa tri veličine molekula hijaluronske kiseline koji vlaži površinu kože "
-            "i dublje slojeve. Brzo se upija, ne ostavlja lepljiv trag i lepo se slaže sa kremom "
-            "i šminkom. Koža je posle nanošenja punija, mekša i sveža tokom celog dana."
+            "Tri kamere sa trostrukim optičkim zumom, ekran od 120 Hz i A15 Bionic čip. Telefon koji "
+            "i danas bez napora nosi zahtevne igre, fotografiju i video."
         ),
         attributes={
-            "Tip kože": "Sve vrste kože, posebno suva i dehidrirana",
-            "Ključni sastojci": "Hijaluronska kiselina 2%, pantenol, aloja vera",
-            "Upotreba": "Ujutru i uveče nanesite 3–4 kapi na blago vlažnu kožu, pa nastavite kremom.",
+            "Brend": "Apple",
+            "Ekran": "6,1\" OLED, 2532 × 1170, 120 Hz",
+            "Procesor": "Apple A15 Bionic",
+            "RAM": "6 GB",
+            "Kamera": "12 MP + 12 MP ultraširoka + 12 MP telefoto",
+            "Baterija": "Do 22 h video reprodukcije",
+            "Zaštita": "IP68",
+            "Težina": "203 g",
         },
-        variants=[volume("HS-30", 30, "2690.00", 24), volume("HS-50", 50, "3790.00", 12)],
+        # One color sold out on purpose, so the shop shows an unavailable choice.
+        variants=[
+            variant("IP13P-128-PL", "74990.00", 12, Boja="Plava", Memorija="128 GB"),
+            variant("IP13P-256-PL", "84990.00", 8, Boja="Plava", Memorija="256 GB"),
+            variant("IP13P-128-GR", "74990.00", 0, Boja="Grafit", Memorija="128 GB"),
+            variant("IP13P-256-GR", "84990.00", 0, Boja="Grafit", Memorija="256 GB"),
+        ],
         images=[
-            ("pexels-8101511", pexels(8101511), "Polina Tankilevitch",
-             "Tri bočice seruma sa kapaljkom na lanenom stolnjaku"),
-            ("pexels-8101523", pexels(8101523), "Polina Tankilevitch",
-             "Bočice seruma u senci grančica na beloj tkanini"),
+            demo_photo("apple-iphone-13-pro-foto-1", 123, "smartphones/iphone-13-pro/3.webp",
+                       "Plavi iPhone 13 Pro, prednja i zadnja strana"),
+            demo_photo("apple-iphone-13-pro-foto-2", 123, "smartphones/iphone-13-pro/2.webp",
+                       "iPhone 13 Pro, prednja strana"),
         ],
     ),
     dict(
-        name="Serum sa vitaminom C 15%",
-        slug="serum-sa-vitaminom-c",
-        category="serumi-i-ulja",
+        name="Apple iPhone X",
+        slug="apple-iphone-x",
+        category="mobilni-telefoni",
         description=(
-            "Stabilan oblik vitamina C u koncentraciji od 15%, uz vitamin E i ferulinsku kiselinu. "
-            "Ujednačava ten, posvetljuje tamne fleke i daje koži zdrav sjaj. Pakovan u tamno staklo "
-            "koje ga štiti od svetlosti."
+            "Prvi iPhone sa ekranom preko cele prednje strane i otključavanjem licem. Kompaktan, "
+            "lagan i povoljan ulaz u Apple svet."
         ),
         attributes={
-            "Tip kože": "Sve vrste kože, posebno umorna koža neujednačenog tena",
-            "Ključni sastojci": "Vitamin C 15%, vitamin E, ferulinska kiselina",
-            "Upotreba": "Ujutru 3–4 kapi na čistu kožu, pre kreme. Obavezno nastavite zaštitom od sunca.",
+            "Brend": "Apple",
+            "Ekran": "5,8\" OLED, 2436 × 1125",
+            "Procesor": "Apple A11 Bionic",
+            "RAM": "3 GB",
+            "Kamera": "12 MP + 12 MP telefoto",
+            "Baterija": "Do 13 h video reprodukcije",
+            "Zaštita": "IP67",
+            "Težina": "174 g",
         },
-        variants=[single("VC-30", "3490.00", 18, compare_at_price="4190.00")],
+        variants=[
+            variant("IPX-64", "29990.00", 9, compare_at_price="34990.00", Boja="Siva", Memorija="64 GB"),
+            variant("IPX-256", "35990.00", 6, compare_at_price="40990.00", Boja="Siva", Memorija="256 GB"),
+        ],
         images=[
-            ("pexels-8101530", pexels(8101530), "Polina Tankilevitch",
-             "Bočica od tamnog stakla pored teglice sa bambusovim poklopcem"),
-            ("pexels-8101521", pexels(8101521), "Polina Tankilevitch",
-             "Bočice seruma i teglice na beloj tkanini"),
+            demo_photo("apple-iphone-x-foto-1", 124, "smartphones/iphone-x/1.webp",
+                       "Sivi iPhone X, zadnja strana"),
+            demo_photo("apple-iphone-x-foto-2", 124, "smartphones/iphone-x/2.webp",
+                       "iPhone X, prednja strana"),
+            demo_photo("apple-iphone-x-foto-3", 124, "smartphones/iphone-x/3.webp",
+                       "Sivi iPhone X, prednja i zadnja strana"),
         ],
     ),
     dict(
-        name="Serum sa niacinamidom 10%",
-        slug="serum-sa-niacinamidom",
-        category="serumi-i-ulja",
+        name="Samsung Galaxy S10+",
+        slug="samsung-galaxy-s10-plus",
+        category="mobilni-telefoni",
         description=(
-            "Niacinamid i cink za kožu koja se brzo masti. Smiruje crvenilo, sužava izgled pora i "
-            "uravnotežuje sjaj, a pritom ne isušuje. Dobar izbor za svakodnevnu upotrebu, ujutru i uveče."
+            "Zakrivljen AMOLED ekran, čitač otiska ispod stakla i bežično punjenje. Može i sam "
+            "bežično da dopuni slušalice ili drugi telefon."
         ),
         attributes={
-            "Tip kože": "Masna, mešovita i koža sklona nepravilnostima",
-            "Ključni sastojci": "Niacinamid 10%, cink PCA 1%",
-            "Upotreba": "Nanesite nekoliko kapi na čistu kožu ujutru i/ili uveče, pre kreme.",
+            "Brend": "Samsung",
+            "Ekran": "6,4\" AMOLED, 3040 × 1440",
+            "Procesor": "Exynos 9820",
+            "RAM": "8 GB",
+            "Kamera": "12 MP + 16 MP ultraširoka + 12 MP telefoto",
+            "Baterija": "4100 mAh",
+            "Zaštita": "IP68",
+            "Težina": "175 g",
         },
-        variants=[single("NI-30", "2490.00", 30)],
+        variants=[
+            variant("S10P-128", "44990.00", 10, Boja="Crna", Memorija="128 GB"),
+            variant("S10P-512", "52990.00", 6, Boja="Crna", Memorija="512 GB"),
+        ],
         images=[
-            ("pexels-8101524", pexels(8101524), "Polina Tankilevitch",
-             "Bočica seruma na teglici u jutarnjoj svetlosti"),
+            demo_photo("samsung-galaxy-s10-plus-foto-1", 133, "smartphones/samsung-galaxy-s10/1.webp",
+                       "Crni Galaxy S10+, zadnja strana"),
+            demo_photo("samsung-galaxy-s10-plus-foto-2", 133, "smartphones/samsung-galaxy-s10/2.webp",
+                       "Galaxy S10+, prednja strana"),
+            demo_photo("samsung-galaxy-s10-plus-foto-3", 133, "smartphones/samsung-galaxy-s10/3.webp",
+                       "Crni Galaxy S10+, prednja i zadnja strana"),
         ],
     ),
     dict(
-        name="Noćni serum sa retinolom 0,3%",
-        slug="nocni-serum-sa-retinolom",
-        category="serumi-i-ulja",
+        name="Samsung Galaxy S8",
+        slug="samsung-galaxy-s8",
+        category="mobilni-telefoni",
         description=(
-            "Blaga koncentracija retinola za one koji tek počinju. Podstiče obnavljanje kože tokom "
-            "noći, ublažava sitne bore i čini teksturu glađom. Skvalan i ceramidi umanjuju suvoću "
-            "koja ume da prati retinol."
+            "Elegantan telefon sa ekranom zakrivljenim na ivicama. Dovoljno mali za jednu ruku, a "
+            "otporan na vodu i prašinu."
         ),
         attributes={
-            "Tip kože": "Normalna, mešovita i zrela koža",
-            "Ključni sastojci": "Retinol 0,3%, skvalan, ceramidi",
-            "Upotreba": "Uveče, 2–3 puta nedeljno na početku. Tokom dana koristite zaštitu od sunca.",
+            "Brend": "Samsung",
+            "Ekran": "5,8\" AMOLED, 2960 × 1440",
+            "Procesor": "Exynos 8895",
+            "RAM": "4 GB",
+            "Kamera": "12 MP",
+            "Baterija": "3000 mAh",
+            "Zaštita": "IP68",
+            "Težina": "155 g",
         },
-        variants=[single("RT-30", "3890.00", 3)],  # low stock on purpose
+        variants=[
+            variant("S8-64", "24990.00", 7, Boja="Crna", Memorija="64 GB"),
+        ],
         images=[
-            ("pexels-8101534", pexels(8101534), "Polina Tankilevitch",
-             "Bočica seruma boje bobice sa kapaljkom na teglici"),
-            ("pexels-8101529", pexels(8101529), "Polina Tankilevitch",
-             "Kapaljka sa serumom na bočici iznad dve teglice"),
+            demo_photo("samsung-galaxy-s8-foto-1", 132, "smartphones/samsung-galaxy-s8/1.webp",
+                       "Crni Galaxy S8, zadnja strana"),
+            demo_photo("samsung-galaxy-s8-foto-2", 132, "smartphones/samsung-galaxy-s8/2.webp",
+                       "Galaxy S8, prednja strana"),
+            demo_photo("samsung-galaxy-s8-foto-3", 132, "smartphones/samsung-galaxy-s8/3.webp",
+                       "Crni Galaxy S8, prednja i zadnja strana"),
         ],
     ),
     dict(
-        name="Peptidni serum za čvrstinu",
-        slug="peptidni-serum",
-        category="serumi-i-ulja",
+        name="Oppo F19 Pro+",
+        slug="oppo-f19-pro-plus",
+        category="mobilni-telefoni",
         description=(
-            "Kompleks peptida i hijaluronske kiseline koji pomaže koži da izgleda čvršće i "
-            "elastičnije. Svilenkasta tekstura, bez mirisa, nežan i za osetljivu kožu."
+            "Tanak telefon sa 5G mrežom i veoma brzim punjenjem od 50 W. Četiri kamere i živ AMOLED "
+            "ekran za svakodnevno korišćenje."
         ),
         attributes={
-            "Tip kože": "Sve vrste kože, posebno zrela koža",
-            "Ključni sastojci": "Matriksil peptidi, hijaluronska kiselina, glicerin",
-            "Upotreba": "Ujutru i uveče, posle čišćenja, a pre kreme.",
+            "Brend": "Oppo",
+            "Ekran": "6,43\" AMOLED, 2400 × 1080",
+            "Procesor": "MediaTek Dimensity 800U",
+            "RAM": "8 GB",
+            "Kamera": "48 MP + 8 MP ultraširoka + 2 MP + 2 MP",
+            "Baterija": "4310 mAh",
+            "Težina": "173 g",
         },
-        variants=[single("PP-30", "3990.00", 14)],
+        variants=[
+            variant("F19PP-128", "36990.00", 13, Boja="Crna", Memorija="128 GB"),
+        ],
         images=[
-            ("pexels-8101532", pexels(8101532), "Polina Tankilevitch",
-             "Bočice seruma i teglice sa bambusovim poklopcem u senci lišća"),
+            demo_photo("oppo-f19-pro-plus-foto-1", 126, "smartphones/oppo-f19-pro-plus/3.webp",
+                       "Crni Oppo F19 Pro+, prednja i zadnja strana"),
+            demo_photo("oppo-f19-pro-plus-foto-2", 126, "smartphones/oppo-f19-pro-plus/1.webp",
+                       "Crni Oppo F19 Pro+, zadnja strana"),
+            demo_photo("oppo-f19-pro-plus-foto-3", 126, "smartphones/oppo-f19-pro-plus/2.webp",
+                       "Oppo F19 Pro+, prednja strana"),
         ],
     ),
     dict(
-        name="Ulje za lice od šipka",
-        slug="ulje-za-lice-od-sipka",
-        category="serumi-i-ulja",
+        name="Oppo K1",
+        slug="oppo-k1",
+        category="mobilni-telefoni",
         description=(
-            "Hladno ceđeno ulje semenki šipka, prirodno bogato vitaminom A i masnim kiselinama. "
-            "Hrani suvu kožu, vraća joj mekoću i ujednačava ten. Nekoliko kapi je dovoljno."
+            "Upadljiv preliv plave i ljubičaste boje i čitač otiska ispod ekrana. Dobar izbor za one "
+            "koji žele lep telefon po razumnoj ceni."
         ),
         attributes={
-            "Tip kože": "Suva i zrela koža",
-            "Ključni sastojci": "Organsko ulje šipka 100%",
-            "Upotreba": "Uveče 2–3 kapi zagrejte među dlanovima i utisnite u kožu, kao poslednji korak.",
+            "Brend": "Oppo",
+            "Ekran": "6,4\" AMOLED, 2340 × 1080",
+            "Procesor": "Snapdragon 660",
+            "RAM": "6 GB",
+            "Kamera": "16 MP + 2 MP",
+            "Baterija": "3600 mAh",
+            "Težina": "156 g",
         },
-        variants=[single("US-30", "2890.00", 16)],
+        variants=[
+            variant("OPK1-64", "22990.00", 11, Boja="Plavo-ljubičasta", Memorija="64 GB"),
+        ],
         images=[
-            ("pexels-8101531", pexels(8101531), "Polina Tankilevitch",
-             "Bočica crvenkastog ulja pored teglica i sapuna"),
+            demo_photo("oppo-k1-foto-1", 127, "smartphones/oppo-k1/1.webp",
+                       "Plavo-ljubičasti Oppo K1, zadnja strana"),
+            demo_photo("oppo-k1-foto-2", 127, "smartphones/oppo-k1/2.webp",
+                       "Oppo K1, prednja strana"),
+            demo_photo("oppo-k1-foto-3", 127, "smartphones/oppo-k1/4.webp",
+                       "Plavo-ljubičasti Oppo K1, pogled iz ugla"),
         ],
     ),
     dict(
-        name="Hidratantna esencija",
-        slug="hidratantna-esencija",
-        category="serumi-i-ulja",
+        name="Realme C35",
+        slug="realme-c35",
+        category="mobilni-telefoni",
         description=(
-            "Vodenasta esencija koja priprema kožu za serum i kremu. Odmah osvežava, vraća vlagu i "
-            "pomaže da sledeći koraci nege bolje deluju."
+            "Baterija od 5000 mAh i veliki ekran po pristupačnoj ceni. Kamera od 50 megapiksela lepo "
+            "snima po danu."
         ),
         attributes={
-            "Tip kože": "Sve vrste kože",
-            "Ključni sastojci": "Fermentisani ekstrakt pirinča, beta-glukan, pantenol",
-            "Upotreba": "Posle čišćenja utapkajte nekoliko kapi dlanovima u kožu.",
+            "Brend": "Realme",
+            "Ekran": "6,6\" IPS, 2408 × 1080",
+            "Procesor": "Unisoc T616",
+            "RAM": "4 GB",
+            "Kamera": "50 MP + 2 MP makro + 0,3 MP",
+            "Baterija": "5000 mAh",
+            "Težina": "189 g",
         },
-        variants=[single("HE-100", "2290.00", 20)],
+        variants=[
+            variant("RC35-64", "17990.00", 20, compare_at_price="20990.00", Boja="Zelena", Memorija="64 GB"),
+            variant("RC35-128", "19990.00", 16, compare_at_price="22990.00", Boja="Zelena", Memorija="128 GB"),
+        ],
         images=[
-            ("pexels-8101150", pexels(8101150), "Polina Tankilevitch",
-             "Bočica esencije na teglicama, na ružičastoj tkanini"),
+            demo_photo("realme-c35-foto-1", 128, "smartphones/realme-c35/3.webp",
+                       "Zeleni Realme C35, prednja i zadnja strana"),
+            demo_photo("realme-c35-foto-2", 128, "smartphones/realme-c35/1.webp",
+                       "Zeleni Realme C35, zadnja strana"),
+            demo_photo("realme-c35-foto-3", 128, "smartphones/realme-c35/2.webp",
+                       "Realme C35, prednja strana"),
         ],
     ),
     dict(
-        name="Nežni gel za umivanje",
-        slug="nezni-gel-za-umivanje",
-        category="ciscenje",
+        name="Realme XT",
+        slug="realme-xt",
+        category="mobilni-telefoni",
         description=(
-            "Blagi gel koji uklanja nečistoće i višak sebuma, a ne narušava zaštitnu barijeru kože. "
-            "Bez sulfata, sa pH vrednošću prilagođenom koži. Posle umivanja koža je čista, ali ne zateže."
+            "Glavna kamera od 64 megapiksela, 8 GB memorije i staklena leđa koja menjaju boju na "
+            "svetlu."
         ),
         attributes={
-            "Tip kože": "Sve vrste kože, uključujući osetljivu",
-            "Ključni sastojci": "Blagi surfaktanti iz kokosa, alantoin, ekstrakt kamilice",
-            "Upotreba": "Ujutru i uveče umasirajte u vlažnu kožu, pa isperite mlakom vodom.",
+            "Brend": "Realme",
+            "Ekran": "6,4\" AMOLED, 2340 × 1080",
+            "Procesor": "Snapdragon 712",
+            "RAM": "8 GB",
+            "Kamera": "64 MP + 8 MP ultraširoka + 2 MP + 2 MP",
+            "Baterija": "4000 mAh",
+            "Težina": "183 g",
         },
-        variants=[volume("GU-150", 150, "1490.00", 40), volume("GU-300", 300, "2390.00", 22)],
+        # Low stock on purpose.
+        variants=[
+            variant("RXT-128", "27990.00", 3, Boja="Plava", Memorija="128 GB"),
+        ],
         images=[
-            ("IuFv48CsWxk", unsplash("photo-1707539159841-40a0db23ddc6"), "George Dagerotip",
-             "Gel za umivanje u bočici sa pumpicom na terakota pozadini"),
+            demo_photo("realme-xt-foto-1", 130, "smartphones/realme-xt/1.webp",
+                       "Plavi Realme XT, zadnja strana"),
+            demo_photo("realme-xt-foto-2", 130, "smartphones/realme-xt/2.webp",
+                       "Realme XT, prednja strana"),
         ],
     ),
     dict(
-        name="Balzam za skidanje šminke",
-        slug="balzam-za-skidanje-sminke",
-        category="ciscenje",
+        name="Vivo S1",
+        slug="vivo-s1",
+        category="mobilni-telefoni",
         description=(
-            "Čvrst balzam koji se u dodiru sa kožom topi u ulje i lako skida šminku, i onu vodootpornu. "
-            "Sa vodom prelazi u mleko i ispira se bez masnog traga. Idealan prvi korak večernjeg čišćenja."
+            "Prednja kamera od 32 megapiksela za dobre selfije i baterija koja lako izdrži ceo dan."
         ),
         attributes={
-            "Tip kože": "Sve vrste kože",
-            "Ključni sastojci": "Ulje jojobe, ulje semenki suncokreta, vitamin E",
-            "Upotreba": "Umasirajte u suvu kožu, dodajte malo vode, pa isperite. Nastavite gelom za umivanje.",
+            "Brend": "Vivo",
+            "Ekran": "6,38\" AMOLED, 2340 × 1080",
+            "Procesor": "MediaTek Helio P65",
+            "RAM": "4 GB",
+            "Kamera": "16 MP + 8 MP ultraširoka + 2 MP",
+            "Baterija": "4500 mAh",
+            "Težina": "179 g",
         },
-        variants=[single("BS-100", "2190.00", 15)],
+        variants=[
+            variant("VS1-128", "25990.00", 12, Boja="Svetloplava", Memorija="128 GB"),
+        ],
         images=[
-            ("pexels-8101522", pexels(8101522), "Polina Tankilevitch",
-             "Teglice sa bambusovim poklopcem i bočica, odozgo"),
+            demo_photo("vivo-s1-foto-1", 134, "smartphones/vivo-s1/1.webp",
+                       "Svetloplavi Vivo S1, zadnja strana"),
+            demo_photo("vivo-s1-foto-2", 134, "smartphones/vivo-s1/2.webp",
+                       "Vivo S1, prednja strana"),
+            demo_photo("vivo-s1-foto-3", 134, "smartphones/vivo-s1/3.webp",
+                       "Svetloplavi Vivo S1, prednja i zadnja strana"),
         ],
     ),
     dict(
-        name="Lagani dnevni fluid",
-        slug="lagani-dnevni-fluid",
-        category="kreme",
+        name="Vivo X21",
+        slug="vivo-x21",
+        category="mobilni-telefoni",
         description=(
-            "Lagana dnevna hidratacija u obliku fluida. Upija se za nekoliko sekundi, ostavlja mat "
-            "završnicu i odlična je podloga za šminku."
+            "Jedan od prvih telefona sa čitačem otiska ispod ekrana. Staklena leđa u jarko crvenoj "
+            "boji ne prolaze neprimećeno."
         ),
         attributes={
-            "Tip kože": "Normalna, mešovita i masna koža",
-            "Ključni sastojci": "Skvalan, niacinamid, hijaluronska kiselina",
-            "Upotreba": "Ujutru na čistu kožu, posle seruma.",
+            "Brend": "Vivo",
+            "Ekran": "6,28\" AMOLED, 2280 × 1080",
+            "Procesor": "Snapdragon 660",
+            "RAM": "6 GB",
+            "Kamera": "12 MP + 5 MP",
+            "Baterija": "3200 mAh",
+            "Težina": "156 g",
         },
-        variants=[single("DF-50", "2990.00", 20)],
+        variants=[
+            variant("VX21-128", "23990.00", 8, Boja="Crvena", Memorija="128 GB"),
+        ],
         images=[
-            ("pexels-8101525", pexels(8101525), "Polina Tankilevitch",
-             "Bočica fluida na teglici, na svetlom stolnjaku"),
+            demo_photo("vivo-x21-foto-1", 136, "smartphones/vivo-x21/3.webp",
+                       "Crveni Vivo X21, prednja i zadnja strana"),
+            demo_photo("vivo-x21-foto-2", 136, "smartphones/vivo-x21/1.webp",
+                       "Crveni Vivo X21, zadnja strana"),
+            demo_photo("vivo-x21-foto-3", 136, "smartphones/vivo-x21/2.webp",
+                       "Vivo X21, prednja strana"),
         ],
     ),
+
+    # --- Laptopovi ---
     dict(
-        name="Noćna krema sa ceramidima",
-        slug="nocna-krema-sa-ceramidima",
-        category="kreme",
+        name="Apple MacBook Pro 14\" M1 Pro",
+        slug="apple-macbook-pro-14-m1-pro",
+        category="laptopovi",
         description=(
-            "Bogata, a ne teška noćna krema koja obnavlja zaštitnu barijeru kože dok spavate. "
-            "Ujutru je koža mekša, smirenija i vidno odmornija."
+            "Za montažu, programiranje i rad sa velikim fajlovima. Mini LED ekran od 120 Hz je među "
+            "najboljima na laptopu, a tu su i HDMI priključak i čitač SD kartica."
         ),
         attributes={
-            "Tip kože": "Normalna, suva i osetljiva koža",
-            "Ključni sastojci": "Ceramidi, šea puter, holesterol, pantenol",
-            "Upotreba": "Uveče nanesite na lice i vrat kao poslednji korak nege.",
+            "Brend": "Apple",
+            "Ekran": "14,2\" mini LED, 3024 × 1964, 120 Hz",
+            "Procesor": "Apple M1 Pro",
+            "Grafika": "Integrisana",
+            "Baterija": "Do 17 h",
+            "Operativni sistem": "macOS",
+            "Težina": "1,6 kg",
         },
-        variants=[single("NK-50", "3490.00", 17)],
+        variants=[
+            variant("MBP14-16-512", "189990.00", 6, Boja="Svemirski siva", RAM="16 GB", Memorija="512 GB"),
+            variant("MBP14-16-1TB", "219990.00", 6, Boja="Svemirski siva", RAM="16 GB", Memorija="1 TB"),
+        ],
         images=[
-            ("pexels-8101587", pexels(8101587), "Polina Tankilevitch",
-             "Teglica kreme pored grančice masline u vazi"),
+            demo_photo("apple-macbook-pro-14-m1-pro-foto-1", 78, "laptops/apple-macbook-pro-14-inch-space-grey/1.webp",
+                       "MacBook Pro od 14 inča, pogled spreda"),
+            demo_photo("apple-macbook-pro-14-m1-pro-foto-2", 78, "laptops/apple-macbook-pro-14-inch-space-grey/3.webp",
+                       "MacBook Pro od 14 inča, pogled sa desne strane"),
         ],
     ),
     dict(
-        name="Krema za predeo oko očiju",
-        slug="krema-za-oci",
-        category="kreme",
+        name="Asus ZenBook Pro Duo 15",
+        slug="asus-zenbook-pro-duo-15",
+        category="laptopovi",
         description=(
-            "Nežna krema za tanku kožu oko očiju. Kofein ublažava podočnjake, a peptidi i "
-            "hijaluronska kiselina zaglađuju sitne linije."
+            "Laptop sa dva ekrana: glavni je 4K OLED, a drugi, iznad tastature, drži alate, ćaskanje "
+            "ili beleške. Napravljen za kreativni posao."
         ),
         attributes={
-            "Tip kože": "Sve vrste kože",
-            "Ključni sastojci": "Kofein, peptidi, hijaluronska kiselina",
-            "Upotreba": "Ujutru i uveče domalim prstom utapkajte malu količinu oko očiju.",
+            "Brend": "Asus",
+            "Ekran": "15,6\" OLED, 3840 × 2160, na dodir",
+            "Procesor": "Intel Core i7-10870H",
+            "Grafika": "NVIDIA GeForce RTX 3070",
+            "Baterija": "92 Wh",
+            "Operativni sistem": "Windows 11",
+            "Težina": "2,34 kg",
         },
-        variants=[single("KO-15", "2690.00", 0)],  # sold out on purpose
+        variants=[
+            variant("ZPD15-32-1TB", "259990.00", 6, RAM="32 GB", Memorija="1 TB"),
+        ],
         images=[
-            ("pexels-8101596", pexels(8101596), "Polina Tankilevitch",
-             "Mala teglica kreme pored grančice masline"),
+            demo_photo("asus-zenbook-pro-duo-15-foto-1", 79, "laptops/asus-zenbook-pro-dual-screen-laptop/1.webp",
+                       "Asus ZenBook sa dva ekrana, pogled spreda"),
+            demo_photo("asus-zenbook-pro-duo-15-foto-2", 79, "laptops/asus-zenbook-pro-dual-screen-laptop/2.webp",
+                       "Asus ZenBook sa dva ekrana, pogled sa leve strane"),
+            demo_photo("asus-zenbook-pro-duo-15-foto-3", 79, "laptops/asus-zenbook-pro-dual-screen-laptop/3.webp",
+                       "Asus ZenBook sa dva ekrana, pogled sa desne strane"),
         ],
     ),
     dict(
-        name="Hidratantna maska za spavanje",
-        slug="maska-za-spavanje",
-        category="maske",
+        name="Huawei MateBook X Pro",
+        slug="huawei-matebook-x-pro",
+        category="laptopovi",
         description=(
-            "Kremasti gel koji se nanosi pre spavanja i radi celu noć. Ujutru je koža puna vlage, "
-            "glatka i blistava, kao posle dobrog sna."
+            "Skoro da nema ivice oko ekrana: 13,9 inča u kućištu manjem od većine laptopova. Ekran je "
+            "na dodir i viši je nego obično, pa staje više teksta."
         ),
         attributes={
-            "Tip kože": "Sve vrste kože, posebno suva i dehidrirana",
-            "Ključni sastojci": "Hijaluronska kiselina, ekstrakt lubenice, pantenol",
-            "Upotreba": "2–3 puta nedeljno uveče nanesite tanak sloj umesto kreme. Ujutru isperite.",
+            "Brend": "Huawei",
+            "Ekran": "13,9\" IPS, 3000 × 2000, na dodir",
+            "Procesor": "Intel Core i7-8550U",
+            "Grafika": "NVIDIA GeForce MX150",
+            "Baterija": "Do 12 h",
+            "Operativni sistem": "Windows 11",
+            "Težina": "1,33 kg",
         },
-        variants=[single("MS-75", "2590.00", 12)],
+        variants=[
+            variant("MBXP-8-256", "99990.00", 8, compare_at_price="114990.00", RAM="8 GB", Memorija="256 GB"),
+            variant("MBXP-16-512", "119990.00", 6, compare_at_price="134990.00", RAM="16 GB", Memorija="512 GB"),
+        ],
         images=[
-            ("pexels-8101674", pexels(8101674), "Polina Tankilevitch",
-             "Teglice maske i bočica na beloj i ružičastoj tkanini"),
+            demo_photo("huawei-matebook-x-pro-foto-1", 80, "laptops/huawei-matebook-x-pro/1.webp",
+                       "Huawei MateBook X Pro, pogled spreda"),
+            demo_photo("huawei-matebook-x-pro-foto-2", 80, "laptops/huawei-matebook-x-pro/2.webp",
+                       "Huawei MateBook X Pro, pogled sa leve strane"),
+            demo_photo("huawei-matebook-x-pro-foto-3", 80, "laptops/huawei-matebook-x-pro/3.webp",
+                       "Huawei MateBook X Pro, pogled sa desne strane"),
         ],
     ),
     dict(
-        name="Glinena maska sa kaolinom",
-        slug="glinena-maska",
-        category="maske",
+        name="Lenovo Yoga 920",
+        slug="lenovo-yoga-920",
+        category="laptopovi",
         description=(
-            "Maska od kaolina i zelene gline koja upija višak sebuma i dubinski čisti pore, "
-            "a ne isušuje kožu. Posle deset minuta koža je sveža, mat i ujednačena."
+            "Laptop i tablet u jednom: ekran se okreće za 360 stepeni. Praktičan za predavanja, "
+            "crtanje i gledanje filmova."
         ),
         attributes={
-            "Tip kože": "Masna i mešovita koža",
-            "Ključni sastojci": "Kaolin, zelena glina, ekstrakt čajnog drveta",
-            "Upotreba": "1–2 puta nedeljno nanesite na čistu kožu, ostavite 10 minuta i isperite.",
+            "Brend": "Lenovo",
+            "Ekran": "13,9\" IPS, 1920 × 1080, na dodir",
+            "Procesor": "Intel Core i7-8550U",
+            "Grafika": "Integrisana",
+            "Baterija": "Do 15 h",
+            "Operativni sistem": "Windows 11",
+            "Težina": "1,37 kg",
         },
-        variants=[single("GM-75", "1990.00", 25)],
+        variants=[
+            variant("YOGA920-8-256", "74990.00", 9, RAM="8 GB", Memorija="256 GB"),
+            variant("YOGA920-16-512", "89990.00", 6, RAM="16 GB", Memorija="512 GB"),
+        ],
         images=[
-            ("pexels-8101669", pexels(8101669), "Polina Tankilevitch",
-             "Teglice sa bambusovim poklopcem na ružičastoj tkanini"),
+            demo_photo("lenovo-yoga-920-foto-1", 81, "laptops/lenovo-yoga-920/1.webp",
+                       "Srebrni Lenovo Yoga 920, pogled spreda"),
+            demo_photo("lenovo-yoga-920-foto-2", 81, "laptops/lenovo-yoga-920/2.webp",
+                       "Srebrni Lenovo Yoga 920, pogled sa leve strane"),
+            demo_photo("lenovo-yoga-920-foto-3", 81, "laptops/lenovo-yoga-920/3.webp",
+                       "Srebrni Lenovo Yoga 920, pogled sa desne strane"),
         ],
     ),
     dict(
-        name="Krema za ruke sa šea puterom",
-        slug="krema-za-ruke",
-        category="nega-tela",
+        name="Dell XPS 13 9300",
+        slug="dell-xps-13-9300",
+        category="laptopovi",
         description=(
-            "Hranljiva krema za ruke koja se brzo upija i ne ostavlja masan trag. Šea puter i "
-            "glicerin čuvaju ruke mekim i kad su često u vodi."
+            "Mali, čvrst i lagan laptop od aluminijuma. Ekran sa veoma tankim ivicama i udobna "
+            "tastatura čine ga odličnim za rad u pokretu."
         ),
         attributes={
-            "Tip kože": "Suva koža ruku",
-            "Ključni sastojci": "Šea puter, glicerin, alantoin",
-            "Upotreba": "Nanesite koliko god puta je potrebno tokom dana.",
+            "Brend": "Dell",
+            "Ekran": "13,4\" IPS, 1920 × 1200",
+            "Procesor": "Intel Core i7-1065G7",
+            "Grafika": "Integrisana",
+            "Baterija": "52 Wh",
+            "Operativni sistem": "Windows 11",
+            "Težina": "1,2 kg",
         },
-        variants=[single("KR-50", "990.00", 60)],
+        variants=[
+            variant("XPS13-8-256", "94990.00", 7, RAM="8 GB", Memorija="256 GB"),
+            variant("XPS13-16-512", "112990.00", 7, RAM="16 GB", Memorija="512 GB"),
+        ],
         images=[
-            ("pexels-8101510", pexels(8101510), "Polina Tankilevitch",
-             "Teglica kreme za ruke u sunčevoj svetlosti"),
+            demo_photo("dell-xps-13-9300-foto-1", 82, "laptops/new-dell-xps-13-9300-laptop/1.webp",
+                       "Dell XPS 13, pogled spreda"),
+            demo_photo("dell-xps-13-9300-foto-2", 82, "laptops/new-dell-xps-13-9300-laptop/2.webp",
+                       "Dell XPS 13, pogled sa leve strane"),
+            demo_photo("dell-xps-13-9300-foto-3", 82, "laptops/new-dell-xps-13-9300-laptop/3.webp",
+                       "Dell XPS 13, pogled sa desne strane"),
         ],
     ),
+
+    # --- Tableti ---
     dict(
-        name="Losion za telo",
-        slug="losion-za-telo",
-        category="nega-tela",
+        name="Apple iPad mini 2021",
+        slug="apple-ipad-mini-2021",
+        category="tableti",
         description=(
-            "Lagan losion za svakodnevnu negu celog tela. Neguje i omekšava kožu, brzo se upija "
-            "i ostavlja diskretan, topao miris."
+            "Tablet koji staje u jednu ruku. Dovoljno jak za igre i crtanje, a dovoljno mali da bude "
+            "uvek sa Vama."
         ),
         attributes={
-            "Tip kože": "Sve vrste kože",
-            "Ključni sastojci": "Šea puter, ulje slatkog badema, vitamin E",
-            "Upotreba": "Posle tuširanja nanesite na čistu kožu kružnim pokretima.",
+            "Brend": "Apple",
+            "Ekran": "8,3\" IPS, 2266 × 1488",
+            "Procesor": "Apple A15 Bionic",
+            "RAM": "4 GB",
+            "Kamera": "12 MP",
+            "Baterija": "Do 10 h",
+            "Težina": "293 g",
         },
-        variants=[volume("LT-250", 250, "1890.00", 30), volume("LT-500", 500, "2990.00", 10)],
+        variants=[
+            variant("IPADM-64", "59990.00", 10, Boja="Zvezdano bela", Memorija="64 GB"),
+            variant("IPADM-256", "76990.00", 6, Boja="Zvezdano bela", Memorija="256 GB"),
+        ],
         images=[
-            ("LtGwgq7r_mc", unsplash("photo-1597931752949-98c74b5b159f"), "Sincerely Media",
-             "Bela bočica losiona sa pumpicom na lanenoj tkanini"),
+            demo_photo("apple-ipad-mini-2021-foto-1", 159, "tablets/ipad-mini-2021-starlight/1.webp",
+                       "iPad mini, prednja strana"),
+            demo_photo("apple-ipad-mini-2021-foto-2", 159, "tablets/ipad-mini-2021-starlight/3.webp",
+                       "iPad mini, zadnja strana"),
+            demo_photo("apple-ipad-mini-2021-foto-3", 159, "tablets/ipad-mini-2021-starlight/2.webp",
+                       "iPad mini, pogled iz ugla"),
         ],
     ),
     dict(
-        name="Suvo ulje za telo",
-        slug="suvo-ulje-za-telo",
-        category="nega-tela",
+        name="Samsung Galaxy Tab S8+",
+        slug="samsung-galaxy-tab-s8-plus",
+        category="tableti",
         description=(
-            "Ulje u spreju koje se upija gotovo trenutno i ostavlja kožu satenski mekom, bez masnog "
-            "traga. Može i na kosu, za sjaj krajeva."
+            "Veliki AMOLED ekran od 120 Hz i S Pen olovka u kutiji. Odličan za beleške, crtanje i "
+            "serije."
         ),
         attributes={
-            "Tip kože": "Sve vrste kože",
-            "Ključni sastojci": "Ulje kamelije, skvalan, ulje jojobe",
-            "Upotreba": "Raspršite po vlažnoj ili suvoj koži i umasirajte.",
+            "Brend": "Samsung",
+            "Ekran": "12,4\" AMOLED, 2800 × 1752, 120 Hz",
+            "Procesor": "Snapdragon 8 Gen 1",
+            "RAM": "8 GB",
+            "Kamera": "13 MP + 6 MP ultraširoka",
+            "Baterija": "10090 mAh",
+            "Težina": "567 g",
         },
-        variants=[single("SU-100", "2790.00", 14)],
+        variants=[
+            variant("TABS8P-128", "89990.00", 7, compare_at_price="99990.00", Boja="Siva", Memorija="128 GB"),
+            variant("TABS8P-256", "99990.00", 6, compare_at_price="109990.00", Boja="Siva", Memorija="256 GB"),
+        ],
         images=[
-            ("pexels-8101673", pexels(8101673), "Polina Tankilevitch",
-             "Bočice ulja i teglice na tkanini, sa suvom travom"),
+            demo_photo("samsung-galaxy-tab-s8-plus-foto-1", 160, "tablets/samsung-galaxy-tab-s8-plus-grey/1.webp",
+                       "Galaxy Tab S8+ sa S Pen olovkom"),
+            demo_photo("samsung-galaxy-tab-s8-plus-foto-2", 160, "tablets/samsung-galaxy-tab-s8-plus-grey/3.webp",
+                       "Galaxy Tab S8+, zadnja strana"),
+            demo_photo("samsung-galaxy-tab-s8-plus-foto-3", 160, "tablets/samsung-galaxy-tab-s8-plus-grey/2.webp",
+                       "Galaxy Tab S8+, pogled iz ugla"),
         ],
     ),
+    # An older model staff haven't decided to sell yet: shows in the panel, not in the shop.
     dict(
-        name="Set Jutarnji ritual",
-        slug="set-jutarnji-ritual",
-        category="setovi",
+        name="Samsung Galaxy Tab S 10.5",
+        slug="samsung-galaxy-tab-s-10-5",
+        category="tableti",
+        status="draft",
         description=(
-            "Sve što vam treba za jutro: Nežni gel za umivanje (150 ml), Serum sa vitaminom C 15% "
-            "i Lagani dnevni fluid. U setu jeftinije nego pojedinačno."
+            "Tanak i lagan tablet sa oštrim AMOLED ekranom, za filmove, čitanje i internet kod kuće."
         ),
-        attributes={"Sadržaj": "Gel za umivanje 150 ml, serum sa vitaminom C 30 ml, dnevni fluid 50 ml"},
-        variants=[single("SET-JR", "6990.00", 8, compare_at_price="7970.00")],
+        attributes={
+            "Brend": "Samsung",
+            "Ekran": "10,5\" AMOLED, 2560 × 1600",
+            "Procesor": "Exynos 5420",
+            "RAM": "3 GB",
+            "Kamera": "8 MP",
+            "Baterija": "7900 mAh",
+            "Težina": "465 g",
+        },
+        variants=[
+            variant("TABS105-16", "14990.00", 6, Boja="Bela", Memorija="16 GB"),
+        ],
         images=[
-            ("pexels-8101147", pexels(8101147), "Polina Tankilevitch",
-             "Bočice, teglice i malo ogledalo na lanenom stolnjaku"),
+            demo_photo("samsung-galaxy-tab-s-10-5-foto-1", 161, "tablets/samsung-galaxy-tab-white/1.webp",
+                       "Beli Galaxy Tab S, prednja strana"),
+            demo_photo("samsung-galaxy-tab-s-10-5-foto-2", 161, "tablets/samsung-galaxy-tab-white/3.webp",
+                       "Beli Galaxy Tab S, zadnja strana"),
+            demo_photo("samsung-galaxy-tab-s-10-5-foto-3", 161, "tablets/samsung-galaxy-tab-white/2.webp",
+                       "Beli Galaxy Tab S, pogled iz ugla"),
         ],
     ),
+
+    # --- Audio: slušalice ---
     dict(
-        name="Set Večernji ritual",
-        slug="set-vecernji-ritual",
-        category="setovi",
+        name="Apple AirPods 3",
+        slug="apple-airpods-3",
+        category="slusalice",
         description=(
-            "Tri koraka za veče: Balzam za skidanje šminke, Noćni serum sa retinolom 0,3% i Noćna "
-            "krema sa ceramidima. U setu jeftinije nego pojedinačno."
+            "Lagane bubice bez silikonskih umetaka, sa prostornim zvukom koji prati pokrete glave. "
+            "Otporne su na znoj i kišu."
         ),
-        attributes={"Sadržaj": "Balzam za skidanje šminke 100 ml, retinol serum 30 ml, noćna krema 50 ml"},
-        variants=[single("SET-VR", "8490.00", 6, compare_at_price="9570.00")],
+        attributes={
+            "Brend": "Apple",
+            "Tip": "Bubice, bežične",
+            "Poništavanje buke": "Ne",
+            "Baterija": "Do 6 h, do 30 h sa futrolom",
+            "Povezivanje": "Bluetooth 5.0",
+            "Zaštita": "IPX4",
+        },
+        variants=[
+            variant("AIRPODS3", "21990.00", 25),
+        ],
         images=[
-            ("pexels-8101672", pexels(8101672), "Polina Tankilevitch",
-             "Tri bočice seruma i grančica masline na ružičastoj tkanini"),
+            demo_photo("apple-airpods-3-foto-1", 100, "mobile-accessories/apple-airpods/1.webp",
+                       "AirPods bubice u otvorenoj futroli"),
+            demo_photo("apple-airpods-3-foto-2", 100, "mobile-accessories/apple-airpods/3.webp",
+                       "AirPods bubice izbliza"),
         ],
     ),
     dict(
-        name="Fluid sa zaštitom SPF 50",
-        slug="fluid-spf-50",
-        category="kreme",
-        status="draft",  # coming soon: must never appear in the shop
-        description="Lagana dnevna zaštita od sunca, bez belog traga. Uskoro u ponudi.",
-        attributes={"Tip kože": "Sve vrste kože"},
-        variants=[single("SPF-50", "2790.00", 0)],
+        name="Apple AirPods Max",
+        slug="apple-airpods-max",
+        category="slusalice",
+        description=(
+            "Velike slušalice od aluminijuma sa mekim jastučićima od tkanine. Izuzetan zvuk, snažno "
+            "poništavanje buke i točkić za precizno podešavanje jačine."
+        ),
+        attributes={
+            "Brend": "Apple",
+            "Tip": "Preko ušiju, bežične",
+            "Poništavanje buke": "Da",
+            "Baterija": "Do 20 h",
+            "Povezivanje": "Bluetooth 5.0",
+            "Težina": "385 g",
+        },
+        variants=[
+            variant("APMAX-SR", "69990.00", 7, Boja="Srebrna"),
+        ],
         images=[
-            ("iRmS3Q5Qvbg", unsplash("photo-1638609927043-3eed02fdd24b"), "Birgith Roosipuu",
-             "Bela tuba pored pampas trave na svetloj pozadini"),
+            demo_photo("apple-airpods-max-foto-1", 101, "mobile-accessories/apple-airpods-max-silver/1.webp",
+                       "Srebrne AirPods Max slušalice"),
+        ],
+    ),
+    dict(
+        name="Beats Flex",
+        slug="beats-flex",
+        category="slusalice",
+        description=(
+            "Bubice povezane savitljivim kablom oko vrata, pa ih ne možete izgubiti. Magneti ih drže "
+            "zajedno i pauziraju muziku."
+        ),
+        attributes={
+            "Brend": "Beats",
+            "Tip": "Bubice, bežične",
+            "Poništavanje buke": "Ne",
+            "Baterija": "Do 12 h",
+            "Povezivanje": "Bluetooth 5.0",
+            "Težina": "19 g",
+        },
+        # Sold out on purpose.
+        variants=[
+            variant("BFLEX-ZU", "7990.00", 0, Boja="Žuta"),
+        ],
+        images=[
+            demo_photo("beats-flex-foto-1", 107, "mobile-accessories/beats-flex-wireless-earphones/1.webp",
+                       "Žute Beats Flex slušalice"),
+        ],
+    ),
+
+    # --- Audio: zvučnici ---
+    dict(
+        name="Amazon Echo Plus",
+        slug="amazon-echo-plus",
+        category="zvucnici",
+        description=(
+            "Pametni zvučnik sa asistentom Alexa i zvukom koji se širi na sve strane. Upravlja i "
+            "pametnim sijalicama i utičnicama."
+        ),
+        attributes={
+            "Brend": "Amazon",
+            "Tip": "Kućni pametni zvučnik",
+            "Napajanje": "Utičnica",
+            "Povezivanje": "Wi-Fi, Bluetooth, Zigbee",
+            "Težina": "780 g",
+        },
+        variants=[
+            variant("ECHOPLUS-SI", "13990.00", 9, compare_at_price="16990.00", Boja="Siva"),
+        ],
+        images=[
+            demo_photo("amazon-echo-plus-foto-1", 99, "mobile-accessories/amazon-echo-plus/1.webp",
+                       "Sivi zvučnik Amazon Echo Plus"),
+            demo_photo("amazon-echo-plus-foto-2", 99, "mobile-accessories/amazon-echo-plus/2.webp",
+                       "Amazon Echo Plus, pogled odozgo"),
+        ],
+    ),
+    dict(
+        name="Apple HomePod mini",
+        slug="apple-homepod-mini",
+        category="zvucnici",
+        description=(
+            "Mali kućni zvučnik koji ispunjava celu sobu. Muziku puštate sa telefona ili glasom, a "
+            "dva zvučnika možete spojiti u stereo par."
+        ),
+        attributes={
+            "Brend": "Apple",
+            "Tip": "Kućni pametni zvučnik",
+            "Napajanje": "Utičnica, USB-C kabl",
+            "Povezivanje": "Wi-Fi, AirPlay, Bluetooth 5.0",
+            "Težina": "345 g",
+        },
+        variants=[
+            variant("HPMINI-SI", "14990.00", 11, Boja="Svemirski siva"),
+        ],
+        images=[
+            demo_photo("apple-homepod-mini-foto-1", 103, "mobile-accessories/apple-homepod-mini-cosmic-grey/1.webp",
+                       "Tamnosivi HomePod mini"),
+        ],
+    ),
+
+    # --- Gejming ---
+    dict(
+        name="Sony DualSense",
+        slug="sony-dualsense",
+        category="gejming",
+        description=(
+            "Bežični džojstik za PlayStation 5. Okidači menjaju otpor u zavisnosti od igre, a "
+            "precizne vibracije prenose svaki korak i udarac. Radi i sa računarom."
+        ),
+        attributes={
+            "Brend": "Sony",
+            "Tip": "Džojstik",
+            "Kompatibilnost": "PlayStation 5, PC",
+            "Povezivanje": "Bluetooth, USB-C",
+        },
+        variants=[
+            variant("DS-PL", "8990.00", 15, Boja="Kobalt plava"),
+            variant("DS-CR", "8990.00", 21, Boja="Ponoćno crna"),
+        ],
+        images=[
+            photo("dualsense-1", "DualSense Wireless Controller Cobalt Blue.jpg", "Sonson2", "CC0",
+                  "DualSense džojstik u kobalt plavoj boji"),
+            photo("dualsense-2", "Playstation 5 DualSense controller in Midnight Black, 2026-02-07 (front).jpg", "Chris Woodrich", "CC BY-SA 4.0",
+                  "DualSense džojstik u ponoćno crnoj boji"),
+        ],
+    ),
+    dict(
+        name="Microsoft Xbox Series X",
+        slug="microsoft-xbox-series-x",
+        category="gejming",
+        description=(
+            "Najjača Xbox konzola: igre u 4K rezoluciji i do 120 slika u sekundi, uz skoro "
+            "trenutno učitavanje. Pokreće i hiljade igara sa starijih Xbox konzola."
+        ),
+        attributes={
+            "Brend": "Microsoft",
+            "Tip": "Konzola",
+            "Rezolucija": "Do 4K, 120 Hz",
+            "RAM": "16 GB",
+            "Skladište": "1 TB SSD",
+            "Disk": "Ultra HD Blu-ray",
+            "Težina": "4,45 kg",
+        },
+        variants=[variant("XSX-1TB", "69990.00", 10)],
+        images=[
+            photo("xbox-series-x-2", "Xbox Series X 2 (transparent background).png", "Der. Bellemer", "CC BY 4.0",
+                  "Xbox Series X konzola i džojstik, pogled odozgo"),
+        ],
+    ),
+
+    # --- Pametni satovi ---
+    dict(
+        name="Apple Watch Series 4",
+        slug="apple-watch-series-4",
+        category="pametni-satovi",
+        description=(
+            "Prati puls, trening i aktivnost tokom dana, a obaveštenja sa telefona stižu Vam na ruku. "
+            "Narukvica od tkanine je meka i lako se podešava."
+        ),
+        attributes={
+            "Brend": "Apple",
+            "Ekran": "OLED",
+            "Baterija": "Do 18 h",
+            "Vodootpornost": "50 m",
+            "GPS": "Da",
+            "Kompatibilnost": "iPhone",
+        },
+        # The larger size is low in stock on purpose.
+        variants=[
+            variant("AW4-40-ZL", "24990.00", 8, Boja="Zlatna", Veličina="40 mm"),
+            variant("AW4-44-ZL", "27990.00", 2, Boja="Zlatna", Veličina="44 mm"),
+        ],
+        images=[
+            demo_photo("apple-watch-series-4-foto-1", 106, "mobile-accessories/apple-watch-series-4-gold/1.webp",
+                       "Zlatni Apple Watch, prednja strana"),
+            demo_photo("apple-watch-series-4-foto-2", 106, "mobile-accessories/apple-watch-series-4-gold/2.webp",
+                       "Zlatni Apple Watch, pogled iz ugla"),
+        ],
+    ),
+    dict(
+        name="Garmin Venu 3",
+        slug="garmin-venu-3",
+        category="pametni-satovi",
+        description=(
+            "Pametni sat koji se ne puni svake večeri: baterija traje i do dve nedelje. Detaljno "
+            "prati san, oporavak i trening, i radi i sa Androidom i sa iPhone telefonom."
+        ),
+        attributes={
+            "Brend": "Garmin",
+            "Ekran": "1,4\" AMOLED",
+            "Baterija": "Do 14 dana",
+            "Vodootpornost": "50 m",
+            "GPS": "Da",
+            "Kompatibilnost": "Android, iPhone",
+            "Težina": "47 g",
+        },
+        variants=[variant("VENU3-45", "52990.00", 8, Boja="Crna", Veličina="45 mm")],
+        images=[
+            photo("garmin-venu-3-1", "Garmin Venu 3 (a).JPG", "C.Stadler/Bwag", "CC BY-SA 4.0",
+                  "Garmin Venu 3 sa prikazom vremena"),
+            photo("garmin-venu-3-2", "Garmin Venu 3 (b).JPG", "C.Stadler/Bwag", "CC BY-SA 4.0",
+                  "Garmin Venu 3 sa prikazom pulsa i koraka"),
+        ],
+    ),
+
+    # --- Dodatna oprema ---
+    dict(
+        name="Apple MagSafe baterija",
+        slug="apple-magsafe-baterija",
+        category="dodatna-oprema",
+        description=(
+            "Zalepi se magnetom za zadnju stranu telefona i puni ga bez kabla. Za dane kada nema "
+            "utičnice u blizini."
+        ),
+        attributes={
+            "Brend": "Apple",
+            "Tip": "Prenosna baterija",
+            "Kapacitet": "1460 mAh",
+            "Punjenje": "Bežično, MagSafe",
+            "Kompatibilnost": "iPhone 12 i noviji",
+            "Težina": "115 g",
+        },
+        variants=[
+            variant("MAGSAFE-BAT", "10990.00", 14),
+        ],
+        images=[
+            demo_photo("apple-magsafe-baterija-foto-1", 105, "mobile-accessories/apple-magsafe-battery-pack/2.webp",
+                       "MagSafe baterija, strana sa magnetom"),
+            demo_photo("apple-magsafe-baterija-foto-2", 105, "mobile-accessories/apple-magsafe-battery-pack/1.webp",
+                       "MagSafe baterija, spoljna strana"),
+        ],
+    ),
+    dict(
+        name="Apple punjač sa Lightning kablom",
+        slug="apple-punjac-sa-lightning-kablom",
+        category="dodatna-oprema",
+        description=(
+            "Komplet punjača i kabla za iPhone i iPad sa Lightning priključkom. Dobar i kao rezerva "
+            "za posao ili put."
+        ),
+        attributes={
+            "Brend": "Apple",
+            "Tip": "Punjač",
+            "Snaga": "5 W",
+            "Povezivanje": "USB-A na Lightning",
+            "Dužina kabla": "1 m",
+        },
+        variants=[
+            variant("CHG-LIGHT", "2990.00", 35),
+        ],
+        images=[
+            demo_photo("apple-punjac-sa-lightning-kablom-foto-1", 104, "mobile-accessories/apple-iphone-charger/2.webp",
+                       "Beli punjač i Lightning kabl"),
+        ],
+    ),
+    dict(
+        name="Podloga za bežično punjenje",
+        slug="podloga-za-bezicno-punjenje",
+        category="dodatna-oprema",
+        description=(
+            "Spustite telefon i slušalice na podlogu i pune se u isto vreme. Bez kablova koji se mrse "
+            "po stolu."
+        ),
+        attributes={
+            "Tip": "Punjač",
+            "Punjenje": "Bežično, Qi",
+            "Povezivanje": "USB kabl",
+        },
+        variants=[
+            variant("QI-PAD", "4990.00", 18, compare_at_price="5990.00"),
+        ],
+        images=[
+            demo_photo("podloga-za-bezicno-punjenje-foto-1", 102, "mobile-accessories/apple-airpower-wireless-charger/1.webp",
+                       "Bela podloga za bežično punjenje sa kablom"),
+        ],
+    ),
+    dict(
+        name="Apple silikonska maska za iPhone 12",
+        slug="apple-silikonska-maska-za-iphone-12",
+        category="dodatna-oprema",
+        description=(
+            "Meka na dodir, sa unutrašnjošću od mikrovlakana koja čuva telefon od ogrebotina. Radi sa "
+            "MagSafe punjačima."
+        ),
+        attributes={
+            "Brend": "Apple",
+            "Tip": "Maska za telefon",
+            "Materijal": "Silikon",
+            "Kompatibilnost": "iPhone 12, iPhone 12 Pro",
+        },
+        variants=[
+            variant("CASE12-SLJ", "3990.00", 22, Boja="Šljiva"),
+        ],
+        images=[
+            demo_photo("apple-silikonska-maska-za-iphone-12-foto-1", 108, "mobile-accessories/iphone-12-silicone-case-with-magsafe-plum/1.webp",
+                       "Maska za iPhone u boji šljive, spoljna strana"),
+            demo_photo("apple-silikonska-maska-za-iphone-12-foto-2", 108, "mobile-accessories/iphone-12-silicone-case-with-magsafe-plum/3.webp",
+                       "Maska za iPhone u boji šljive, unutrašnja strana"),
+            demo_photo("apple-silikonska-maska-za-iphone-12-foto-3", 108, "mobile-accessories/iphone-12-silicone-case-with-magsafe-plum/2.webp",
+                       "Maska za iPhone u boji šljive, pogled iz ugla"),
+        ],
+    ),
+    dict(
+        name="Tronožac sa držačem za telefon",
+        slug="tronozac-sa-drzacem-za-telefon",
+        category="dodatna-oprema",
+        description=(
+            "Stabilne nožice i podesiv držač za snimanje, video pozive i onlajn predavanja. Sklopi se "
+            "i stane u ranac."
+        ),
+        attributes={
+            "Tip": "Tronožac",
+            "Kompatibilnost": "Svi telefoni",
+        },
+        variants=[
+            variant("TRIPOD-1", "2490.00", 26),
+        ],
+        images=[
+            demo_photo("tronozac-sa-drzacem-za-telefon-foto-1", 109, "mobile-accessories/monopod/1.webp",
+                       "Crni tronožac sa telefonom"),
+        ],
+    ),
+    dict(
+        name="Logitech MX Master",
+        slug="logitech-mx-master",
+        category="dodatna-oprema",
+        description=(
+            "Miš za ozbiljan rad, oblikovan prema šaci. Brzi točkić prelazi dugačke dokumente u "
+            "trenu, a jednim dugmetom prelazite sa jednog računara na drugi."
+        ),
+        attributes={
+            "Brend": "Logitech",
+            "Tip": "Miš",
+            "Rezolucija senzora": "1.600 DPI",
+            "Baterija": "Do 40 dana",
+            "Povezivanje": "Bluetooth, USB prijemnik",
+            "Težina": "145 g",
+        },
+        variants=[variant("MXMASTER", "8990.00", 17, compare_at_price="10990.00")],
+        images=[
+            photo("mx-master-1", "2017 Mysz komputerowa Logitech MX Master.jpg", "Jacek Halicki", "CC BY-SA 4.0",
+                  "Miš Logitech MX Master i USB prijemnik"),
+        ],
+    ),
+    dict(
+        name="Amazon Kindle Paperwhite",
+        slug="amazon-kindle-paperwhite",
+        category="dodatna-oprema",
+        description=(
+            "Čitač sa ekranom koji izgleda kao papir i ne zamara oči. Hiljade knjiga staje u "
+            "uređaj lakši od većine romana, a topla svetlost prija pred spavanje."
+        ),
+        attributes={
+            "Brend": "Amazon",
+            "Ekran": "6,8\" E Ink, 300 ppi",
+            "Baterija": "Do 10 nedelja",
+            "Povezivanje": "Wi-Fi, USB-C",
+            "Zaštita": "IPX8",
+            "Težina": "205 g",
+        },
+        variants=[
+            variant("KPW-8", "18990.00", 3, Memorija="8 GB"),  # low stock on purpose
+            variant("KPW-16", "20990.00", 12, Memorija="16 GB"),
+        ],
+        images=[
+            photo("kindle-paperwhite-1", "2023 Amazon Kindle Paperwhite (1).jpg", "Jacek Halicki", "CC BY-SA 4.0",
+                  "Kindle Paperwhite u otvorenoj futroli"),
+            photo("kindle-paperwhite-2", "2023 Amazon Kindle Paperwhite (3).jpg", "Jacek Halicki", "CC BY-SA 4.0",
+                  "Kindle Paperwhite sa prikazom biblioteke"),
         ],
     ),
 ]

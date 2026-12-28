@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/proizvod/[slug]">
       siteName: shop.name,
       locale: "sr_RS",
       images: photo?.public_id
-        ? [{ url: cloudinaryImage(photo.public_id, "c_fill,w_1200,h_630,f_jpg,q_auto"), width: 1200, height: 630 }]
+        ? [{ url: cloudinaryImage(photo.public_id, "c_pad,b_white,w_1200,h_630,f_jpg,q_auto"), width: 1200, height: 630 }]
         : undefined,
     },
   };

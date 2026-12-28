@@ -51,13 +51,15 @@
 
 /* Same shape as the product photos, so the two sections feel related. */
 .photo {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--color-surface-soft);
+  background: var(--color-photo);
 }
 
 .photo img {
-  object-fit: cover;
+  padding: var(--space-5);
+  object-fit: contain;
   transition: scale 1s var(--ease);
 }
 

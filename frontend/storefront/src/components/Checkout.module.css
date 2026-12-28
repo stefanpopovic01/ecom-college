@@ -202,14 +202,16 @@
 
 .photo {
   position: relative;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: var(--color-tile);
+  background: var(--color-photo);
 }
 
 .photo img {
   border-radius: inherit;
-  object-fit: cover;
+  padding: var(--space-1);
+  object-fit: contain;
 }
 
 /* The quantity on the photo's corner, as on a receipt: "2 ×" without the words. */

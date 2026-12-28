@@ -39,7 +39,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/kat
     metadata.openGraph = {
       siteName: shop.name,
       locale: "sr_RS",
-      images: [{ url: cloudinaryImage(image, "c_fill,w_1200,h_630,f_jpg,q_auto"), width: 1200, height: 630 }],
+      images: [{ url: cloudinaryImage(image, "c_pad,b_white,w_1200,h_630,f_jpg,q_auto"), width: 1200, height: 630 }],
     };
   }
   return metadata;

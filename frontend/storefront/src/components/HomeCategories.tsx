@@ -7,9 +7,9 @@ import styles from "./HomeCategories.module.css";
 import { Reveal } from "./Reveal";
 import { SliderButtons } from "./SliderButtons";
 
-// A shop with many categories would otherwise get a wall of tiles. The first six follow the
+// A shop with many categories would otherwise get a wall of tiles. The first eight follow the
 // sort_order set in the admin, so the shop decides which ones show.
-const MAX_TILES = 6;
+const MAX_TILES = 8;
 
 /**
  * One tile per top-level category (at most six), linking to its page. Uses the same category

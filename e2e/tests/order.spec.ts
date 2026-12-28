@@ -9,10 +9,10 @@ test("a guest order is placed in the shop and shipped from the panel", async ({ 
   // --- The shop: find the product, add it to the cart, order as a guest ---
   await page.goto(`${SHOP}/proizvodi`);
   await page
-    .getByRole("link", { name: /Krema za lice/ })
+    .getByRole("link", { name: /Bežične slušalice/ })
     .first()
     .click();
-  await expect(page.getByRole("heading", { level: 1, name: "Krema za lice" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Bežične slušalice" })).toBeVisible();
 
   await page.getByRole("button", { name: "Dodaj u korpu" }).click();
   await page.getByRole("link", { name: "Nastavi na poručivanje" }).click();

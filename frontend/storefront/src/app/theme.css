@@ -20,6 +20,7 @@
   --color-surface: var(--cilibar);
   --color-surface-soft: var(--siva);
   --color-tile: var(--siva);
+  --color-photo: var(--belo); /* behind product photos, which are shot on white */
   --color-text: var(--tinta);
   --color-muted: #5f656e; /* secondary text */
   --color-border: #e1e4e8;

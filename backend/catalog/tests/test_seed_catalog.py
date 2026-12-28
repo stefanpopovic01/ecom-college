@@ -46,27 +46,47 @@ def test_seeds_an_empty_shop(uploads):
     assert ProductImage.objects.count() == PHOTO_COUNT
     assert len(uploads) == PHOTO_COUNT + len(seed_data.CATEGORY_IMAGES)
     assert Collection.objects.count() == len(seed_data.COLLECTIONS)
-    assert list(Collection.objects.filter(show_on_home=True).values_list("slug", flat=True)) == ["najprodavanije"]
+    assert list(Collection.objects.filter(show_on_home=True).values_list("slug", flat=True)) == ["najprodavanije", "za-studente"]
 
     # The top-level categories have a picture for the homepage tiles; subcategories don't.
     with_image = {c.slug: c.image.public_id for c in Category.objects.all() if c.image}
     assert with_image == {
-        "nega-lica": "products/seed-pexels-8101533",
-        "nega-tela": "products/seed-pexels-8101520",
-        "setovi": "products/seed-pexels-8101148",
+        "mobilni-telefoni": "products/seed-tile-mobilni-telefoni",
+        "laptopovi": "products/seed-tile-laptopovi",
+        "tableti": "products/seed-tile-tableti",
+        "audio": "products/seed-tile-audio",
+        "gejming": "products/seed-kategorija-gejming-white",
+        "pametni-satovi": "products/seed-tile-pametni-satovi",
+        "dodatna-oprema": "products/seed-tile-dodatna-oprema",
     }
     assert ShippingMethod.objects.count() == 2
 
-    serum = Product.objects.get(slug="hijaluronski-serum")
-    assert serum.category.slug == "serumi-i-ulja"
-    assert serum.category.parent.slug == "nega-lica"
-    assert [v.attributes for v in serum.variants.order_by("price")] == [{"Zapremina": "30 ml"}, {"Zapremina": "50 ml"}]
-    assert [str(i.image) for i in serum.images.all()] == ["products/seed-pexels-8101511", "products/seed-pexels-8101523"]
+    buds = Product.objects.get(slug="apple-airpods-3")
+    assert buds.category.slug == "slusalice"
+    assert buds.category.parent.slug == "audio"
+    assert [str(i.image) for i in buds.images.all()] == [
+        "products/seed-apple-airpods-3-foto-1", "products/seed-apple-airpods-3-foto-2",
+    ]
+
+    kindle = Product.objects.get(slug="amazon-kindle-paperwhite")
+    assert [v.attributes for v in kindle.variants.order_by("price")] == [{"Memorija": "8 GB"}, {"Memorija": "16 GB"}]
 
     # Stock goes in through the inventory service, so each variant starts with its history.
-    variant = ProductVariant.objects.get(sku="HS-30")
-    assert variant.inventory.quantity == 24
+    variant = ProductVariant.objects.get(sku="KPW-16")
+    assert variant.inventory.quantity == 12
     assert variant.stock_movements.count() == 1
+
+
+def test_every_photo_has_its_credit():
+    """Most licenses require it: author, license and a link to the source, for every photo."""
+    photos = [photo for product in seed_data.PRODUCTS for photo in product["images"]]
+    photos += seed_data.CATEGORY_IMAGES.values()
+
+    for photo in photos:
+        assert photo["author"] and photo["license"], photo["id"]
+        assert photo["source"].startswith(("https://commons.wikimedia.org/wiki/File:", "https://dummyjson.com/products/")), photo["id"]
+    # The id names the file on Cloudinary, so two photos with one id would show the same picture.
+    assert len({photo["id"] for photo in photos}) == len(photos)
 
 
 def test_uploads_reuse_the_same_file_on_every_run(uploads):
@@ -74,8 +94,8 @@ def test_uploads_reuse_the_same_file_on_every_run(uploads):
     seed()
 
     first = uploads[0]
-    assert first["url"] == seed_data.PRODUCTS[0]["images"][0][1]
-    assert first["public_id"] == "seed-" + seed_data.PRODUCTS[0]["images"][0][0]
+    assert first["url"] == seed_data.PRODUCTS[0]["images"][0]["url"]
+    assert first["public_id"] == "seed-" + seed_data.PRODUCTS[0]["images"][0]["id"]
     assert first["overwrite"] is False
     assert first["unique_filename"] is False
 
@@ -83,10 +103,9 @@ def test_uploads_reuse_the_same_file_on_every_run(uploads):
 def test_draft_product_stays_out_of_the_shop():
     seed()
 
-    slugs = [p["slug"] for p in APIClient().get("/api/products/", {"page_size": 100}).json()["results"]]
-
-    assert "fluid-spf-50" not in slugs
-    assert len(slugs) == len(seed_data.PRODUCTS) - 1
+    # The total, not the results: the list is split into pages.
+    assert APIClient().get("/api/products/").json()["count"] == len(seed_data.PRODUCTS) - 1
+    assert APIClient().get("/api/products/samsung-galaxy-tab-s-10-5/").status_code == 404
 
 
 def test_second_run_adds_nothing(uploads):

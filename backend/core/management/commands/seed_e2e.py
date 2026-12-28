@@ -54,17 +54,17 @@ class Command(BaseCommand):
                                             first_name="Test", last_name=group)
             user.groups.add(Group.objects.get(name=group))
 
-        face = Category.objects.create(name="Nega lica", slug="nega-lica")
+        audio = Category.objects.create(name="Audio", slug="audio")
         create_product(
-            name="Krema za lice", slug="krema-za-lice", category=face, status=Product.Status.ACTIVE,
-            description="Lagana krema za svaki dan.",
-            variants=[{"sku": "E2E-KREMA-50", "price": Decimal("1500.00"), "stock": 50,
-                       "attributes": {"Zapremina": "50 ml"}}],
+            name="Bežične slušalice", slug="bezicne-slusalice", category=audio, status=Product.Status.ACTIVE,
+            description="Lagane slušalice za svaki dan.",
+            variants=[{"sku": "E2E-SLUSALICE", "price": Decimal("1500.00"), "stock": 50,
+                       "attributes": {"Boja": "Crna"}}],
         )
         create_product(
-            name="Serum za lice", slug="serum-za-lice", category=face, status=Product.Status.ACTIVE,
-            variants=[{"sku": "E2E-SERUM-30", "price": Decimal("2200.00"), "stock": 20,
-                       "attributes": {"Zapremina": "30 ml"}}],
+            name="Prenosni zvučnik", slug="prenosni-zvucnik", category=audio, status=Product.Status.ACTIVE,
+            variants=[{"sku": "E2E-ZVUCNIK", "price": Decimal("2200.00"), "stock": 20,
+                       "attributes": {"Boja": "Plava"}}],
         )
 
         ShippingMethod.objects.create(name="Dostava na adresu", price=Decimal("350.00"),

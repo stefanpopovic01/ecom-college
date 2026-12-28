@@ -37,7 +37,7 @@ export function ProductCard({ product }: { product: Product }) {
           />
         )}
 
-        {!product.in_stock && <span className={styles.badge}>Rasprodato</span>}
+        {!product.in_stock && <span className={`${styles.badge} ${styles.soldOut}`}>Rasprodato</span>}
         {product.in_stock && onSale && <span className={styles.badge}>Akcija</span>}
       </div>
 
