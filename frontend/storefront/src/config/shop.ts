@@ -125,14 +125,14 @@ export const shop = {
   },
 
   /**
-   * The last section of the home page, just above the footer: a photo under a black veil,
+   * The last section of the home page, just above the footer: a dark photo,
    * a short line and one button. The text sits on the left, so pick a photo whose subject
    * is on the right; imagePosition: which part of it stays in view
    * when it's cropped, as in CSS object-position (the same in `faq`).
    */
   cta: {
-    image: "site/cta",
-    imagePosition: "60% center",
+    image: "site/cta-devices",
+    imagePosition: "80% 40%",
     title: "Vreme je za nešto novo?",
     text: "Pogledajte celu ponudu, uporedite specifikacije i pronađite uređaj koji odgovara Vašim potrebama i budžetu.",
     button: { label: "Pogledaj proizvode", href: "/proizvodi" },

@@ -1,6 +1,6 @@
 .section {
   position: relative;
-  isolation: isolate; /* keeps the photo and veil (z-index below 0) inside this section */
+  isolation: isolate; /* keeps the photo (z-index below 0) inside this section */
   display: flex;
   align-items: center;
   min-height: clamp(30rem, 75vh, 44rem);
@@ -12,28 +12,28 @@
   color: var(--color-on-hero);
 }
 
+/* lighten: wherever the photo is darker than the section, the section's own black shows.
+   So the photo has no visible edge, and its black is the same as the footer's. */
 .photo {
-  z-index: -2;
-  object-fit: cover; /* which part stays in view is set per photo: imagePosition in shop.ts */
-}
-
-/*
- * The black veil: strongest on the left, behind the text, lighter on the right where the
- * photo's subject is, and fully black at the bottom edge, where the footer begins.
- */
-.section::after {
-  content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
+  mix-blend-mode: lighten;
+}
+
+.photo img {
+  object-fit: cover; /* which part stays in view is set per photo: imagePosition in shop.ts */
+}
+
+/* The photo fades out at the bottom, where the footer begins, and a little on the left,
+   behind the text. */
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background:
-    linear-gradient(to bottom, transparent 55%, var(--color-footer)),
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-footer) 82%, transparent),
-      color-mix(in srgb, var(--color-footer) 55%, transparent) 55%,
-      color-mix(in srgb, var(--color-footer) 30%, transparent)
-    );
+    linear-gradient(to bottom, transparent 70%, var(--color-footer)),
+    linear-gradient(to right, color-mix(in srgb, var(--color-footer) 80%, transparent) 25%, transparent 60%);
 }
 
 .content {
@@ -73,11 +73,39 @@
   background: var(--color-background);
 }
 
-/* Phones: a stronger veil overall, since the text covers most of the narrow photo. */
+/* Tablets: a lower band and narrower text, so the text stops before the devices. */
+@media (max-width: 64rem) {
+  .section {
+    min-height: 30rem;
+  }
+
+  .text {
+    max-width: 40vw;
+  }
+}
+
+/* Phones: the devices on top and the text under them, so neither covers the other. */
 @media (max-width: 48rem) {
-  .section::after {
-    background:
-      linear-gradient(to bottom, transparent 55%, var(--color-footer)),
-      color-mix(in srgb, var(--color-footer) 65%, transparent);
+  .section {
+    min-height: 0;
+    padding-top: 88vw;
+  }
+
+  .photo {
+    bottom: auto;
+    aspect-ratio: 1;
+  }
+
+  /* The right end of the photo, where the devices are. !important: over shop.ts's position. */
+  .photo img {
+    object-position: right !important;
+  }
+
+  .text {
+    max-width: none;
+  }
+
+  .photo::after {
+    background: linear-gradient(to bottom, transparent 70%, var(--color-footer));
   }
 }

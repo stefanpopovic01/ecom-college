@@ -78,8 +78,7 @@ export async function SiteFooter() {
       <div className="page-width">
         <div className={styles.legal}>
           <p>
-            {shop.company.legalName}, {shop.company.city}. PIB {shop.company.pib}, matični broj{" "}
-            {shop.company.registrationNumber}
+            {shop.company.legalName}, {shop.company.city}. PIB {shop.company.pib}
           </p>
           <p>
             © {new Date().getFullYear()} {shop.name}
