@@ -119,7 +119,7 @@ How things are built, and why, is in `decisions.md`.
 # Shop
 
 ## 12. Shop (what customers see)
-- Home page: hero video, collections, categories, products on sale, about, FAQ
+- Home page: banner with three product slides, collections, categories, products on sale, about, FAQ
 - Product list with filters, sorting and pages, all kept in the address so a link shows the same list
 - Category and collection pages, search field on every page
 - Product page: photos, variant choice, price and sale price, stock status, related products

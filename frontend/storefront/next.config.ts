@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const isDev = process.env.NODE_ENV !== "production";
 
 // Where the browser may reach outside the shop's own address: the API (cart, checkout,
-// account) and this shop's own folder on Cloudinary (photos and the hero video). A path
+// account) and this shop's own folder on Cloudinary (photos). A path
 // in a CSP source narrows it to that folder, not all of Cloudinary.
 const api = process.env.NEXT_PUBLIC_API_URL ? new URL(process.env.NEXT_PUBLIC_API_URL).origin : "";
 const cloudinary = `https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/`;
@@ -29,7 +29,6 @@ const csp = [
   `style-src 'self' 'unsafe-inline' ${googleLogin}style`,
   `frame-src ${googleLogin}`, // the button and its popup are Google's own frames
   `img-src 'self' data: blob: ${cloudinary}`,
-  `media-src 'self' ${cloudinary}`,
   "font-src 'self'", // next/font serves Manrope from the shop's own address
   `connect-src 'self' ${api} ${googleLogin}`,
   "frame-ancestors 'none'", // no other site may show the shop in a frame (clickjacking)

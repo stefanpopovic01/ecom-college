@@ -9,7 +9,7 @@ import { Reveal } from "./Reveal";
 /**
  * The home page's closing invitation: a full-width photo under a black veil, with a short
  * line and one button. It sits right above the black footer, and the veil darkens towards
- * the bottom, so the two read as one dark ending, the way the dark hero opens the page.
+ * the bottom, so the two read as one dark ending.
  */
 export function HomeCta() {
   const { image, imagePosition, title, text, button } = shop.cta;

@@ -7,12 +7,12 @@ import { shop } from "@/config/shop";
 import styles from "./FooterWordmark.module.css";
 
 /**
- * The shop's name across the bottom of every page. When it scrolls into view, a band of
- * light passes over the letters once.
+ * The shop's name across the bottom of every page. When it scrolls into view, it
+ * flickers once and stays lit, like a sign when the power comes on.
  *
  * A client component only because "when it scrolls into view" needs the browser.
  * IntersectionObserver tells us when an element becomes visible without running code on
- * every scroll; we stop observing after the first time, so the glint plays once.
+ * every scroll; we stop observing after the first time, so it plays once.
  */
 export function FooterWordmark() {
   const ref = useRef<HTMLParagraphElement>(null);

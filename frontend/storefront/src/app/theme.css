@@ -14,7 +14,7 @@
   --cilibar-tamni: #8a5200; /* dark amber: small coloured text, links, sale prices on white */
   --crvena: #b42318; /* red: errors and deleting, nothing else */
   --tinta: #15171a; /* ink: text */
-  --crna: #101214; /* near-black: the footer, and the veil over the hero video */
+  --crna: #101214; /* near-black: the header, the footer and the dark corner of the banner */
 
   --color-background: var(--belo);
   --color-surface: var(--cilibar);
@@ -28,7 +28,7 @@
   --color-danger: var(--crvena);
   --color-decor: var(--cilibar);
   --color-focus: var(--cilibar-tamni);
-  --color-glint: rgb(255 255 255 / 0.6); /* the band of light that passes over surfaces */
+  --color-flash: #ffecb3; /* pale amber: the footer name at the moment it lights up */
   --color-hero: var(--crna);
   --color-on-hero: var(--belo);
   --color-footer: var(--crna);

@@ -21,13 +21,3 @@ const base = `https://res.cloudinary.com/${cloudName}`;
 export function cloudinaryImage(publicId: string, transform: string): string {
   return `${base}/image/upload/${transform}/${publicId}`;
 }
-
-/** A video, e.g. cloudinaryVideo("site/hero", "w_1920"). */
-export function cloudinaryVideo(publicId: string, transform: string): string {
-  return `${base}/video/upload/f_auto:video,q_auto,${transform}/${publicId}`;
-}
-
-/** A still frame of a video, as an image (so_0 = the first frame). */
-export function cloudinaryVideoFrame(publicId: string, transform: string): string {
-  return `${base}/video/upload/so_0,f_auto,q_auto,${transform}/${publicId}.jpg`;
-}

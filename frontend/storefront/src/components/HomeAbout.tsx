@@ -8,8 +8,8 @@ import { Reveal } from "./Reveal";
 /**
  * "O nama": a full-width photo, and the shop's short story on a white card that rises over
  * its lower edge.
- * Photo and text are in shop.ts. The text is on a card rather than straight on the photo
- * (like the hero), so it stays easy to read whatever photo a shop picks.
+ * Photo and text are in shop.ts. The text is on a card rather than straight on the photo,
+ * so it stays easy to read whatever photo a shop picks.
  */
 export function HomeAbout() {
   const { image, imageAlt, imagePosition, title, text } = shop.about;

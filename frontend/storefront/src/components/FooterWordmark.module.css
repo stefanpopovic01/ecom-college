@@ -1,7 +1,6 @@
 /*
- * The letters are painted with a background clipped to the text: an amber layer, and on top
- * of it a wide gradient with a white band in the middle, parked off to the right. The
- * glint moves that band across the letters.
+ * The letters are painted with an amber background clipped to the text. When they light up,
+ * only that colour changes.
  */
 .wordmark {
   font-size: var(--text-display);
@@ -14,22 +13,27 @@
   padding-bottom: 0.24em;
   margin-bottom: -0.14em;
   color: transparent;
-  background:
-    linear-gradient(105deg, transparent 40%, var(--color-glint) 48%, transparent 56%) 120% 0 / 260% 100% no-repeat,
-    var(--color-decor);
+  background: var(--color-decor);
   background-clip: text;
   /* Fades out toward the bottom, so the name sinks into the black like a reflection. */
   mask-image: linear-gradient(to bottom, #000 30%, transparent 105%);
 }
 
 .on {
-  animation: glint 2.2s var(--ease) forwards;
+  animation: power-on 1.1s ease-out;
 }
 
-@keyframes glint {
-  to {
-    background-position:
-      -20% 0,
-      0 0;
+/* Two flickers, then steady. No faster: see the strike in globals.css. */
+@keyframes power-on {
+  0%,
+  35% {
+    background-color: color-mix(in srgb, var(--color-decor) 25%, transparent);
+  }
+  12%,
+  55% {
+    background-color: var(--color-flash);
+  }
+  100% {
+    background-color: var(--color-decor);
   }
 }

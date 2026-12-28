@@ -18,15 +18,44 @@ export const shop = {
   currency: "RSD",
 
   /**
-   * The big first screen of the home page. `video` is a Cloudinary public_id; any clip
-   * works, it's cropped to fill the screen. Keep it short, slow and without sound.
+   * The home page's banner: one product per slide, in this order.
+   *
+   * title:  the page's main heading, only for screen readers and search engines
+   * image:  a Cloudinary public_id. The photo needs a transparent background: it stands
+   *         on stripes, so a white one would show as a box
+   * zoom:   1 = as is; more when the photo has a lot of empty space around the product
+   *
+   * The links are typed by hand: when a product leaves the shop, change its slide too.
    */
   hero: {
-    video: "site/hero-serum",
     title: "Tehnika koja drži korak sa Vama",
-    text: "Telefoni, laptopovi, slušalice i oprema za gejming. Uporedite specifikacije i izaberite ono što Vam zaista treba.",
-    primary: { label: "Pogledaj proizvode", href: "/proizvodi" },
-    secondary: { label: "Na akciji", href: "/proizvodi?na-akciji=1" },
+    allProducts: { label: "Svi proizvodi", href: "/proizvodi" }, // the second button, the same on every slide
+    slides: [
+      {
+        lead: "Snaga za ozbiljan posao",
+        title: "MacBook Pro 14\"",
+        text: "M1 Pro čip, mini LED ekran od 120 Hz i baterija koja izdrži ceo radni dan.",
+        image: "products/seed-apple-macbook-pro-14-m1-pro-foto-1",
+        zoom: 1.25,
+        primary: { label: "Pogledaj MacBook", href: "/proizvod/apple-macbook-pro-14-m1-pro" },
+      },
+      {
+        lead: "Samo Vi i muzika",
+        title: "AirPods Max",
+        text: "Poništavanje buke, bogat zvuk i do 20 sati slušanja sa jednim punjenjem.",
+        image: "products/seed-apple-airpods-max-foto-1",
+        zoom: 1.1,
+        primary: { label: "Pogledaj AirPods Max", href: "/proizvod/apple-airpods-max" },
+      },
+      {
+        lead: "Svaki kadar je važan",
+        title: "iPhone 13 Pro",
+        text: "Tri kamere sa trostrukim optičkim zumom i ekran koji je uvek gladak.",
+        image: "products/seed-apple-iphone-13-pro-foto-1",
+        zoom: 1.1,
+        primary: { label: "Pogledaj iPhone", href: "/proizvod/apple-iphone-13-pro" },
+      },
+    ],
   },
 
   /**
