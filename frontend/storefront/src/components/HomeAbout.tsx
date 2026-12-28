@@ -6,23 +6,22 @@ import styles from "./HomeAbout.module.css";
 import { Reveal } from "./Reveal";
 
 /**
- * "O nama": a full-width photo, and the shop's short story on a white card that rises over
- * its lower edge.
- * Photo and text are in shop.ts. The text is on a card rather than straight on the photo,
- * so it stays easy to read whatever photo a shop picks.
+ * "O nama": one compact banner with the shop's short story on the left and a photo of the
+ * devices on the right. The photo's left side is empty and fades into the banner, so the
+ * two read as one picture. Photo and text are in shop.ts.
  */
 export function HomeAbout() {
-  const { image, imageAlt, imagePosition, title, text } = shop.about;
+  const { image, imageAlt, title, text } = shop.about;
 
   return (
     <Reveal>
-      <section className={styles.section} aria-labelledby="home-about">
-        <div className={styles.photo}>
-          <Image src={image} alt={imageAlt} fill sizes="100vw" style={{ objectPosition: imagePosition }} />
-        </div>
+      <section className={`page-width ${styles.section}`} aria-labelledby="home-about">
+        <div className={styles.banner}>
+          <div className={styles.photo}>
+            <Image src={image} alt={imageAlt} fill sizes="(max-width: 72rem) 100vw, 56rem" />
+          </div>
 
-        <div className={`page-width ${styles.inner}`}>
-          <div className={styles.card}>
+          <div className={styles.story}>
             <h2 id="home-about" className={styles.title}>
               {title}
             </h2>
@@ -30,10 +29,10 @@ export function HomeAbout() {
               {text.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
-              <p className={styles.contact}>
-                Pišite nam na <a href={`mailto:${shop.contact.email}`}>{shop.contact.email}</a>
-              </p>
             </div>
+            <p className={styles.contact}>
+              Pišite nam na <a href={`mailto:${shop.contact.email}`}>{shop.contact.email}</a>
+            </p>
           </div>
         </div>
       </section>

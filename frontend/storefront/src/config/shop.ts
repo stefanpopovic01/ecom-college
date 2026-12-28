@@ -59,16 +59,13 @@ export const shop = {
   },
 
   /**
-   * The home page's "about us" section: a full-width photo (a Cloudinary public_id) with
-   * the shop's short story on a card.
-   *
-   * imagePosition: which part of the photo stays in view when the band crops it, as in CSS
-   * object-position ("center 70%" keeps the lower part). Depends on where the subject is.
+   * The home page's "about us" banner: the shop's short story beside a photo (a Cloudinary
+   * public_id). The photo needs its subject on the right and an empty, light left side,
+   * because the text starts there.
    */
   about: {
-    image: "site/about-bottles",
-    imageAlt: "Radni sto sa laptopom, telefonom i slušalicama",
-    imagePosition: "60% 72%",
+    image: "site/about-devices",
+    imageAlt: "Laptop, tablet, telefoni, pametni sat, slušalice, zvučnik i džojstik",
     title: "O nama",
     text: [
       "Voltaža je nastala iz jednostavne ideje: kupovina tehnike ne mora da bude komplikovana. Zato biramo proverene uređaje i uz svaki jasno navodimo specifikacije, bez sitnih slova i velikih obećanja.",
@@ -130,7 +127,8 @@ export const shop = {
   /**
    * The last section of the home page, just above the footer: a photo under a black veil,
    * a short line and one button. The text sits on the left, so pick a photo whose subject
-   * is on the right; imagePosition works as in `about`.
+   * is on the right; imagePosition: which part of it stays in view
+   * when it's cropped, as in CSS object-position (the same in `faq`).
    */
   cta: {
     image: "site/cta",
