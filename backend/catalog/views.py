@@ -1,4 +1,4 @@
-from django.db.models import F, Max, Min, OuterRef, Prefetch, Q, Subquery, Sum
+from django.db.models import Case, F, Max, Min, OuterRef, Prefetch, Q, Subquery, Sum, Value, When
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.filters import OrderingFilter, SearchFilter
@@ -43,9 +43,11 @@ class ProductListView(ListAPIView):
     filter_backends = [DjangoFilterBackend, SearchFilter, StableOrderingFilter]
     filterset_class = ProductFilter
     # __unaccent: compare without diacritics, on both sides (Django applies it to the
-    # search text too), so "ociju", "očiju" and "OČIJU" all find "Krema za predeo oko očiju".
+    # search text too), so "slusalice", "slušalice" and "SLUŠALICE" find the same products.
     # Many Serbian customers type without č, ć, š, ž and đ, especially on phones.
-    search_fields = ["name__unaccent", "description__unaccent"]
+    # The category counts too: "slušalice" must find AirPods, whose own text says "bubice".
+    title_fields = ["name__unaccent", "category__name__unaccent", "category__parent__name__unaccent"]
+    search_fields = [*title_fields, "description__unaccent"]
     ordering_fields = ["created_at", "min_price", "name"]
 
     @property
@@ -53,7 +55,20 @@ class ProductListView(ListAPIView):
         # A collection page keeps the order staff chose; everything else: newest first.
         if self.request.query_params.get("collection"):
             return ["collection_position", "-created_at"]
-        return ["-created_at"]
+        return [*self.best_matches_first(), "-created_at"]
+
+    def best_matches_first(self):
+        """
+        In a search, products whose name or category has every word go before those that
+        only mention one in the description (a charger "for phones and headphones").
+        """
+        words = SearchFilter().get_search_terms(self.request)
+        if not words:
+            return []
+        in_title = Q()
+        for word in words:
+            in_title &= Q(*((f"{field}__icontains", word) for field in self.title_fields), _connector=Q.OR)
+        return [Case(When(in_title, then=Value(0)), default=Value(1))]
 
     def get_queryset(self):
         active_variants = Q(variants__is_active=True)

@@ -11,9 +11,9 @@ type Product = components["schemas"]["ProductList"];
 
 /**
  * One product in a list: photo, name, price. The whole card is one link to the product
- * page. Used on the home page now, and later on category and search pages.
+ * page. `eager` loads the photo right away, for cards on screen when the page opens.
  */
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, eager = false }: { product: Product; eager?: boolean }) {
   // The price before the sale, or null when the product isn't on sale.
   const oldPrice = product.compare_at_price;
   const onSale = oldPrice !== null;
@@ -31,6 +31,7 @@ export function ProductCard({ product }: { product: Product }) {
             // shop didn't describe the photo: a screen reader won't read the name twice.
             alt={product.image?.alt_text ?? ""}
             fill
+            loading={eager ? "eager" : "lazy"}
             // How wide the photo is on screen, so the browser downloads the right size:
             // most of the screen on phones (70%, as in ProductRow), a quarter of the page on desktop.
             sizes="(max-width: 48rem) 70vw, 20rem"

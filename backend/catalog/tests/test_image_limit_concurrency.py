@@ -32,7 +32,7 @@ def try_attach(product, number):
 
 def test_limit_holds_when_photos_are_attached_at_once():
     """8 photos, 5 attached at the same moment: exactly 2 get in, never more than 10."""
-    product = create_product(name="Serum", slug="serum", status=Product.Status.ACTIVE,
+    product = create_product(name="Telefon", slug="telefon", status=Product.Status.ACTIVE,
                              variants=[{"sku": "S-30", "price": Decimal("2690.00"), "stock": 1}])
     for i in range(8):
         ProductImage.objects.create(product=product, image=f"products/old-{i}", sort_order=i)

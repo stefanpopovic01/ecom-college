@@ -56,7 +56,8 @@ function previewErrorMessage(code: string | undefined) {
  */
 export function Checkout({ methods }: Props) {
   const { cart, ready, refresh, openDrawer } = useCart();
-  // A logged-in customer starts with their email, phone and default address filled in.
+  // A logged-in customer starts with their email, phone and default address filled in
+  // (the phone from that address, if the account has none).
   const { user, ready: accountReady } = useAccount();
   const { addresses, failed: addressesFailed } = useSavedAddresses(user !== null);
   // Which saved address each block was set to; null until the customer picks, which means
@@ -267,7 +268,7 @@ export function Checkout({ methods }: Props) {
               name="phone"
               type="tel"
               autoComplete="tel"
-              defaultValue={localPhone(user?.phone)}
+              defaultValue={localPhone(user?.phone || defaultAddress(addresses, "shipping")?.phone)}
               required
               maxLength={32}
               hint="Zovemo Vas da potvrdimo porudžbinu, a kurir pre dostave."

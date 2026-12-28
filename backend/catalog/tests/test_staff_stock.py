@@ -341,23 +341,23 @@ def test_stock_list_rows_by_sku_with_numbers_and_product(warehouse, product):
 
 def test_stock_list_has_drafts_but_not_archived_or_inactive(warehouse, product):
     product.variants.filter(sku="MAJ-XL").update(is_active=False)
-    create_product(name="Nova krema", slug="nova-krema", variants=[{"sku": "NK-1", "price": Decimal("1.00")}])
-    create_product(name="Stara krema", slug="stara-krema", status=Product.Status.ARCHIVED,
+    create_product(name="Nova maska", slug="nova-maska", variants=[{"sku": "NK-1", "price": Decimal("1.00")}])
+    create_product(name="Stara maska", slug="stara-maska", status=Product.Status.ARCHIVED,
                    variants=[{"sku": "SK-1", "price": Decimal("1.00")}])
 
     assert skus(warehouse) == ["MAJ-L", "MAJ-M", "NK-1"]
 
 
 def test_stock_list_search_by_sku_or_product_name(warehouse, product):
-    create_product(name="Krema za lice", slug="krema", variants=[{"sku": "KR-50", "price": Decimal("1.00")}])
+    create_product(name="Punjač za telefon", slug="punjac", variants=[{"sku": "PU-50", "price": Decimal("1.00")}])
 
     assert skus(warehouse, "?search=maj-x") == ["MAJ-XL"]
-    assert skus(warehouse, "?search=KREMA") == ["KR-50"]
+    assert skus(warehouse, "?search=TELEFON") == ["PU-50"]
 
 
 def test_stock_list_levels_count_only_what_is_for_sale(warehouse, product):
     # A draft at 0 is neither low nor sold out: it isn't for sale yet.
-    create_product(name="Nova krema", slug="nova-krema", variants=[{"sku": "NK-1", "price": Decimal("1.00")}])
+    create_product(name="Nova maska", slug="nova-maska", variants=[{"sku": "NK-1", "price": Decimal("1.00")}])
     reserve_stock({variant(product, "MAJ-M").id: 16})            # 20 on shelf, 4 available
 
     assert skus(warehouse, "?level=low") == ["MAJ-L", "MAJ-M", "MAJ-XL"]

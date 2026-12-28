@@ -196,12 +196,25 @@ def test_expired_token_does_not_break_public_list(client, catalog):
     ("search=PAMUČNA", {"majica"}),                     # description, case-insensitive
     ("search=pamucna", {"majica"}),                     # without č: how many type on a phone
     ("search=MAJIĆA", {"majica"}),                      # diacritics in the search are ignored too
+    ("search=muske", set()),                            # a category's description isn't searched
+    ("search=majice", {"majica", "duks"}),              # the category's name
+    ("search=muskarci", {"majica", "duks"}),            # the main category's name
+    ("search=muskarci duks", {"duks"}),                 # every word must match somewhere
     ("category=muskarci&in_stock=true", {"majica"}),
 ])
 def test_filters(client, catalog, query, expected):
     response = client.get(f"/api/products/?{query}")
     assert response.status_code == 200
     assert set(slugs(response)) == expected
+
+
+def test_search_puts_name_and_category_matches_first(client, catalog):
+    # Newer than the shirts, but it only mentions them: without the ranking it would be first.
+    create_product(name="Kaiš", slug="kais", status=ACTIVE, description="Ide uz duks i sve majice.",
+                   variants=[variant("KAI-1", "1500.00", 5)])
+
+    assert slugs(client.get("/api/products/?search=majice")) == ["duks", "majica", "kais"]
+    assert slugs(client.get("/api/products/?search=majice&ordering=min_price")) == ["kais", "majica", "duks"]
 
 
 def test_ordering_by_price(client, catalog):

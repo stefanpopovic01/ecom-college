@@ -78,7 +78,7 @@ def send_order_confirmation(order):
             f"Plaćanje: pouzećem, pri preuzimanju.\n"
             f"{delivery}\n\n"
             f"Status porudžbine možete pratiti ovde:\n{order_link(order)}\n\n"
-            f"Za izmene ili otkazivanje odgovorite na ovaj mejl ili nas pozovite."
+            f"Za izmene ili otkazivanje odgovorite na ovaj mejl."
         ),
         from_email=None,
         recipient_list=[order.email],
