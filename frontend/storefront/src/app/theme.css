@@ -28,7 +28,8 @@
   --color-danger: var(--crvena);
   --color-decor: var(--cilibar);
   --color-focus: var(--cilibar-tamni);
-  --color-flash: #ffecb3; /* pale amber: the footer name at the moment it lights up */
+  --color-glint: rgb(255 228 150 / 0.35); /* the band of soft yellow light that passes over surfaces */
+  --color-glint-on-amber: rgb(255 246 214 / 0.75); /* the same light over the amber footer name, where yellow would not show */
   --color-hero: var(--crna);
   --color-on-hero: var(--belo);
   --color-footer: var(--crna);

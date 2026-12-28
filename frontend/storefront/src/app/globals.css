@@ -136,92 +136,38 @@ html:has(dialog[open]) {
 }
 
 /*
- * The strike: a thin amber lightning bolt hits the surface once, with a soft flash. It's
- * the shop's signature motion, after its name and logo. Add the class "strike" to a surface
- * and it plays whenever the pointer moves onto it (CSS only). The surface needs no other
- * setup; overflow is hidden so the bolt stays inside it.
- *
- * It brightens twice in about half a second, like real lightning. Never make it flash more
- * than three times in a second: that can cause seizures (WCAG 2.3.1).
+ * The glint: a band of soft yellow light that passes over a surface once. It's the shop's
+ * signature motion. Add the class "glint" to a surface and it plays whenever the pointer
+ * moves onto it (CSS only). The surface needs no other setup; overflow is hidden so the
+ * band stays inside it.
  */
-.strike {
+.glint {
   position: relative;
-  isolation: isolate;
   overflow: hidden;
 }
 
-/* Some photos have a white background, not a transparent one: multiply lets the flash show through it. */
-.strike img {
-  mix-blend-mode: multiply;
-}
-
-.strike::before,
-.strike::after {
+.glint::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0;
+  background: linear-gradient(105deg, transparent 35%, var(--color-glint) 48%, transparent 64%);
+  translate: -120% 0;
 }
 
-/* The flash: light from above. It's behind the photo, so the tile lights up, not the product. */
-.strike::before {
-  background: radial-gradient(
-    ellipse 90% 80% at 60% 0%,
-    color-mix(in srgb, var(--color-decor) 45%, transparent),
-    transparent
-  );
+.glint:hover::after {
+  animation: glint 1.5s var(--ease) forwards;
 }
 
-/*
- * The bolt, over the photo: a jagged line with one branch, and a wider faint line around it
- * as the glow. A mask, so its colour comes from the theme.
- */
-.strike::after {
-  background: var(--color-decor);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none' fill='none' stroke='black' stroke-linejoin='bevel'%3E%3Cpath d='M66 -2 58 17 65 21 49 43 57 47 38 71 45 74 30 102' stroke-width='6' opacity='.18'/%3E%3Cpath d='M66 -2 58 17 65 21 49 43 57 47 38 71 45 74 30 102' stroke-width='1.6'/%3E%3Cpath d='M57 47 69 60 66 64 78 80' stroke-width='.8'/%3E%3C/svg%3E")
-    center / 100% 100% no-repeat;
-}
-
-.strike:hover::before {
-  animation: flash 0.6s ease-out;
-}
-
-.strike:hover::after {
-  animation:
-    flash 0.6s ease-out,
-    bolt 0.12s ease-in;
-}
-
-@keyframes flash {
-  0% {
-    opacity: 1;
-  }
-  35% {
-    opacity: 0.25;
-  }
-  45% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-/* The bolt comes down from the top edge instead of appearing all at once. */
-@keyframes bolt {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
+@keyframes glint {
   to {
-    clip-path: inset(0);
+    translate: 120% 0;
   }
 }
 
 /*
- * A skeleton: the grey shape of something still loading, with a faint amber light passing
- * over it again and again until the real content arrives. Not the strike: this repeats, and
- * repeated flashing would be unpleasant. Size it where it's used.
+ * A skeleton: the grey shape of something still loading, with the glint passing over it
+ * again and again until the real content arrives. Size it where it's used.
  */
 .skeleton {
   position: relative;
@@ -235,25 +181,13 @@ html:has(dialog[open]) {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 35%,
-    color-mix(in srgb, var(--color-decor) 22%, transparent) 48%,
-    transparent 64%
-  );
+  background: linear-gradient(105deg, transparent 35%, var(--color-glint) 48%, transparent 64%);
   translate: -120% 0;
-  animation: sweep 1.6s var(--ease) infinite;
-}
-
-@keyframes sweep {
-  to {
-    translate: 120% 0;
-  }
+  animation: glint 1.6s var(--ease) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .strike::before,
-  .strike::after,
+  .glint::after,
   .skeleton::after {
     display: none;
   }

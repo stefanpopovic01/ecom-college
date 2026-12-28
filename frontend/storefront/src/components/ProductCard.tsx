@@ -23,7 +23,7 @@ export function ProductCard({ product }: { product: Product }) {
 
   return (
     <Link href={productHref(product.slug)} className={styles.card}>
-      <div className={`${styles.photo} strike`}>
+      <div className={`${styles.photo} glint`}>
         {photo && (
           <Image
             src={photo}
