@@ -90,6 +90,17 @@
   display: none;
 }
 
+/* Small laptops: tighter gaps, so the links still fit on one line. */
+@media (max-width: 80rem) {
+  .rowInner {
+    column-gap: var(--space-5);
+  }
+
+  .links {
+    column-gap: var(--space-4);
+  }
+}
+
 /* Small screens: logo, menu and cart, then the search field on its own line. The row's
    links and the account are in the menu. --header-height grows to match (theme.css). */
 @media (max-width: 60rem) {

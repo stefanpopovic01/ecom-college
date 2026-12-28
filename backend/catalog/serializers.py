@@ -24,7 +24,7 @@ class ProductListSerializer(serializers.ModelSerializer):
     category = CategorySerializer(read_only=True)
     min_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
     max_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
-    # Null when no variant is on sale. allow_null puts that in the API schema too, so the
+    # The old price of the cheapest variant, null when that one is not on sale. allow_null puts that in the API schema too, so the
     # frontend's generated types say "string | null" and TypeScript makes it check.
     compare_at_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True, allow_null=True)
     in_stock = serializers.SerializerMethodField()

@@ -1,4 +1,4 @@
-from django.db.models import F, Max, Min, Prefetch, Q, Sum
+from django.db.models import F, Max, Min, OuterRef, Prefetch, Q, Subquery, Sum
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.filters import OrderingFilter, SearchFilter
@@ -57,6 +57,11 @@ class ProductListView(ListAPIView):
 
     def get_queryset(self):
         active_variants = Q(variants__is_active=True)
+        # The card shows the lowest price, so the old price must come from that same variant.
+        # If several share the lowest price, one that is on sale goes first.
+        cheapest_variant = ProductVariant.objects.filter(product=OuterRef("pk"), is_active=True).order_by(
+            "price", F("compare_at_price").desc(nulls_last=True)
+        )
 
         return (
             Product.objects.filter(status=Product.Status.ACTIVE)
@@ -64,7 +69,7 @@ class ProductListView(ListAPIView):
             .annotate(
                 min_price=Min("variants__price", filter=active_variants),
                 max_price=Max("variants__price", filter=active_variants),
-                compare_at_price=Max("variants__compare_at_price", filter=active_variants),
+                compare_at_price=Subquery(cheapest_variant.values("compare_at_price")[:1]),
                 available_stock=Sum(
                     F("variants__inventory__quantity") - F("variants__inventory__reserved_quantity"),
                     filter=active_variants,

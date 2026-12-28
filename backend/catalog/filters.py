@@ -12,7 +12,7 @@ class ProductFilter(django_filters.FilterSet):
         ?min_price=1000          cheapest variant costs at least 1000
         ?max_price=3000          cheapest variant costs at most 3000
         ?in_stock=true           at least one unit can be bought
-        ?on_sale=true            at least one variant has a crossed-out price
+        ?on_sale=true            the cheapest variant has a crossed-out price
         ?collection=letnja       products in that (active) collection, in the collection's order
 
     These filter on the annotations from ProductListView.get_queryset

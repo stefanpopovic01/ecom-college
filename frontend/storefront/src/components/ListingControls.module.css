@@ -56,8 +56,10 @@
   outline-offset: 2px;
 }
 
+/* On the narrowest phones the button wraps under the two fields. */
 .price {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   color: var(--color-muted);

@@ -124,6 +124,22 @@ def test_list_prices_stock_and_image(client, catalog):
     assert results["vaucer"]["category"] is None
 
 
+def test_list_old_price_comes_from_the_cheapest_variant(client):
+    # The card shows "from 1000", so the crossed-out price must be the 1000 variant's own.
+    create_product(name="Telefon", slug="telefon", status=ACTIVE,
+                   variants=[variant("TEL-128", "1000.00", 5, compare_at_price=Decimal("1200.00")),
+                             variant("TEL-256", "1500.00", 5, compare_at_price=Decimal("1900.00"))])
+    create_product(name="Tablet", slug="tablet", status=ACTIVE,
+                   variants=[variant("TAB-128", "1000.00", 5),
+                             variant("TAB-256", "1500.00", 5, compare_at_price=Decimal("1900.00"))])
+
+    results = {p["slug"]: p for p in client.get("/api/products/").data["results"]}
+
+    assert results["telefon"]["compare_at_price"] == "1200.00"
+    assert results["tablet"]["compare_at_price"] is None
+    assert slugs(client.get("/api/products/?on_sale=true")) == ["telefon"]
+
+
 def test_list_schema_says_compare_at_price_can_be_null():
     # The frontend's types are generated from this schema: if it said "always a string",
     # TypeScript wouldn't make the shop check for products that aren't on sale.
