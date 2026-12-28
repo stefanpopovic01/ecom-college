@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 
+import { PANEL_NAME } from "../lib/brand";
 import { formatOrderCount } from "../lib/format";
 
 import { Sheet } from "./PackingSlip";
@@ -17,7 +18,7 @@ export function PrintAllSlips() {
 
   return (
     <>
-      <title>Liste za pakovanje – Odsjaj panel</title>
+      <title>{`Liste za pakovanje – ${PANEL_NAME}`}</title>
       {/* On screen only: the way back, how many, and the print button. */}
       <div className={styles.toolbar}>
         <Link to="/porudzbine?status=confirmed" className={styles.back}>

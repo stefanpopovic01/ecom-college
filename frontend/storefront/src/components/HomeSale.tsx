@@ -10,7 +10,7 @@ const MIN_PRODUCTS = 2;
 
 /**
  * "Na akciji": products with a crossed-out price that can be bought now, newest first, on a
- * plum band, with the heading beside the cards. Nothing to fill it, or the API down: the
+ * black band, with the heading beside the cards. Nothing to fill it, or the API down: the
  * section isn't shown.
  */
 export async function HomeSale() {

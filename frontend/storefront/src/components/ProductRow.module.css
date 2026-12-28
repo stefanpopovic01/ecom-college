@@ -34,7 +34,7 @@
 .more:hover {
   border-color: var(--color-surface);
   background: var(--color-surface);
-  color: var(--color-text); /* ink on blossom, also on the plum band where the text is white */
+  color: var(--color-text); /* ink on amber, also on the black band where the text is white */
 }
 
 .title {

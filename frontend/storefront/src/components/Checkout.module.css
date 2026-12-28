@@ -72,7 +72,8 @@
 }
 
 .submit:hover:not([aria-disabled="true"]) {
-  background: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .submit:active:not([aria-disabled="true"]) {
@@ -229,7 +230,7 @@
 .problem {
   margin-top: var(--space-4);
   font-size: var(--text-sm);
-  color: var(--color-accent);
+  color: var(--color-danger);
 }
 
 .totals {
@@ -296,7 +297,8 @@
 }
 
 .button:hover {
-  background: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 /* Phones and tablets: one column, the summary under the form. */

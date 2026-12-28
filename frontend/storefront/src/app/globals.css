@@ -136,8 +136,8 @@ html:has(dialog[open]) {
 }
 
 /*
- * The glint: a band of light that passes over a surface once. "Odsjaj" means exactly
- * this, so it's the shop's signature motion. Add the class "glint" to the surface, plus
+ * The glint: a band of light that passes over a surface once. It's the shop's
+ * signature motion. Add the class "glint" to the surface, plus
  * "glint-on" when it should play (added by a script), or "glint-on-hover" to play it
  * whenever the pointer moves onto the surface (CSS only).
  * The surface needs no other setup; overflow is hidden so the band stays inside it.
@@ -206,22 +206,22 @@ html:has(dialog[open]) {
 
 /*
  * The account area's background (login, registration, the account pages): white with a
- * rose light from two corners and the logo's drop, so the white cards on it have
+ * amber light from two corners and the logo's bolt, so the white cards on it have
  * something around them. Both layers sit behind the content (isolation keeps their
- * z-index -1 inside the element, overflow keeps the drop from widening the page).
+ * z-index -1 inside the element, overflow keeps the bolt from widening the page).
  */
-.rose-light {
+.corner-light {
   position: relative;
   isolation: isolate;
   overflow: hidden;
 }
 
 /*
- * The light, as in the "Na akciji" band but on white: two soft rose glows, a larger one
+ * The light, as in the "Na akciji" band but on white: two soft amber glows, a larger one
  * from the top left and a fainter one from the bottom right. The middle stays white, so
  * the card reads clearly.
  */
-.rose-light::before {
+.corner-light::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -240,12 +240,12 @@ html:has(dialog[open]) {
 }
 
 /*
- * The logo's drop, large and drawn as a thin rose line, rising from behind the content's
+ * The logo's bolt, large and drawn as a thin amber line, rising from behind the content's
  * right side and cut off by the page's bottom edge. A mask, so its colour comes from the
  * theme. Wide screens only: on narrower ones there's no room beside the card.
  */
 @media (width > 60rem) {
-  .rose-light::after {
+  .corner-light::after {
     content: "";
     position: absolute;
     z-index: -1;
@@ -254,7 +254,7 @@ html:has(dialog[open]) {
     width: 24rem;
     aspect-ratio: 20 / 28;
     background: color-mix(in srgb, var(--color-decor) 45%, transparent);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 28'%3E%3Cpath d='M10 1.5C10 1.5 2 11.6 2 18a8 8 0 0 0 16 0C18 11.6 10 1.5 10 1.5Z' fill='none' stroke='black' stroke-width='0.08'/%3E%3C/svg%3E")
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 28'%3E%3Cpath d='M12 1.5 3 16h6l-1.5 10.5L17 11.5h-6.2Z' fill='none' stroke='black' stroke-width='0.08'/%3E%3C/svg%3E")
       center / contain no-repeat;
   }
 }

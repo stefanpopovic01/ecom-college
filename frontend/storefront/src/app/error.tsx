@@ -17,7 +17,7 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
   }, [error]);
 
   return (
-    <main className={`rose-light ${styles.page}`}>
+    <main className={`corner-light ${styles.page}`}>
       <div className={styles.content}>
         <h1 className={styles.title}>Stranicu trenutno ne možemo da prikažemo</h1>
         <p className={styles.lead}>Nešto nije u redu na našoj strani. Pokušajte ponovo za koji trenutak.</p>

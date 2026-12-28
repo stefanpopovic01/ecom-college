@@ -23,7 +23,7 @@ export default async function NotFound() {
   const categories = await getCategoryTree();
 
   return (
-    <main className={`rose-light ${styles.page}`}>
+    <main className={`corner-light ${styles.page}`}>
       <div className={styles.content}>
         <h1 className={styles.title}>Ova stranica nije pronađena</h1>
         <p className={styles.lead}>

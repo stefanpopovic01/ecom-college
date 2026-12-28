@@ -22,7 +22,7 @@ def test_refuses_a_database_not_named_e2e(make_user):
 
 
 def test_empties_the_database_and_loads_the_tests_data(make_user, monkeypatch):
-    monkeypatch.setitem(connection.settings_dict, "NAME", "ecom_e2e")
+    monkeypatch.setitem(connection.settings_dict, "NAME", "ecom_college_e2e")
     make_user(email="leftover@example.com")
 
     call_command("seed_e2e")

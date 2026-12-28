@@ -113,7 +113,7 @@ export function ProductForm({
 
           <Panel title="Osobine">
             <p className={styles.hint}>
-              Prikazuju se na stranici proizvoda, svaka u svom redu: na primer „Tip kože: Suva i osetljiva”.
+              Prikazuju se na stranici proizvoda, svaka u svom redu: na primer „Ekran: 6,7 inča, OLED”.
             </p>
             <AttributesEditor
               rows={values.attributes}
@@ -231,7 +231,7 @@ export function ProductForm({
                 maxLength={128}
                 // The same rule the storefront's links need; the API's own is looser (it allows capitals and _).
                 pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                title="Samo mala slova bez kvačica, brojevi i crtice između reči, na primer: krema-za-lice"
+                title="Samo mala slova bez kvačica, brojevi i crtice između reči, na primer: bezicne-slusalice"
                 autoCapitalize="off"
                 spellCheck={false}
                 {...invalidProps("product-slug", fromApi.slug, true)}

@@ -1,5 +1,5 @@
 {
-  "name": "odsjaj-e2e",
+  "name": "voltaza-e2e",
   "private": true,
   "description": "Browser tests for the shop and the staff panel: see README.md in this folder.",
   "type": "module",

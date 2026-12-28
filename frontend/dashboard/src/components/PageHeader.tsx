@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { PANEL_NAME } from "../lib/brand";
+
 import styles from "./PageHeader.module.css";
 
 /**
@@ -18,7 +20,7 @@ export function PageHeader({
 }) {
   return (
     <header className={styles.header}>
-      <title>{`${title} – Odsjaj panel`}</title>
+      <title>{`${title} – ${PANEL_NAME}`}</title>
       <h1 className={titleClassName}>{title}</h1>
       {children && <div className={styles.actions}>{children}</div>}
     </header>

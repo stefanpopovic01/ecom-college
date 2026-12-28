@@ -12,8 +12,8 @@ import styles from "./SiteFooter.module.css";
 const HELP_LINKS = legalPages.map((page) => ({ href: legalHref(page.slug), label: page.title }));
 
 /**
- * The bottom of every page, on plum: the logo and a line about the shop, links, contact,
- * the giant rose name, and what the law asks
+ * The bottom of every page, on black: the logo and a line about the shop, links, contact,
+ * the giant amber name, and what the law asks
  * a webshop to show: the seller's company name, city, PIB and registration number.
  */
 export async function SiteFooter() {

@@ -140,7 +140,7 @@
 
 .issue {
   font-size: var(--text-sm);
-  color: var(--color-accent);
+  color: var(--color-danger);
 }
 
 .total {
@@ -220,7 +220,8 @@
 }
 
 .button:hover:not([aria-disabled="true"]) {
-  background: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .checkout {

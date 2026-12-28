@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router";
 
+import { PANEL_NAME, SHOP_NAME } from "../lib/brand";
 import { formatDateTime, formatMoney } from "../lib/format";
 
 import { paymentMethodLabel, readAddress, variantText, type OrderDetail } from "./details";
@@ -17,7 +18,7 @@ export function PackingSlip() {
 
   return (
     <>
-      <title>{`Lista za pakovanje ${orderNumber} – Odsjaj panel`}</title>
+      <title>{`Lista za pakovanje ${orderNumber} – ${PANEL_NAME}`}</title>
       {/* On screen only: the way back and the print button. */}
       <div className={styles.toolbar}>
         <Link to=".." relative="path" className={styles.back}>
@@ -54,7 +55,7 @@ export function Sheet({ order }: { order: OrderDetail }) {
     <article className={styles.sheet}>
       <header className={styles.header}>
         <div>
-          <p className={styles.shop}>Odsjaj</p>
+          <p className={styles.shop}>{SHOP_NAME}</p>
           <h1>Lista za pakovanje</h1>
         </div>
         <div className={styles.number}>

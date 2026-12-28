@@ -1,4 +1,4 @@
-# Odsjaj panel
+# Voltaža panel
 
 The staff dashboard: Vite + React + TypeScript, a single-page app that calls the Django API.
 

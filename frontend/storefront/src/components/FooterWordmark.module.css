@@ -1,5 +1,5 @@
 /*
- * The letters are painted with a background clipped to the text: a rose layer, and on top
+ * The letters are painted with a background clipped to the text: an amber layer, and on top
  * of it a wide gradient with a white band in the middle, parked off to the right. The
  * glint moves that band across the letters.
  */
@@ -18,7 +18,7 @@
     linear-gradient(105deg, transparent 40%, var(--color-glint) 48%, transparent 56%) 120% 0 / 260% 100% no-repeat,
     var(--color-decor);
   background-clip: text;
-  /* Fades out toward the bottom, so the name sinks into the plum like a reflection. */
+  /* Fades out toward the bottom, so the name sinks into the black like a reflection. */
   mask-image: linear-gradient(to bottom, #000 30%, transparent 105%);
 }
 

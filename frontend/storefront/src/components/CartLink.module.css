@@ -13,21 +13,13 @@
   translate: 0 -2px;
 }
 
-.bottle {
+.icon {
   display: block;
-  width: 22px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
 }
 
-.liquid {
-  fill: var(--color-decor);
-  transform: scaleY(var(--fill));
-  transform-box: fill-box; /* scale from the rectangle's own bottom, not the SVG's */
-  transform-origin: bottom;
-  transition: transform 0.6s var(--ease);
-}
-
-/* The count sits on the bottle's shoulder. */
+/* The count sits on the cart's top right corner. */
 .count {
   position: absolute;
   top: -2px;
@@ -35,8 +27,8 @@
   min-width: 1.125rem;
   padding: 0 0.25rem;
   border-radius: 999px;
-  background: var(--color-accent);
-  color: var(--color-on-hero);
+  background: var(--color-decor);
+  color: var(--color-text);
   font-size: 0.6875rem;
   font-weight: 700;
   line-height: 1.125rem;
@@ -53,10 +45,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .liquid {
-    transition: none;
-  }
-
   .count {
     animation: none;
   }

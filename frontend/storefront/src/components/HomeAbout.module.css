@@ -30,7 +30,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-background);
-  box-shadow: 0 1.5rem 3rem -1.5rem rgb(43 27 36 / 0.18); /* a soft plum shadow, lifting it off the photo */
+  box-shadow: 0 1.5rem 3rem -1.5rem rgb(16 18 20 / 0.18); /* a soft dark shadow, lifting it off the photo */
 }
 
 .title {

@@ -17,7 +17,7 @@ export function SearchForm({ query = "" }: { query?: string }) {
         type="search"
         name="q"
         defaultValue={query}
-        placeholder="Serum, krema, sastojak…"
+        placeholder="Telefon, laptop, slušalice…"
         maxLength={100}
         required
         className={styles.input}

@@ -1,16 +1,16 @@
 # Continuous integration: check the backend, the panel and the shop on a fresh machine, the
-# way we check them by hand. Runs on every push to main and every pull request; the dependency
-# audit also runs weekly.
+# way we check them by hand. Turned off for the college project: nothing starts it by itself,
+# only the "Run workflow" button does. To turn it back on, uncomment the triggers below.
 # Results: the repository's Actions tab, and a check mark or cross next to each commit.
 # Why and what: docs/decisions.md, "Dependencies".
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-  schedule:
-    - cron: "17 6 * * 1"   # Mondays 06:17 UTC: vulnerabilities get published while the code sits still
+  # push:
+  #   branches: [main]
+  # pull_request:
+  # schedule:
+  #   - cron: "17 6 * * 1"   # Mondays 06:17 UTC: vulnerabilities get published while the code sits still
   workflow_dispatch:        # a "Run workflow" button in the Actions tab
 
 # The token GitHub gives each job can read the code and nothing else: a compromised
@@ -218,7 +218,7 @@ jobs:
         image: postgres:18
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: ecom_e2e   # seed_e2e only runs on a database named *_e2e
+          POSTGRES_DB: ecom_college_e2e   # seed_e2e only runs on a database named *_e2e
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U postgres"
@@ -228,7 +228,7 @@ jobs:
     # its own (ports, origins, the fake Cloudinary account) are in e2e/playwright.config.ts.
     env:
       SECRET_KEY: ci-only-not-a-secret-for-tests
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/ecom_e2e
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/ecom_college_e2e
       GOOGLE_CLIENT_ID: ci-fake.apps.googleusercontent.com
       DEFAULT_FROM_EMAIL: Prodavnica <prodaja@example.rs>
       DEBUG: "True"

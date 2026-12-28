@@ -36,7 +36,7 @@
 }
 
 /*
- * A plum veil over the video, darker at the top (under the header's white text) and
+ * A black veil over the video, darker at the top (under the header's white text) and
  * at the bottom, lighter in the middle where the clip shows best. It keeps white text
  * readable whatever frame is playing.
  */
@@ -126,7 +126,7 @@
   background: color-mix(in srgb, var(--color-on-hero) 12%, transparent);
 }
 
-/* The focus ring in white: berry would be hard to see on the plum veil. */
+/* The focus ring in white: dark amber would be hard to see on the black veil. */
 .hero :focus-visible {
   outline-color: var(--color-on-hero);
 }

@@ -35,7 +35,7 @@
 }
 
 .input[aria-invalid="true"] {
-  border-color: var(--color-accent);
+  border-color: var(--color-danger);
 }
 
 .control {
@@ -70,5 +70,5 @@
 
 .error {
   font-size: var(--text-sm);
-  color: var(--color-accent);
+  color: var(--color-danger);
 }

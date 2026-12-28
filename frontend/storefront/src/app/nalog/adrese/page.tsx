@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function AddressesPage() {
   return (
-    <main className={`rose-light ${styles.page}`}>
+    <main className={`corner-light ${styles.page}`}>
       <div className="page-width">
         <SavedAddresses />
       </div>

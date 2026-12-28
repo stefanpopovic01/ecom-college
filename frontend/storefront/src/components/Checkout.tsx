@@ -175,7 +175,7 @@ export function Checkout({ methods }: Props) {
 
       if (placed) {
         setPlacedNumber(placed.order_number);
-        refresh(); // the cart is ordered now: the provider forgets it and the bottle empties
+        refresh(); // the cart is ordered now: the provider forgets it and the count disappears
         // replace, not push: Back shouldn't return to a checkout whose cart is gone.
         // A guest gets the signed token the confirmation email links with; a customer
         // (once there's a login) has the order in their account.

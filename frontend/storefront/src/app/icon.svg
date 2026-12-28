@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- The logo's drop (components/Logo.tsx), centred and a little thicker so it reads at 16px. -->
-  <g transform="translate(5 1) scale(1.1)">
-    <path d="M10 1.5C10 1.5 2 11.6 2 18a8 8 0 0 0 16 0C18 11.6 10 1.5 10 1.5Z" fill="#e08a97"/>
-    <path d="M6.2 17.5a4 4 0 0 0 2.6 4.4" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
-  </g>
+  <!-- The logo's bolt (storefront: components/bolt.ts) on near-black, so it shows on light and dark tabs. -->
+  <rect width="32" height="32" rx="7" fill="#101214"/>
+  <path transform="translate(7 3.4) scale(0.9)" d="M12 1.5 3 16h6l-1.5 10.5L17 11.5h-6.2Z" fill="#ffb000" stroke="#ffb000" stroke-width="1.5" stroke-linejoin="round"/>
 </svg>

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function ForgotPasswordPage() {
   return (
-    <main className={`rose-light ${styles.page}`}>
+    <main className={`corner-light ${styles.page}`}>
       <div className={styles.card}>
         <h1 className={styles.title}>Zaboravljena lozinka</h1>
         <p className={styles.lead}>Upišite email naloga i poslaćemo Vam link za novu lozinku.</p>

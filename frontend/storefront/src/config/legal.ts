@@ -77,7 +77,7 @@ export const legalPages: LegalPage[] = [
     slug: "povracaj-i-reklamacije",
     title: "Povraćaj i reklamacije",
     description: `Kako odustati od kupovine u roku od 14 dana i kako prijaviti reklamaciju u radnji ${shop.name}.`,
-    updated: "2026-12-21",
+    updated: "2026-12-28",
     sections: [
       {
         id: "pravo-na-odustanak",
@@ -93,14 +93,19 @@ export const legalPages: LegalPage[] = [
         body: [
           "Proizvod nam vratite najkasnije 14 dana od dana kada ste nam poslali izjavu o odustanku. Trošak vraćanja snosite Vi, a uputstvo za slanje dobijate u odgovoru na mejl.",
           "Novac, zajedno sa troškom prvobitne dostave, vraćamo najkasnije 14 dana od dana kada smo primili Vašu izjavu, na tekući račun koji nam navedete. Povraćaj možemo odložiti dok ne primimo proizvod.",
-          "Proizvod treba da bude nekorišćen, u originalnom pakovanju. Za umanjenu vrednost proizvoda zbog rukovanja koje nije neophodno da biste ga pregledali odgovarate Vi.",
+          "Proizvod možete da otpakujete i pregledate, ali treba da ga vratite nekorišćenog, sa svom opremom i u originalnom pakovanju. Za umanjenu vrednost proizvoda zbog rukovanja koje nije neophodno da biste ga pregledali odgovarate Vi.",
         ],
       },
       {
         id: "izuzeci",
         heading: "Kada odustanak nije moguć",
         body: [
-          "Kozmetika je proizvod u zapečaćenom pakovanju koji iz higijenskih razloga i radi zaštite zdravlja ne može da se vrati kada je zaštitni pečat otvoren nakon isporuke. Zato odustanak važi samo za neotvorene proizvode sa netaknutim pečatom ili folijom.",
+          "Od kupovine ne možete odustati ako je nakon isporuke otvoren zaštitni pečat na:",
+          [
+            "proizvodima koji se iz higijenskih razloga ne vraćaju, na primer slušalicama koje se stavljaju u uho;",
+            "računarskom softveru i igrama u zapečaćenom pakovanju.",
+          ],
+          "Ovo ne utiče na Vaše pravo na reklamaciju ako proizvod nije ispravan.",
         ],
       },
       {
@@ -126,7 +131,7 @@ export const legalPages: LegalPage[] = [
         id: "reklamacije",
         heading: "Reklamacije",
         body: [
-          "Ako proizvod nije onakav kakav treba da bude (oštećen je, nije onaj koji ste poručili, ili mu je istekao rok trajanja), imate pravo na reklamaciju u roku od dve godine od dana prijema.",
+          "Ako proizvod nije onakav kakav treba da bude (oštećen je, ne radi kako treba ili nije onaj koji ste poručili), imate pravo na reklamaciju u roku od dve godine od dana prijema.",
           `Reklamaciju pošaljite na ${contact.email}, sa brojem porudžbine, opisom problema i fotografijama. Prijem potvrđujemo odmah, odgovor sa predlogom rešenja šaljemo najkasnije u roku od 8 dana, a reklamaciju rešavamo najkasnije u roku od 15 dana od prijema.`,
           "Možete birati između zamene proizvoda, povraćaja novca ili umanjenja cene. Ako se reklamacija usvoji, sve troškove, uključujući slanje, snosimo mi.",
         ],
@@ -137,7 +142,7 @@ export const legalPages: LegalPage[] = [
     slug: "uslovi-kupovine",
     title: "Uslovi kupovine",
     description: `Uslovi pod kojima se kupuje u internet radnji ${shop.name}.`,
-    updated: "2026-12-21",
+    updated: "2026-12-28",
     sections: [
       {
         id: "opste",
@@ -164,7 +169,7 @@ export const legalPages: LegalPage[] = [
         heading: "Proizvodi i cene",
         body: [
           "Sve cene su u dinarima i uključuju PDV. Važi cena prikazana u trenutku slanja porudžbine; ako se cena promeni dok poručujete, pre slanja Vam pokazujemo novi iznos.",
-          "Trudimo se da opisi i fotografije budu tačni. Boja na ekranu može malo da se razlikuje od stvarne, a pakovanje se ponekad menja bez promene sastava.",
+          "Trudimo se da opisi i fotografije budu tačni. Boja na ekranu može malo da se razlikuje od stvarne, a proizvođač ponekad promeni izgled pakovanja.",
         ],
       },
       {

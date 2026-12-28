@@ -12,7 +12,7 @@ import { useCart } from "./CartProvider";
 import styles from "./CartDrawer.module.css";
 
 /**
- * The cart, sliding in from the right over any page. Opened by the bottle in the header
+ * The cart, sliding in from the right over any page. Opened by the cart button in the header
  * and after "Dodaj u korpu". Built on <dialog> with showModal(), like the mobile menu:
  * focus moves in and stays in, Escape closes it, the page behind can't be reached.
  */

@@ -17,7 +17,7 @@ backend tests, which are faster and more exact.
 Once:
 
 ```sh
-createdb ecom_e2e              # same PostgreSQL server and login as in backend/.env
+createdb ecom_college_e2e              # same PostgreSQL server and login as in backend/.env
 cd e2e
 npm ci
 npx playwright install --only-shell chromium
@@ -47,7 +47,7 @@ A failed test leaves a screenshot and a trace in `test-results/`. Open the trace
 They don't touch the development servers (8000, 5173, 3000), their database or the shop's
 own `.next` build.
 
-`seed_e2e` empties the `ecom_e2e` database and loads one staff member per role, two products
+`seed_e2e` empties the `ecom_college_e2e` database and loads one staff member per role, two products
 and a shipping method. It refuses any database whose name doesn't end in `_e2e`. The
 accounts and their password are in `backend/core/management/commands/seed_e2e.py`.
 

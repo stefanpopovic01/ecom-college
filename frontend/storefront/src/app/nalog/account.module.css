@@ -1,5 +1,5 @@
 /* The logged-in account pages: overview, orders, one order. */
-/* The rose light (globals.css) runs the full width and down to the footer, over its top
+/* The amber light (globals.css) runs the full width and down to the footer, over its top
    margin; the content inside keeps to the page's width. */
 .page {
   min-height: calc(100svh - var(--header-height));
@@ -203,7 +203,8 @@
 }
 
 .button:hover:not([aria-disabled="true"]) {
-  background: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .button[aria-disabled="true"] {
@@ -228,7 +229,7 @@
 
 .error {
   font-size: var(--text-sm);
-  color: var(--color-accent);
+  color: var(--color-danger);
 }
 
 /* "Odjava nije uspela", right under the name and the button. */
@@ -368,14 +369,14 @@
   font-size: var(--text-sm);
 }
 
-/* Deleting the account: berry outline, filled berry for the final step. Never the main colour. */
+/* Deleting the account: red outline, filled red for the final step. Never the main colour. */
 .danger {
   justify-self: start;
   padding: 0.6rem 1.4rem;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-danger);
   border-radius: var(--radius-pill);
   background: var(--color-background);
-  color: var(--color-accent);
+  color: var(--color-danger);
   font-size: var(--text-sm);
   font-weight: 500;
   cursor: pointer;
@@ -386,7 +387,7 @@
 
 .danger:hover:not([aria-disabled="true"]),
 .dangerFilled {
-  background: var(--color-accent);
+  background: var(--color-danger);
   color: var(--color-background);
 }
 

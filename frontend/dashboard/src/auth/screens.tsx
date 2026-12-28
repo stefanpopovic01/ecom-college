@@ -1,6 +1,8 @@
 // The full-page screens for the states that aren't "a staff member is logged in".
 import { useState, type ReactNode } from "react";
 
+import { PANEL_NAME } from "../lib/brand";
+
 import styles from "./screens.module.css";
 import { useStaff } from "./staff";
 
@@ -8,9 +10,9 @@ import { useStaff } from "./staff";
 export function CenteredScreen({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className={styles.screen}>
-      <title>{`${title} – Odsjaj panel`}</title>
+      <title>{`${title} – ${PANEL_NAME}`}</title>
       <div className={styles.box}>
-        <p className={styles.brand}>Odsjaj panel</p>
+        <p className={styles.brand}>{PANEL_NAME}</p>
         <div className={styles.panel}>
           <h1>{title}</h1>
           {children}
@@ -24,7 +26,7 @@ export function CenteredScreen({ title, children }: { title: string; children: R
 export function LoadingScreen() {
   return (
     <main className={styles.screen} aria-busy="true">
-      <p className={`${styles.brand} ${styles.loading}`}>Odsjaj panel</p>
+      <p className={`${styles.brand} ${styles.loading}`}>{PANEL_NAME}</p>
     </main>
   );
 }

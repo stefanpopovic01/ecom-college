@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 /** Where the account deletion email links (ACCOUNT_DELETION_PATH in accounts/services.py). */
 export default function ConfirmDeletionPage() {
   return (
-    <main className={`rose-light ${styles.page}`}>
+    <main className={`corner-light ${styles.page}`}>
       <div className={styles.card}>
         <h1 className={styles.title}>Brisanje naloga</h1>
         <ConfirmDeletion />

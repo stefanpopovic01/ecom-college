@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function VerifyEmailPage() {
   return (
-    <main className={`rose-light ${styles.page}`}>
+    <main className={`corner-light ${styles.page}`}>
       <div className={styles.card}>
         <h1 className={styles.title}>Potvrda email adrese</h1>
         <VerifyEmail />

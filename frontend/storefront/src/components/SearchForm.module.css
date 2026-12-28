@@ -38,7 +38,8 @@
 }
 
 .button:hover {
-  background: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .button:focus-visible {

@@ -4,7 +4,7 @@
  * them, and why they exist: README.md here.
  *
  * Everything runs on ports of its own (8002, 5175, 3001) with its own database
- * (ecom_e2e), so a test run never touches the development servers (8000, 5173, 3000) or
+ * (ecom_college_e2e), so a test run never touches the development servers (8000, 5173, 3000) or
  * their data.
  */
 import { readFileSync } from "node:fs";
@@ -19,7 +19,7 @@ const CI = Boolean(process.env.CI);
 
 /**
  * The tests' database. CI sets DATABASE_URL to it. Locally it's the development database's
- * server and login from backend/.env, with the database name swapped for ecom_e2e.
+ * server and login from backend/.env, with the database name swapped for ecom_college_e2e.
  */
 function databaseUrl() {
   if (CI) return process.env.DATABASE_URL!;
@@ -30,7 +30,7 @@ function databaseUrl() {
   return line
     .slice("DATABASE_URL=".length)
     .trim()
-    .replace(/\/[^/]*$/, "/ecom_e2e");
+    .replace(/\/[^/]*$/, "/ecom_college_e2e");
 }
 
 // Django's settings for the run. Uploads and emails go nowhere: a fake Cloudinary account

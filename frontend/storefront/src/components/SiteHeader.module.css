@@ -37,6 +37,7 @@
 }
 
 .home {
+  display: flex;
   text-decoration: none;
   flex-shrink: 0;
 }
@@ -68,7 +69,7 @@
 .link {
   font-size: var(--text-sm);
   text-decoration: none;
-  /* A rose underline drawn in from the left on hover. */
+  /* An amber underline drawn in from the left on hover. */
   background: linear-gradient(var(--color-decor), var(--color-decor)) no-repeat left bottom / 0 1.5px;
   padding-block: var(--space-1);
   transition: background-size 0.35s var(--ease);

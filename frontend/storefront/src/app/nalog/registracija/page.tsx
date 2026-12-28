@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function RegisterPage() {
   return (
-    <main className={`rose-light ${styles.page}`}>
+    <main className={`corner-light ${styles.page}`}>
       <div className={styles.card}>
         <h1 className={styles.title}>Novi nalog</h1>
         <p className={styles.lead}>Za poručivanje nalog nije potreban, ali sa njim je brže.</p>

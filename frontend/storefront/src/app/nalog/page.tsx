@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 /** Static: everything on it is the customer's own, loaded in the browser. */
 export default function AccountPage() {
   return (
-    <main className={`rose-light ${styles.page}`}>
+    <main className={`corner-light ${styles.page}`}>
       <div className="page-width">
         <AccountHome />
       </div>

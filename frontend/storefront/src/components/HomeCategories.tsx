@@ -38,7 +38,7 @@ export async function HomeCategories() {
           {categories.slice(0, MAX_TILES).map((category) => (
             <li key={category.slug} data-reveal-item>
               <Link href={categoryHref(category.slug)} className={styles.tile}>
-                {/* Without a picture the tile is plain blossom pink, so a new shop still works. */}
+                {/* Without a picture the tile is plain light grey, so a new shop still works. */}
                 <div className={`${styles.photo} glint glint-on-hover`}>
                   {category.image && (
                     // alt="": the link's text is the category name below, so the picture is decoration.

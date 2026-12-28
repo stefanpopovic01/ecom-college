@@ -1,5 +1,5 @@
 /*
- * Centred in the screen under the header, on the rose light of the account pages, and
+ * Centred in the screen under the header, on the amber light of the account pages, and
  * running down to the footer over its top margin, like the login page.
  */
 .page {
@@ -57,7 +57,8 @@
 }
 
 .primary:hover {
-  background: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .secondary {

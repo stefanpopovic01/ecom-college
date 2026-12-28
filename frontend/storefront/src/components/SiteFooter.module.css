@@ -7,7 +7,7 @@
   overflow: hidden;
 }
 
-/* Focus rings in white: berry would disappear on plum. */
+/* Focus rings in white: dark amber would disappear on black. */
 .footer :focus-visible {
   outline-color: var(--color-on-footer);
 }

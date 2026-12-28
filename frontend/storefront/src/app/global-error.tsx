@@ -8,11 +8,11 @@
 export default function GlobalError({ reset }: { error: Error; reset: () => void }) {
   return (
     <html lang="sr">
-      <body style={{ margin: 0, minHeight: "100vh", display: "grid", placeContent: "center", textAlign: "center", fontFamily: "system-ui, sans-serif", color: "#2b1b24", background: "#ffffff" }}>
+      <body style={{ margin: 0, minHeight: "100vh", display: "grid", placeContent: "center", textAlign: "center", fontFamily: "system-ui, sans-serif", color: "#15171a", background: "#ffffff" }}>
         <h1 style={{ fontWeight: 400, fontSize: "2rem" }}>Stranicu trenutno ne možemo da prikažemo</h1>
-        <p style={{ color: "#6e6468" }}>Pokušajte ponovo za koji trenutak.</p>
+        <p style={{ color: "#5f656e" }}>Pokušajte ponovo za koji trenutak.</p>
         <p>
-          <button type="button" onClick={reset} style={{ padding: "0.9rem 1.6rem", border: 0, borderRadius: 999, background: "#2b1b24", color: "#ffffff", font: "inherit", cursor: "pointer" }}>
+          <button type="button" onClick={reset} style={{ padding: "0.9rem 1.6rem", border: 0, borderRadius: 999, background: "#15171a", color: "#ffffff", font: "inherit", cursor: "pointer" }}>
             Pokušajte ponovo
           </button>
         </p>

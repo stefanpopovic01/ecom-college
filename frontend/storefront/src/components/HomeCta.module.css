@@ -6,7 +6,7 @@
   min-height: clamp(30rem, 75vh, 44rem);
   padding-block: var(--space-9);
   /* The footer keeps a gap above it on every page (SiteFooter.module.css); this section
-     cancels it so its plum bottom runs straight into the footer. */
+     cancels it so its black bottom runs straight into the footer. */
   margin-bottom: calc(-1 * var(--space-9));
   background: var(--color-footer);
   color: var(--color-on-hero);
@@ -18,8 +18,8 @@
 }
 
 /*
- * The plum veil: strongest on the left, behind the text, lighter on the right where the
- * photo's subject is, and fully plum at the bottom edge, where the footer begins.
+ * The black veil: strongest on the left, behind the text, lighter on the right where the
+ * photo's subject is, and fully black at the bottom edge, where the footer begins.
  */
 .section::after {
   content: "";

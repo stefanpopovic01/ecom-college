@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default async function CustomerOrderPage({ params }: PageProps<"/nalog/porudzbine/[broj]">) {
   const { broj } = await params;
   return (
-    <main className={`rose-light ${styles.page}`}>
+    <main className={`corner-light ${styles.page}`}>
       <div className="page-width">
         <CustomerOrderView orderNumber={broj} />
       </div>

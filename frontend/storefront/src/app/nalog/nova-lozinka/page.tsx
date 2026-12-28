@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function NewPasswordPage() {
   return (
-    <main className={`rose-light ${styles.page}`}>
+    <main className={`corner-light ${styles.page}`}>
       <div className={styles.card}>
         <h1 className={styles.title}>Nova lozinka</h1>
         <p className={styles.lead}>Izaberite novu lozinku za svoj nalog.</p>

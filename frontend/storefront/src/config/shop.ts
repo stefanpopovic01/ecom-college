@@ -9,11 +9,11 @@
  * belong to a real company.
  */
 export const shop = {
-  name: "Odsjaj",
+  name: "Voltaža",
   /** One sentence, used for search results and link previews. */
-  description: "Serumi, kreme i ulja za svakodnevnu negu kože, sa jasnim sastavom i bez suvišnog.",
+  description: "Telefoni, laptopovi, audio i gejming oprema, sa jasnim specifikacijama i dostavom u celoj Srbiji.",
   /** The footer's short line about the brand. */
-  tagline: "Nega kože sa sastojcima koje razumete, bez suvišnih koraka.",
+  tagline: "Tehnika sa jasnim specifikacijama, bez sitnih slova.",
   locale: "sr-RS",
   currency: "RSD",
 
@@ -23,85 +23,27 @@ export const shop = {
    */
   hero: {
     video: "site/hero-serum",
-    title: "Nega koja vraća koži njen prirodni odsjaj",
-    text: "Serumi, kreme i ulja sa sastojcima koje razumete. Malo proizvoda, svaki sa jasnom svrhom.",
+    title: "Tehnika koja drži korak sa Vama",
+    text: "Telefoni, laptopovi, slušalice i oprema za gejming. Uporedite specifikacije i izaberite ono što Vam zaista treba.",
     primary: { label: "Pogledaj proizvode", href: "/proizvodi" },
-    secondary: { label: "Nega tela", href: "/kategorija/nega-tela" },
-  },
-
-  /**
-   * The home page's "ingredients" section: a skin diagram where each ingredient shows how
-   * deep it works. For skincare shops only: leave `items` empty and the section isn't shown.
-   *
-   * depth: "surface", "epidermis", "epidermis-dermis" or "dermis" (where the glow appears).
-   * product: the slug of the product that has it; its photo, name and price come from the
-   * API. If that product is missing or hidden, the ingredient is shown without a product.
-   *
-   * Cosmetics may not promise medical effects: describe how the skin looks and feels.
-   */
-  ingredients: {
-    title: "Sastojci, sloj po sloj",
-    intro: "Svaki sastojak ima svoj posao i svoj sloj kože. Izaberite jedan i pogledajte dokle stiže.",
-    items: [
-      {
-        name: "Hijaluronska kiselina",
-        job: "Vlaga",
-        text: "Vezuje vodu i zadržava je na površini kože, pa koža odmah izgleda punije i glađe.",
-        depth: "surface",
-        when: "Ujutru i uveče",
-        product: "hijaluronski-serum",
-      },
-      {
-        name: "Vitamin C",
-        job: "Ujednačen ten",
-        text: "Antioksidans koji štiti kožu od dnevnih uticaja i vremenom ujednačava ten. Najbolje deluje ujutru, ispod kreme sa SPF zaštitom.",
-        depth: "epidermis",
-        when: "Ujutru",
-        product: "serum-sa-vitaminom-c",
-      },
-      {
-        name: "Niacinamid",
-        job: "Barijera i pore",
-        text: "Jača zaštitnu barijeru kože, smiruje crvenilo i smanjuje izgled proširenih pora.",
-        depth: "epidermis",
-        when: "Ujutru i uveče",
-        product: "serum-sa-niacinamidom",
-      },
-      {
-        name: "Retinol",
-        job: "Obnavljanje",
-        text: "Ubrzava obnavljanje kože, pa ona vremenom postaje glađa i ujednačenija. Uvodi se postepeno, dva do tri puta nedeljno.",
-        depth: "epidermis-dermis",
-        when: "Uveče",
-        product: "nocni-serum-sa-retinolom",
-      },
-      {
-        name: "Peptidi",
-        job: "Čvrstina",
-        text: "Kratki lanci aminokiselina koji pomažu koži da izgleda čvršće i elastičnije.",
-        depth: "dermis",
-        when: "Ujutru i uveče",
-        product: "peptidni-serum",
-      },
-    ],
+    secondary: { label: "Na akciji", href: "/proizvodi?na-akciji=1" },
   },
 
   /**
    * The home page's "about us" section: a full-width photo (a Cloudinary public_id) with
-   * the shop's short story on a card. Placeholder text until the client writes her own;
-   * it doesn't say the shop makes its products, since that's for the client to claim.
+   * the shop's short story on a card.
    *
    * imagePosition: which part of the photo stays in view when the band crops it, as in CSS
    * object-position ("center 70%" keeps the lower part). Depends on where the subject is.
    */
   about: {
     image: "site/about-bottles",
-    imageAlt: "Bočice seruma i teglice sa bambusovim poklopcem na lanenom stolnjaku",
+    imageAlt: "Radni sto sa laptopom, telefonom i slušalicama",
     imagePosition: "60% 72%",
     title: "O nama",
     text: [
-      "Odsjaj je nastao iz jednostavne ideje: nega kože ne mora da bude komplikovana. Zato biramo nekoliko proverenih sastojaka i proizvode sa jasnim sastavom, bez suvišnih koraka i velikih obećanja.",
-      "Svaki proizvod u ponudi smo prvo sami isprobali, a uz svaki piše šta radi i kada se koristi. Ako Vam nešto nije jasno, pišite nam i odgovorićemo lično.",
+      "Voltaža je nastala iz jednostavne ideje: kupovina tehnike ne mora da bude komplikovana. Zato biramo proverene uređaje i uz svaki jasno navodimo specifikacije, bez sitnih slova i velikih obećanja.",
+      "Bilo da tražite telefon, laptop ili slušalice, na jednom mestu vidite šta uređaj nudi i koliko košta. Ako niste sigurni šta Vam odgovara, pišite nam i pomoći ćemo Vam da izaberete.",
     ],
   },
 
@@ -112,7 +54,7 @@ export const shop = {
   faq: {
     title: "Česta pitanja",
     image: "site/faq",
-    imageAlt: "Bočica od tamnog stakla sa kapaljkom i ružičasto cveće na drvenom tanjiru",
+    imageAlt: "Slušalice i pametni sat na radnom stolu",
     imagePosition: "55% center",
     items: [
       {
@@ -137,36 +79,35 @@ export const shop = {
       {
         question: "Mogu li da vratim proizvod?",
         answer:
-          "Imate 14 dana od prijema paketa da odustanete od kupovine, bez navođenja razloga. Proizvod treba da bude neotvoren i u originalnom pakovanju, jer otvorenu kozmetiku iz higijenskih razloga ne možemo da primimo nazad. Pišite nam i poslaćemo Vam uputstvo za povrat, a novac vraćamo najkasnije 14 dana od Vašeg zahteva.",
+          "Imate 14 dana od prijema paketa da odustanete od kupovine, bez navođenja razloga. Uređaj možete da otpakujete i pregledate, ali treba da ga vratite nekorišćenog, sa svom opremom i u originalnom pakovanju. Slušalice koje se stavljaju u uho ne možemo da primimo nazad ako je zaštitni pečat otvoren. Pišite nam i poslaćemo Vam uputstvo za povrat, a novac vraćamo najkasnije 14 dana od Vašeg zahteva.",
       },
       {
-        question: "Kako da izaberem proizvod za svoju kožu?",
+        question: "Kako da izaberem pravi uređaj?",
         answer:
-          "Na stranici svakog proizvoda piše šta radi, za koga je i kako se koristi. Ako i dalje ne znate šta da izaberete, pišite nam, opišite svoju kožu i predložićemo Vam rutinu.",
+          "Na stranici svakog proizvoda su njegove glavne specifikacije. Ako i dalje ne znate šta da izaberete, napišite nam za šta Vam uređaj treba i koliki Vam je budžet, i predložićemo Vam nekoliko modela.",
       },
       {
-        question: "Mogu li da kombinujem vitamin C i retinol?",
+        question: "Šta ako uređaj ne radi kako treba?",
         answer:
-          "Možete, ali ne u isto vreme: vitamin C koristite ujutru, a retinol uveče. Tako svaki sastojak radi svoj posao, a koža ih lakše podnosi.",
+          "Reklamaciju možete da prijavite u roku od dve godine od prijema. Pošaljite nam mejl sa brojem porudžbine i opisom problema, a odgovor dobijate najkasnije za 8 dana.",
       },
       {
-        question: "Kako da čuvam proizvode?",
-        answer:
-          "Na sobnoj temperaturi, dalje od direktnog sunca. Na pakovanju je znak otvorene teglice sa brojem meseci (na primer 6M): toliko dugo je proizvod dobar posle otvaranja.",
+        question: "Da li dobijam fiskalni račun?",
+        answer: "Da, fiskalni račun dobijate uz svaku porudžbinu. Sačuvajte ga zbog eventualne reklamacije.",
       },
     ],
   },
 
   /**
-   * The last section of the home page, just above the footer: a photo under a plum veil,
+   * The last section of the home page, just above the footer: a photo under a black veil,
    * a short line and one button. The text sits on the left, so pick a photo whose subject
    * is on the right; imagePosition works as in `about`.
    */
   cta: {
     image: "site/cta",
     imagePosition: "60% center",
-    title: "Počnite sa jednim serumom",
-    text: "Ne treba Vam deset proizvoda. Izaberite jedan za ono što Vam je najvažnije, a ostalo dodajte kad Vam koža zatraži.",
+    title: "Vreme je za nešto novo?",
+    text: "Pogledajte celu ponudu, uporedite specifikacije i pronađite uređaj koji odgovara Vašim potrebama i budžetu.",
     button: { label: "Pogledaj proizvode", href: "/proizvodi" },
   },
 
@@ -182,11 +123,12 @@ export const shop = {
   },
 
   contact: {
-    email: "kontakt@odsjaj.rs",
+    // .example never belongs to anyone, so mail can't reach a stranger.
+    email: "kontakt@voltaza.example",
   },
 
   company: {
-    legalName: "Odsjaj d.o.o.",
+    legalName: "Voltaža d.o.o.",
     city: "Beograd",
     pib: "112847309",
     registrationNumber: "21874658",

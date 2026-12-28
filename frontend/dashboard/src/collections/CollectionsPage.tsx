@@ -94,7 +94,7 @@ export function CollectionsPage() {
         </div>
       ) : all.length === 0 ? (
         <div className={list.empty}>
-          <p>Još nema kolekcija. Kolekcija je izbor proizvoda, na primer „Pokloni za nju” ili „Letnja nega”.</p>
+          <p>Još nema kolekcija. Kolekcija je izbor proizvoda, na primer „Najprodavanije” ili „Pokloni do 5.000 dinara”.</p>
         </div>
       ) : (
         <ul className={styles.list}>

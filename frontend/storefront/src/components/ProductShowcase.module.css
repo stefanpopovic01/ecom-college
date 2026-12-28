@@ -210,7 +210,8 @@
 }
 
 .add:hover:not(:disabled, [aria-disabled="true"]) {
-  background: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .add:active:not(:disabled, [aria-disabled="true"]) {
@@ -239,7 +240,7 @@
   min-height: 1.5em;
   margin-top: var(--space-3);
   font-size: var(--text-sm);
-  color: var(--color-accent);
+  color: var(--color-danger);
 }
 
 @media (max-width: 48rem) {

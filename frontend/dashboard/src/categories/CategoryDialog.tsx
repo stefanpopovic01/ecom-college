@@ -180,7 +180,7 @@ export function CategoryDialog({
             maxLength={128}
             // The same rule as a product's address: what the shop's links need.
             pattern="[a-z0-9]+(-[a-z0-9]+)*"
-            title="Samo mala slova bez kvačica, brojevi i crtice između reči, na primer: nega-lica"
+            title="Samo mala slova bez kvačica, brojevi i crtice između reči, na primer: mobilni-telefoni"
             autoCapitalize="off"
             spellCheck={false}
             {...invalidProps("category-slug", fromApi.slug, true)}

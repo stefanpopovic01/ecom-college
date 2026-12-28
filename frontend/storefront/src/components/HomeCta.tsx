@@ -7,8 +7,8 @@ import styles from "./HomeCta.module.css";
 import { Reveal } from "./Reveal";
 
 /**
- * The home page's closing invitation: a full-width photo under a plum veil, with a short
- * line and one button. It sits right above the plum footer, and the veil darkens towards
+ * The home page's closing invitation: a full-width photo under a black veil, with a short
+ * line and one button. It sits right above the black footer, and the veil darkens towards
  * the bottom, so the two read as one dark ending, the way the dark hero opens the page.
  */
 export function HomeCta() {

@@ -43,7 +43,7 @@ const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
   // Don't guess a file's type from its content: a file served as text stays text.
   { key: "X-Content-Type-Options", value: "nosniff" },
-  // Other sites see only "odsjaj.rs", not the page (the order page sets no-referrer itself).
+  // Other sites see only "voltaza.example", not the page (the order page sets no-referrer itself).
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // The shop uses none of these; a page (or injected code) can't ask for them.
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },

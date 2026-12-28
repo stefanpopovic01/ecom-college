@@ -6,7 +6,6 @@ import { HomeCollections } from "@/components/HomeCollections";
 import { HomeCta } from "@/components/HomeCta";
 import { HomeFaq } from "@/components/HomeFaq";
 import { HomeHero } from "@/components/HomeHero";
-import { HomeIngredients } from "@/components/HomeIngredients";
 import { HomeSale } from "@/components/HomeSale";
 
 // The page is built once and cached; a request after 60 seconds gets the cached page and
@@ -28,7 +27,6 @@ export default function HomePage() {
       <HomeCollections />
       <HomeCategories />
       <HomeSale />
-      <HomeIngredients />
       <HomeAbout />
       <HomeFaq />
       <HomeCta />

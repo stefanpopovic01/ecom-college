@@ -125,7 +125,7 @@ export function PhotoDialog({
                   aria-describedby="photo-alt-hint"
                 />
                 <span id="photo-alt-hint" className={styles.hint}>
-                  Šta se vidi, za čitače ekrana i Google. Na primer: „Bočica seruma od 30 ml sa pipetom”. Prazno:
+                  Šta se vidi, za čitače ekrana i Google. Na primer: „Crne bežične slušalice u otvorenoj kutiji”. Prazno:
                   koristi se naziv proizvoda.
                 </span>
               </div>
