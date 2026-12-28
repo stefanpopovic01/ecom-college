@@ -2,7 +2,7 @@
 manage.py seed_catalog: fills an empty shop once, never touches a shop that has products,
 and only deletes (--reset) with DEBUG on.
 
-Cloudinary is never called: uploads are replaced by a fake that records the URLs.
+Cloudinary is never called: uploads are replaced by a fake that records the files.
 """
 from io import StringIO
 
@@ -25,8 +25,8 @@ def uploads(monkeypatch):
     """Fake upload: answers like Cloudinary would, with the folder and fixed public_id."""
     calls = []
 
-    def fake_upload(url, *, folder, public_id, **options):
-        calls.append({"url": url, "public_id": public_id, **options})
+    def fake_upload(file, *, folder, public_id, **options):
+        calls.append({"file": file, "public_id": public_id, **options})
         return {"public_id": f"{folder}/{public_id}"}
 
     monkeypatch.setattr(cloudinary.uploader, "upload", fake_upload)
@@ -51,13 +51,13 @@ def test_seeds_an_empty_shop(uploads):
     # The top-level categories have a picture for the homepage tiles; subcategories don't.
     with_image = {c.slug: c.image.public_id for c in Category.objects.all() if c.image}
     assert with_image == {
-        "mobilni-telefoni": "products/seed-tile-mobilni-telefoni",
-        "laptopovi": "products/seed-tile-laptopovi",
-        "tableti": "products/seed-tile-tableti",
-        "audio": "products/seed-tile-audio",
-        "gejming": "products/seed-kategorija-gejming-white",
-        "pametni-satovi": "products/seed-tile-pametni-satovi",
-        "dodatna-oprema": "products/seed-tile-dodatna-oprema",
+        "mobilni-telefoni": "products/seed-tile-mobilni-telefoni-1",
+        "laptopovi": "products/seed-tile-laptopovi-1",
+        "tableti": "products/seed-tile-tableti-1",
+        "audio": "products/seed-tile-audio-1",
+        "gejming": "products/seed-tile-gejming-1",
+        "pametni-satovi": "products/seed-tile-pametni-satovi-1",
+        "dodatna-oprema": "products/seed-tile-dodatna-oprema-1",
     }
     assert ShippingMethod.objects.count() == 2
 
@@ -65,7 +65,7 @@ def test_seeds_an_empty_shop(uploads):
     assert buds.category.slug == "slusalice"
     assert buds.category.parent.slug == "audio"
     assert [str(i.image) for i in buds.images.all()] == [
-        "products/seed-apple-airpods-3-foto-1", "products/seed-apple-airpods-3-foto-2",
+        "products/seed-apple-airpods-3-1", "products/seed-apple-airpods-3-2",
     ]
 
     kindle = Product.objects.get(slug="amazon-kindle-paperwhite")
@@ -84,18 +84,31 @@ def test_every_photo_has_its_credit():
 
     for photo in photos:
         assert photo["author"] and photo["license"], photo["id"]
-        assert photo["source"].startswith(("https://commons.wikimedia.org/wiki/File:", "https://dummyjson.com/products/")), photo["id"]
+        assert photo["source"].startswith((
+            "https://commons.wikimedia.org/wiki/File:",
+            "https://amazon-berkeley-objects.s3.amazonaws.com/",
+            "https://dummyjson.com/products/",
+        )), photo["id"]
     # The id names the file on Cloudinary, so two photos with one id would show the same picture.
     assert len({photo["id"] for photo in photos}) == len(photos)
+
+
+def test_photo_files_match_the_catalog():
+    """Every photo the catalog names is in the folder, and the folder holds nothing the catalog doesn't use."""
+    photos = [photo for product in seed_data.PRODUCTS for photo in product["images"]]
+    photos += seed_data.CATEGORY_IMAGES.values()
+    folder = photos[0]["file"].parent
+
+    assert {photo["file"].name for photo in photos} == {file.name for file in folder.iterdir()}
 
 
 def test_uploads_reuse_the_same_file_on_every_run(uploads):
     """Fixed public_id + overwrite=False: a second seed doesn't fill Cloudinary with copies."""
     seed()
 
-    first = uploads[0]
-    assert first["url"] == seed_data.PRODUCTS[0]["images"][0]["url"]
-    assert first["public_id"] == "seed-" + seed_data.PRODUCTS[0]["images"][0]["id"]
+    photo = seed_data.PRODUCTS[0]["images"][0]
+    first = next(call for call in uploads if call["public_id"] == f"seed-{photo['id']}")
+    assert first["file"] == str(photo["file"])
     assert first["overwrite"] is False
     assert first["unique_filename"] is False
 

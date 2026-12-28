@@ -153,7 +153,7 @@ export const shop = {
    * The order of the choices on a product page, by the option names used in the admin.
    * The database doesn't keep the order they were typed in. Others come after these.
    */
-  optionOrder: ["Boja", "Veličina", "RAM", "Memorija"] as string[],
+  optionOrder: ["Boja", "Veličina", "Dužina", "RAM", "Memorija"] as string[],
 
   /**
    * The table of specifications on a product page: its heading, and the order of the rows,
@@ -174,18 +174,23 @@ export const shop = {
       "Kamera",
       "Operativni sistem",
       "Rezolucija senzora",
+      "Osvetljenje",
       "Poništavanje buke",
       "Baterija",
       "Kapacitet",
       "Snaga",
       "Punjenje",
       "Napajanje",
+      "Priključci",
+      "Brzina",
       "Povezivanje",
       "Dužina kabla",
       "GPS",
       "Kompatibilnost",
       "Zaštita",
       "Vodootpornost",
+      "Dimenzije",
+      "Zapremina",
       "Materijal",
       "Težina",
     ] as string[],

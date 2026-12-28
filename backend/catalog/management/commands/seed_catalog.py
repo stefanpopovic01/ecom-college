@@ -1,5 +1,5 @@
 """
-Fill an empty database with the starter catalog from catalog/seed_data.py.
+Fill an empty database with the starter catalog from catalog/seed_data/.
 
     python manage.py seed_catalog           # seed; refuses if there is already any product
     python manage.py seed_catalog --reset   # delete the catalog first, then seed (DEBUG only)
@@ -8,6 +8,7 @@ Safe on production: without --reset it only adds, and only to a shop with no pro
 so the first run fills a fresh database and every later run stops without touching anything.
 --reset deletes, so it refuses to run when DEBUG is False.
 """
+from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 
 import cloudinary.uploader
@@ -63,20 +64,24 @@ class Command(BaseCommand):
         photos = [photo for product in seed_data.PRODUCTS for photo in product["images"]]
         photos += seed_data.CATEGORY_IMAGES.values()
 
-        uploaded = {}
-        for photo in photos:
-            try:
-                # A fixed public_id plus overwrite=False: running the seed again (after --reset,
-                # or on another database) reuses the file instead of uploading a copy.
-                result = cloudinary.uploader.upload(
-                    photo["url"], folder=IMAGE_FOLDER, public_id=f"seed-{photo['id']}",
-                    overwrite=False, unique_filename=False, **photo["upload_options"],
-                )
-            except Exception as exc:  # the SDK raises its own errors and plain network ones
-                raise CommandError(f"Uploading photo {photo['id']} failed, nothing was added: {exc}") from exc
-            uploaded[photo["id"]] = result["public_id"]
+        # A few at a time: one by one, hundreds of photos take many minutes.
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            public_ids = list(pool.map(self.upload_image, photos))
+        uploaded = {photo["id"]: public_id for photo, public_id in zip(photos, public_ids, strict=True)}
         self.stdout.write(f"Uploaded {len(uploaded)} photos to Cloudinary.")
         return uploaded
+
+    def upload_image(self, photo):
+        try:
+            # A fixed public_id plus overwrite=False: running the seed again (after --reset,
+            # or on another database) reuses the file instead of uploading a copy.
+            result = cloudinary.uploader.upload(
+                str(photo["file"]), folder=IMAGE_FOLDER, public_id=f"seed-{photo['id']}",
+                overwrite=False, unique_filename=False,
+            )
+        except Exception as exc:  # the SDK raises its own errors and plain network ones
+            raise CommandError(f"Uploading photo {photo['id']} failed, nothing was added: {exc}") from exc
+        return result["public_id"]
 
     def create_product(self, data, categories, images):
         product = create_product(
