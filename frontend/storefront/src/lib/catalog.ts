@@ -103,6 +103,9 @@ export function readAttributes(value: unknown): [string, string][] {
 /** The page with every product. One place, so every link agrees. */
 export const ALL_PRODUCTS_HREF = "/proizvodi";
 
+/** The same page with only products on sale. */
+export const SALE_HREF = `${ALL_PRODUCTS_HREF}?na-akciji=1`;
+
 /** The search page; ?q= is what was searched for. */
 export const SEARCH_HREF = "/pretraga";
 

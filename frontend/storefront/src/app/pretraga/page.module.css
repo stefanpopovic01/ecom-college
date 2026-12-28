@@ -17,20 +17,12 @@
   color: var(--color-accent);
 }
 
-/* loading.tsx: the same places as the heading, the field and the results. */
+/* loading.tsx: the same places as the heading and the results. */
 .skeletonTitle {
   display: block;
   width: min(18rem, 60%);
   height: 3rem;
   border-radius: var(--radius-sm);
-}
-
-.skeletonField {
-  display: block;
-  max-width: 36rem;
-  height: 3.25rem;
-  margin-top: var(--space-5);
-  border-radius: var(--radius-pill);
 }
 
 .skeletonGrid {

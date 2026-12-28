@@ -1,16 +1,12 @@
-/*
- * Full screen under the header: pulled up by the header's height so the video runs
- * behind it.
- */
+/* The first screen: fills what the header leaves free. */
 .hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: grid;
   place-items: center;
-  min-height: 100svh;
-  margin-top: calc(-1 * var(--header-height));
-  padding: calc(var(--header-height) + var(--space-7)) var(--page-gutter) var(--space-8);
+  min-height: calc(100svh - var(--header-height));
+  padding: var(--space-7) var(--page-gutter) var(--space-8);
   background: var(--color-hero);
   color: var(--color-on-hero);
   text-align: center;
@@ -36,8 +32,7 @@
 }
 
 /*
- * A black veil over the video, darker at the top (under the header's white text) and
- * at the bottom, lighter in the middle where the clip shows best. It keeps white text
+ * A black veil over the video, darker at the top and at the bottom, lighter in the middle where the clip shows best. It keeps white text
  * readable whatever frame is playing.
  */
 .hero::after {

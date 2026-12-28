@@ -8,8 +8,7 @@ import { HeroVideo } from "./HeroVideo";
 
 /**
  * The home page's first screen: a slow video filling the screen, with the headline and two
- * buttons centred on top. It sits under the transparent header (see SiteHeader); the
- * data-under-header attribute is what tells the header to start transparent.
+ * buttons centred on top.
  *
  * The text is server-rendered HTML, so it shows at once and search engines read it; only
  * the video's play/pause is a client component.
@@ -18,7 +17,7 @@ export function HomeHero() {
   const { hero } = shop;
 
   return (
-    <section className={styles.hero} data-under-header aria-labelledby="hero-title">
+    <section className={styles.hero} aria-labelledby="hero-title">
       <HeroVideo
         // Desktop: the full 16:9 clip. Phones: Cloudinary crops it to a tall 9:16 at a
         // lower width, so phones download about a third as much.

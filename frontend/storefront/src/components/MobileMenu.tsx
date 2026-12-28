@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRef } from "react";
 
-import { categoryHref, type CategoryNode, SEARCH_HREF } from "@/lib/catalog";
+import { categoryHref, type CategoryNode } from "@/lib/catalog";
 
 import { AccountLink } from "./AccountLink";
 import styles from "./MobileMenu.module.css";
+import { SHOP_LINKS } from "./shopLinks";
 
 /**
  * The menu on small screens: a full-height panel built on the browser's own <dialog>.
@@ -40,31 +41,35 @@ export function MobileMenu({ categories }: { categories: CategoryNode[] }) {
           </button>
         </div>
 
-        <nav aria-label="Kategorije">
-          <ul className={styles.categories}>
-            {categories.map((category) => (
-              <li key={category.slug}>
-                <Link href={categoryHref(category.slug)} className={styles.category}>
-                  {category.name}
-                </Link>
-                {category.children.length > 0 && (
-                  <ul className={styles.children}>
-                    {category.children.map((child) => (
-                      <li key={child.slug}>
-                        <Link href={categoryHref(child.slug)}>{child.name}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {categories.length > 0 && (
+          <nav aria-label="Kategorije">
+            <ul className={styles.categories}>
+              {categories.map((category) => (
+                <li key={category.slug}>
+                  <Link href={categoryHref(category.slug)} className={styles.category}>
+                    {category.name}
+                  </Link>
+                  {category.children.length > 0 && (
+                    <ul className={styles.children}>
+                      {category.children.map((child) => (
+                        <li key={child.slug}>
+                          <Link href={categoryHref(child.slug)}>{child.name}</Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
         <ul className={styles.secondary}>
-          <li>
-            <Link href={SEARCH_HREF}>Pretraga</Link>
-          </li>
+          {SHOP_LINKS.map(({ label, href }) => (
+            <li key={href}>
+              <Link href={href}>{label}</Link>
+            </li>
+          ))}
           <li>
             <AccountLink />
           </li>

@@ -57,7 +57,7 @@
 
 .top {
   flex: none;
-  height: var(--header-height);
+  height: var(--panel-top-height);
   display: flex;
   align-items: center;
   justify-content: space-between;

@@ -6,7 +6,6 @@ import { CategoryLinks } from "@/components/CategoryLinks";
 import listing from "@/components/Listing.module.css";
 import { Pagination } from "@/components/Pagination";
 import { ProductGrid } from "@/components/ProductGrid";
-import { SearchForm } from "@/components/SearchForm";
 import { api } from "@/lib/api/server";
 import { ALL_PRODUCTS_HREF, categoryHref, getCategoryTree, SEARCH_HREF } from "@/lib/catalog";
 import { formatProductCount } from "@/lib/format";
@@ -32,9 +31,10 @@ export async function generateMetadata({ searchParams }: PageProps<"/pretraga">)
 }
 
 /**
- * /pretraga?q=serum: products whose name or description contains every word searched for
+ * /pretraga?q=laptop: products whose name or description contains every word searched for
  * (the API's ?search=). Rendered on the server like the listings, so a search is an
- * ordinary address: shareable, and the form works before any JavaScript has loaded.
+ * ordinary address: shareable, and it works before any JavaScript has loaded. The search
+ * field itself is in the header.
  */
 export default async function SearchPage({ searchParams }: PageProps<"/pretraga">) {
   const params = await searchParams;
@@ -43,7 +43,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/pretraga"
   if (page === null) notFound();
 
   const [results, tree] = await Promise.all([
-    // No search, no request: the page shows just the form.
+    // No search, no request: the page says where to type.
     query ? api.GET("/api/products/", { params: { query: { search: query, page } } }) : null,
     getCategoryTree(), // already fetched for the header and footer: cached
   ]);
@@ -65,12 +65,10 @@ export default async function SearchPage({ searchParams }: PageProps<"/pretraga"
   return (
     <main className={`page-width ${listing.page}`}>
       <h1 className={listing.title}>{query ? `„${query}”` : "Pretraga"}</h1>
-      {/* key: a new search draws the field again with the new words in it. */}
-      <SearchForm key={query} query={query} />
 
       {!data ? (
         <div className={styles.suggest}>
-          <p className={listing.description}>Ili izaberite kategoriju:</p>
+          <p className={listing.description}>Upišite šta tražite u polje na vrhu strane{tree.length > 0 && ", ili izaberite kategoriju"}.</p>
           {categories}
         </div>
       ) : data.count === 0 ? (

@@ -1,6 +1,5 @@
 import { api } from "@/lib/api/server";
-import { ALL_PRODUCTS_HREF } from "@/lib/catalog";
-import { withQuery } from "@/lib/url";
+import { SALE_HREF } from "@/lib/catalog";
 
 import styles from "./HomeSale.module.css";
 import { ProductRow } from "./ProductRow";
@@ -30,7 +29,7 @@ export async function HomeSale() {
         description="Snižene cene, dok traju zalihe."
         products={data.results}
         layout="side"
-        href={withQuery(ALL_PRODUCTS_HREF, { "na-akciji": "1" })}
+        href={SALE_HREF}
         total={data.count}
       />
     </div>

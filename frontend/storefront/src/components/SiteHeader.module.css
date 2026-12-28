@@ -1,32 +1,11 @@
+/* The dark bar: stays at the top of the screen while the page scrolls. */
 .header {
   position: sticky;
   top: 0;
   z-index: 10;
-  /* See-through white with blur: content scrolling underneath stays faintly visible. */
-  background: color-mix(in srgb, var(--color-background) 86%, transparent);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--color-border);
-  transition:
-    background-color 0.35s var(--ease),
-    color 0.35s var(--ease),
-    border-color 0.35s var(--ease),
-    backdrop-filter 0.35s var(--ease);
-}
-
-/*
- * Over a full-screen hero (a page that has an element marked data-under-header), and
- * only while the page is at the top: transparent, with white text over the video.
- * Pages without a hero keep the solid header from the start.
- */
-:global(body:has([data-under-header])) .header:not([data-scrolled]) {
-  background: transparent;
-  backdrop-filter: none;
-  border-bottom-color: transparent;
+  background: var(--color-hero);
   color: var(--color-on-hero);
-}
-
-:global(body:has([data-under-header])) .header:not([data-scrolled]) :focus-visible {
-  outline-color: var(--color-on-hero);
+  --color-focus: var(--color-decor); /* dark amber, made for white, is too dark to see here */
 }
 
 .bar {
@@ -42,55 +21,108 @@
   flex-shrink: 0;
 }
 
-.nav {
-  /* Takes the free space and centres the categories in it. */
+.search {
   flex: 1;
-  display: flex;
-  justify-content: center;
+  max-width: 44rem;
+  margin-inline: auto;
 }
 
-.navList,
-.actions {
+.actions,
+.links {
   display: flex;
   align-items: center;
   list-style: none;
   padding: 0;
 }
 
-.navList {
-  gap: var(--space-6);
-}
-
 .actions {
   gap: var(--space-5);
+}
+
+.account {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.account:hover {
+  color: var(--color-decor);
+}
+
+/* The white row with the categories. It scrolls away with the page. */
+.row {
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* More links than fit: they wrap to a second line rather than being cut off. */
+.rowInner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-7);
+}
+
+.links {
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+}
+
+.shopLinks {
   margin-left: auto;
 }
 
 .link {
+  display: block;
+  padding-block: 0.8rem;
   font-size: var(--text-sm);
+  font-weight: 600;
   text-decoration: none;
-  /* An amber underline drawn in from the left on hover. */
-  background: linear-gradient(var(--color-decor), var(--color-decor)) no-repeat left bottom / 0 1.5px;
-  padding-block: var(--space-1);
+  /* An amber underline drawn in from the left on hover, on the row's bottom edge. */
+  background: linear-gradient(var(--color-decor), var(--color-decor)) no-repeat left bottom / 0 3px;
   transition: background-size 0.35s var(--ease);
 }
 
 .link:hover {
-  background-size: 100% 1.5px;
+  background-size: 100% 3px;
 }
 
-/* Below 60rem the category links and the secondary actions move into the menu. */
 .narrowOnly {
   display: none;
 }
 
+/* Small screens: logo, menu and cart, then the search field on its own line. The row's
+   links and the account are in the menu. --header-height grows to match (theme.css). */
 @media (max-width: 60rem) {
-  .nav,
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-content: center;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .home {
+    justify-self: start;
+  }
+
+  .search {
+    grid-area: 2 / 1 / auto / -1;
+    width: 100%;
+    max-width: none;
+  }
+
+  .row,
   .wideOnly {
     display: none;
   }
 
   .narrowOnly {
     display: block;
+  }
+}
+
+/* A phone on its side: the bar would cover a third of the screen, so it scrolls away. */
+@media (max-height: 30rem) {
+  .header {
+    position: static;
   }
 }
