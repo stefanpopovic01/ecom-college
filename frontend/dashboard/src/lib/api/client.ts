@@ -65,15 +65,16 @@ const NO_REFRESH = ["/api/auth/login/", "/api/auth/google/", "/api/auth/token/"]
 
 // One refresh at a time. Requests that get a 401 together all wait for the same one;
 // separate refreshes would each send the same refresh token, and rotation lets only one win.
-let refreshing: Promise<void> | null = null;
+// The refresh's answer is shared too, and the callers only read its status. With no answer
+// at all (no network) the promise rejects, for every request waiting on it.
+let refreshing: Promise<Response> | null = null;
 
 function refreshLogin() {
-  refreshing ??= send(new Request(`${baseUrl}/api/auth/token/refresh/`, { method: "POST", credentials: "include" }))
-    .then(() => undefined) // success or not, the request is tried again (see panelFetch)
-    .catch(() => undefined)
-    .finally(() => {
-      refreshing = null;
-    });
+  refreshing ??= send(
+    new Request(`${baseUrl}/api/auth/token/refresh/`, { method: "POST", credentials: "include" }),
+  ).finally(() => {
+    refreshing = null;
+  });
   return refreshing;
 }
 
@@ -92,10 +93,17 @@ async function panelFetch(request: Request): Promise<Response> {
     return response;
   }
 
-  // Tried again even if the refresh itself failed: usually that means another tab
+  const refresh = await refreshLogin();
+  // Too many requests or a server error: that says nothing about the login, so it stays.
+  // The refresh's own answer goes back instead of the 401, which the app would read as
+  // "logged out"; the page shows its "try again" state, and the next request refreshes.
+  if (!refresh.ok && refresh.status !== 401) {
+    return refresh;
+  }
+
+  // Tried again even after a 401 from the refresh: usually that means another tab
   // refreshed a moment earlier, and the browser already holds its new cookies
   // (docs/decisions.md, "A failed refresh does not clear the cookies").
-  await refreshLogin();
   const retried = await send(again);
   if (retried.status === 401) {
     await forgetLogin();

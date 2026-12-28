@@ -1,6 +1,6 @@
 # E-commerce project review
 
-Reviewed on 2026-12-27 against [the project decisions](decisions.md). The findings below come from code inspection and local checks. The failure scenarios have not been reproduced in a running shop.
+First reviewed on 2026-12-27 against [the project decisions](decisions.md). The final review on 2026-12-28 included isolated PostgreSQL and Chromium tests at commit `581824e`.
 
 ## Status
 
@@ -14,11 +14,13 @@ Checked against the code on 2026-12-28.
 | 4. The open-order limit isn't strict | Left as is, already an accepted limitation |
 | 5. Expired access cookie can split a customer's cart | **Fixed** |
 | 6. Failed logout can leave a session active | **Fixed** |
-| 7. Dashboard logout leaves data visible in other tabs | Open |
+| 7. Dashboard logout leaves the staff interface visible in other tabs | Confirmed in Chromium, open |
 | 8. Cart removal can race with checkout or quantity changes | **Fixed** |
-| 9. Guest items can merge into a converted cart | **Fixed** |
+| 9. Guest items can merge into a converted cart | Original race fixed, replacement cart race unconfirmed |
 | 10. Courier totals can misstate outstanding payouts | **Fixed** |
 | 11. Large cart totals can exceed monetary field limits | Low priority, serializer failure reproduced |
+| 12. Temporary refresh failure ends a valid session | **Fixed**, in the panel and the shop |
+| 13. Database locale affects Serbian category uniqueness | Confirmed with C locale, verify at deployment |
 | Before launch | Still to do, at deployment |
 
 Tests after the fixes: 967 passed (20 new); the browser tests pass too. Ruff, the API schema check and the panel's TypeScript and lint checks pass.
@@ -84,11 +86,11 @@ The last two items are documented operational dependencies in [deployment notes]
 
 Django's standard system check and both frontend application TypeScript checks passed. The local Django deployment check failed as described above.
 
-Production builds, database concurrency tests, browser flows, live integrations and dependency vulnerability checks were not run. Production readiness remains unverified.
+The final run passed all 967 backend tests, including concurrency tests, and all five existing Playwright tests. Both frontends built with test settings and passed type and lint checks. Django found no missing migrations. The two additional browser checks described in findings 7 and 12 were temporary. Live integrations, production settings and dependency vulnerabilities remain unverified.
 
 ## Follow-up review — 2026-12-28
 
-Findings 5–10 come from code inspection. The verification steps below are proposed regression tests. For finding 11, only the decimal serialization failure was reproduced locally.
+Findings 5–10 began with code inspection. The status notes record subsequent checks. For finding 11, only the decimal serialization failure was reproduced locally.
 
 ### 5. An expired access cookie can split a customer's cart
 
@@ -118,6 +120,8 @@ Broadcast logout to other dashboard tabs and clear each tab's staff state and ca
 
 See [dashboard staff state](../frontend/dashboard/src/auth/StaffProvider.tsx) and [storefront tab synchronization](../frontend/storefront/src/components/AccountProvider.tsx#L74).
 
+**Confirmed in Chromium.** Interrupting logout displayed a warning and retry succeeded. The second tab still showed the staff menu after 1.5 seconds. Reloading it required login. The test verified stale interface state only. It did not check whether an open customer record remained visible.
+
 ### 8. Cart removal can race with checkout or quantity changes
 
 Removal deletes the item without locking the cart or checking that it is still active. Checkout may already have read the item when removal reports success. A quantity update can also try to save an item that another request has deleted.
@@ -137,6 +141,8 @@ Recheck the destination status under lock. If it changed, obtain an active desti
 See [guest cart merge](../backend/cart/services.py#L155).
 
 **Status: fixed.** Confirmed. The merge now keeps the row it locks and checks its status: if checkout converted the cart while the merge waited, the guest items go into a new active cart (`get_or_create`, as at the start of the merge). The guest cart is closed only after that, so the items are available exactly once. See `merge_guest_cart` in `cart/services.py` and a new test in `cart/tests/test_cart_concurrency.py`: one thread holds the customer's cart lock and converts it while the merge waits. It fails with the old code (the items land in the ordered cart).
+
+**Remaining risk for finding 9 — low priority, unconfirmed.** If checkout converted the original cart, [the fallback lookup](../backend/cart/services.py#L175) can return a replacement cart another request already created. The merge does not explicitly lock that existing row before copying items. A second checkout could convert it during the merge. Lock and recheck the replacement before writing. Extend the concurrency test to cover a replacement created by another request and verify each guest item appears exactly once across active carts and orders.
 
 ### 10. Courier totals can misstate outstanding payouts
 
@@ -158,3 +164,21 @@ See [dashboard figure](../frontend/dashboard/src/home/OrderFigures.tsx#L39), [st
 Either validate the aggregate limit before accepting cart changes or widen aggregate fields consistently across the API and database. Test the maximum and one cent above it through cart, preview and checkout.
 
 See [unit price](../backend/catalog/models.py#L76), [cart subtotal](../backend/cart/serializers.py#L79), [checkout totals](../backend/orders/serializers.py#L81) and [order money fields](../backend/orders/models.py#L12).
+
+## Final review — 2026-12-28
+
+### 12. A temporary refresh failure can end a valid session
+
+**Medium priority.** In Chromium, the dashboard had a valid refresh cookie. With a simulated HTTP 401 on the staff identity request and HTTP 503 on refresh, the client retried the identity request. A second 401 triggered a real logout, which returned 200 and cleared the refresh cookie. This happened without the user choosing to sign out.
+
+The [dashboard client](../frontend/dashboard/src/lib/api/client.ts#L70) discards the refresh result. The [storefront client](../frontend/storefront/src/lib/api/browser.ts#L68) uses the same logic, though only the dashboard was tested in Chromium.
+
+Preserve the session when refresh encounters a network error, HTTP 429 or a server error. Keep the retry for concurrent refreshes in other tabs. Test both clients with a temporary outage followed by recovery, and separately confirm that revoked credentials still lead to sign-in.
+
+**Status: fixed.** Confirmed, and more likely than a deploy outage alone suggests: the refresh endpoint is throttled per IP, so customers sharing a mobile or office IP could hit the 429 together and all be logged out. Both clients now look at the refresh's answer. Only a 401 leads to the retry, and a second 401 to logout, as before, so another tab's concurrent refresh and revoked credentials work as they did. On a 429 or a server error the client keeps the cookies and returns the refresh's own answer instead of the 401, because both apps read a 401 from "who am I" as logged out: the panel now shows its "can't reach the server" screen, and the shop treats the visitor as a guest for that page but keeps the login hint. With no answer at all the request fails like any offline request. The shop's `loadUser` also clears the login hint only on a 401 now, not on any failed answer. Checked in Chromium with throwaway tests: in the panel, a 503, a 429 and no answer each kept the session, and a reload after recovery showed the panel; a 401 from refresh still logged out and showed the login page. The shop behaved the same for 503 and 401. The 503 checks failed against the old code. See `refreshLogin` and `panelFetch` in the panel's `lib/api/client.ts`, `shopFetch` in the shop's `lib/api/browser.ts`, and `loadUser` in `AccountProvider.tsx`.
+
+### 13. PostgreSQL locale affects Serbian category uniqueness
+
+**Verify before launch.** With PostgreSQL's `C` locale, the [duplicate category test](../backend/catalog/tests/test_staff_categories.py#L127) received HTTP 201 when creating `žene` alongside `Žene` under the same parent. With `en_US.utf8`, the API returned the expected HTTP 400. The [API lookup](../backend/catalog/staff_serializers.py#L71) and [database constraint](../backend/catalog/models.py#L30) both rely on database case conversion.
+
+Check the production database's effective collation and case handling. Run the category test in staging with the same database settings and include pairs using Č, Ć, Š and Đ. Check for existing duplicates before changing how uniqueness is enforced.

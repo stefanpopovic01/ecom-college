@@ -32,8 +32,10 @@ const AccountContext = createContext<AccountContextValue | null>(null);
 /** The logged-in customer, or null. Asks the API only when this browser has logged in. */
 async function loadUser(): Promise<User | null> {
   if (!hasLoginHint()) return null;
-  const { data } = await browserApi.GET("/api/auth/me/");
-  if (!data) setLoginHint(false); // the login is gone (a 401 after refresh and one retry)
+  const { data, response } = await browserApi.GET("/api/auth/me/");
+  // Only a 401 (after refresh and one retry) means the login is gone. A 503 or 429 means
+  // the API couldn't say: a guest for now, but the hint stays for the next visit.
+  if (response.status === 401) setLoginHint(false);
   return data ?? null;
 }
 
