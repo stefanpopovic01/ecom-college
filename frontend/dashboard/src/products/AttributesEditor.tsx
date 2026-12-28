@@ -2,7 +2,7 @@ import styles from "./AttributesEditor.module.css";
 import { row, type AttributeRow } from "./productValues";
 
 /**
- * Name/value rows ("Tip kože: Suva", "Zapremina: 30 ml"), for a product and for a variant.
+ * Name/value rows ("Ekran: OLED", "Memorija: 128 GB"), for a product and for a variant.
  * Rows come and go; empty ones are dropped on save (attributesToApi).
  */
 export function AttributesEditor({

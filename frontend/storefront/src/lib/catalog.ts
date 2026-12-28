@@ -91,13 +91,19 @@ export type Product = components["schemas"]["ProductDetail"];
 export type Variant = components["schemas"]["Variant"];
 
 /**
- * The name/value pairs a shop types into the admin's "attributes" ({"Zapremina": "30 ml"}).
+ * The name/value pairs a shop types into the admin's "attributes" ({"Memorija": "128 GB"}).
  * The API schema can only call that field "unknown", so check it's really an object and
  * keep only text values, instead of trusting it.
  */
 export function readAttributes(value: unknown): [string, string][] {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return [];
   return Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string");
+}
+
+/** The pairs in the order their names have in `order` (from shop.ts); names not in it come last. */
+export function sortAttributes(attributes: [string, string][], order: string[]): [string, string][] {
+  const position = (name: string) => (order.includes(name) ? order.indexOf(name) : order.length);
+  return [...attributes].sort(([a], [b]) => position(a) - position(b));
 }
 
 /** The page with every product. One place, so every link agrees. */

@@ -38,7 +38,7 @@ export function VariantFields({
       <fieldset className={styles.fieldset}>
         <legend>Po čemu se razlikuje</legend>
         <span className={styles.hint}>
-          Na primer „Zapremina: 30 ml”. Kupac bira varijantu po ovome; proizvod sa jednom varijantom ne mora da ima
+          Na primer „Memorija: 128 GB”. Kupac bira varijantu po ovome; proizvod sa jednom varijantom ne mora da ima
           ništa.
         </span>
         <AttributesEditor

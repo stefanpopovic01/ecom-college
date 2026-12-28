@@ -7,7 +7,7 @@ import styles from "./Pagination.module.css";
 type Props = {
   page: number; // the page being shown, starting at 1
   pageCount: number;
-  basePath: string; // the listing's address without ?page, e.g. "/kategorija/nega-lica"
+  basePath: string; // the listing's address without ?page, e.g. "/kategorija/audio"
   keep?: Record<string, string>; // the rest of the address every link keeps: sort and filters
 };
 

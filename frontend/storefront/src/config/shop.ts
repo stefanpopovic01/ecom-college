@@ -155,6 +155,42 @@ export const shop = {
    */
   optionOrder: ["Boja", "Veličina", "RAM", "Memorija"] as string[],
 
+  /**
+   * The table of specifications on a product page: its heading, and the order of the rows,
+   * by the names used in the admin. As above, others come after these.
+   */
+  specifications: {
+    title: "Specifikacije",
+    order: [
+      "Brend",
+      "Tip",
+      "Ekran",
+      "Rezolucija",
+      "Procesor",
+      "Grafika",
+      "RAM",
+      "Skladište",
+      "Disk",
+      "Kamera",
+      "Operativni sistem",
+      "Rezolucija senzora",
+      "Poništavanje buke",
+      "Baterija",
+      "Kapacitet",
+      "Snaga",
+      "Punjenje",
+      "Napajanje",
+      "Povezivanje",
+      "Dužina kabla",
+      "GPS",
+      "Kompatibilnost",
+      "Zaštita",
+      "Vodootpornost",
+      "Materijal",
+      "Težina",
+    ] as string[],
+  },
+
   contact: {
     // .example never belongs to anyone, so mail can't reach a stranger.
     email: "kontakt@voltaza.example",

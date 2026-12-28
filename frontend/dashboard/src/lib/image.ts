@@ -1,4 +1,4 @@
-// Product photos live on Cloudinary; the API gives only their id ("products/serum").
+// Product photos live on Cloudinary; the API gives only their id ("products/laptop").
 // A URL says how to deliver it: here a small square, in the best format the browser
 // supports (f_auto), at the lowest quality that still looks the same (q_auto).
 const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;

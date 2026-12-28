@@ -89,7 +89,7 @@ export function variantErrorMessages(errors: unknown): VariantProblems["fields"]
   return messages;
 }
 
-/** "Zapremina: 30 ml", or the plain name for a product's only, attribute-less variant. */
+/** "Memorija: 128 GB", or the plain name for a product's only, attribute-less variant. */
 export function variantLabel(variant: Variant) {
   return variantText(variant.attributes) || "Osnovna varijanta";
 }

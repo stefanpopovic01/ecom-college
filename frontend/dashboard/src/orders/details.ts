@@ -110,7 +110,7 @@ export function sameAddress(a: Address | null, b: Address | null) {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
-/** {"Zapremina": "50 ml"} -> "Zapremina: 50 ml" */
+/** {"Memorija": "128 GB"} -> "Memorija: 128 GB" */
 export function variantText(attributes: unknown) {
   if (typeof attributes !== "object" || attributes === null) return "";
   return Object.entries(attributes as Record<string, unknown>)

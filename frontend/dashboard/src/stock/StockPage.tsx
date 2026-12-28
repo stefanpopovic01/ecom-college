@@ -262,7 +262,7 @@ function StockTable({ rows, onMessage }: { rows: StockRow[]; onMessage: (message
       </table>
 
       {/* The same dialogs as on the product page. The label names the product too: here
-          the variant alone ("Zapremina: 30 ml") doesn't say which product it is. */}
+          the variant alone ("Memorija: 128 GB") doesn't say which product it is. */}
       {open?.kind === "threshold" && openRow && (
         <ThresholdDialog
           productId={openRow.product.id}
@@ -289,7 +289,7 @@ function StockTable({ rows, onMessage }: { rows: StockRow[]; onMessage: (message
   );
 }
 
-/** "Losion za telo, Zapremina: 250 ml". */
+/** "Telefon, Memorija: 256 GB". */
 function rowLabel(row: StockRow) {
   return `${row.product.name}, ${variantLabel(row)}`;
 }

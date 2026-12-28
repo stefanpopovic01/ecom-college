@@ -4,7 +4,7 @@ export type Category = components["schemas"]["StaffCategory"];
 
 /**
  * Categories for the dropdown, each subcategory right under its parent and named with
- * it ("Nega lica › Serumi"), so two "Serumi" in different places can be told apart.
+ * it ("Audio › Slušalice"), so two "Slušalice" in different places can be told apart.
  */
 export function categoryOptions(categories: Category[]) {
   const byId = new Map(categories.map((category) => [category.id, category]));

@@ -22,9 +22,9 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  // Lets pages give paths where a full address is needed (canonical: "/kategorija/kreme").
+  // Lets pages give paths where a full address is needed (canonical: "/kategorija/laptopovi").
   metadataBase: SITE_URL,
-  // A page sets only its own title ("Serumi"); the template adds the shop's name.
+  // A page sets only its own title ("Laptopovi"); the template adds the shop's name.
   title: { default: shop.name, template: `%s | ${shop.name}` },
   description: shop.description,
   // Link previews (Facebook, Instagram, Viber, WhatsApp). The picture is opengraph-image.tsx;

@@ -3,11 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { Disclosure } from "@/components/Disclosure";
 import { ProductShowcase } from "@/components/ProductShowcase";
 import { RelatedProducts } from "@/components/RelatedProducts";
 import { shop } from "@/config/shop";
-import { categoryHref, getProduct, type Product, productHref, readAttributes } from "@/lib/catalog";
+import { categoryHref, getProduct, type Product, productHref, readAttributes, sortAttributes } from "@/lib/catalog";
 import { cloudinaryImage } from "@/lib/cloudinary";
 import { NOT_FOUND_TITLE, SITE_URL } from "@/lib/site";
 
@@ -47,7 +46,7 @@ export async function generateMetadata({ params }: PageProps<"/proizvod/[slug]">
 
 /**
  * One product: photos and sizes at the top (ProductShowcase, which reacts to the chosen
- * size), the description and the details the shop entered below the price, and a row of
+ * size), the description and the table of specifications below the price, and a row of
  * other products from its category underneath. Rendered on every request, so price and
  * stock are always current. The layout has already checked that the product exists.
  */
@@ -58,7 +57,7 @@ export default async function ProductPage({ params }: PageProps<"/proizvod/[slug
 
   const { category } = product;
   const paragraphs = (product.description ?? "").split("\n").filter((line) => line.trim() !== "");
-  const details = readAttributes(product.attributes);
+  const specifications = sortAttributes(readAttributes(product.attributes), shop.specifications.order);
 
   return (
     // No page-width on <main>: the related row below brings its own, and two would double
@@ -97,14 +96,20 @@ export default async function ProductPage({ params }: PageProps<"/proizvod/[slug
             </div>
           )}
 
-          {details.length > 0 && (
-            <div className={styles.details}>
-              {details.map(([name, value]) => (
-                <Disclosure key={name} title={name}>
-                  <p>{value}</p>
-                </Disclosure>
-              ))}
-            </div>
+          {specifications.length > 0 && (
+            <section className={styles.specifications} aria-labelledby="specifikacije">
+              <h2 id="specifikacije" className={styles.specificationsTitle}>
+                {shop.specifications.title}
+              </h2>
+              <dl>
+                {specifications.map(([name, value]) => (
+                  <div key={name} className={styles.specification}>
+                    <dt>{name}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
           )}
         </ProductShowcase>
       </div>

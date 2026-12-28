@@ -35,3 +35,11 @@ test("color and storage are chosen separately and the right variant goes to the 
   await page.getByRole("button", { name: "Dodaj u korpu" }).click();
   await expect(page.getByRole("dialog").getByText("Crna, 256 GB")).toBeVisible();
 });
+
+test("the specifications are all visible, in the shop's order", async ({ page }) => {
+  await page.goto(`${SHOP}/proizvod/telefon-volt`);
+
+  const specifications = page.getByRole("region", { name: "Specifikacije" });
+  await expect(specifications.getByRole("term")).toHaveText(["Brend", "Ekran", "Težina"]);
+  await expect(specifications.getByText('6,1" OLED')).toBeVisible();
+});

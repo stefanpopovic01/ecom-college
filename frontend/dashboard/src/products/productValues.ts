@@ -1,7 +1,7 @@
 import type { ProductStatus } from "./labels";
 import type { ProductChanges, ProductDetail } from "./queries";
 
-/** One "Tip kože: Suva" line. `id` only tells React which row is which while rows come and go. */
+/** One "Ekran: OLED" line. `id` only tells React which row is which while rows come and go. */
 export type AttributeRow = { id: number; name: string; value: string };
 
 export type ProductFormValues = {
@@ -50,7 +50,7 @@ export function emptyFormValues(): ProductFormValues {
 const LATIN: Record<string, string> = { đ: "dj", ł: "l", ß: "ss" };
 
 /**
- * A product's address from its name: "Noćni serum 0,3%" becomes "nocni-serum-0-3".
+ * A product's address from its name: "Punjač 2,4 A" becomes "punjac-2-4-a".
  * Accents are dropped (č, ć → c; š → s; ž → z; đ → dj), anything else that isn't a
  * letter or digit becomes one hyphen.
  */
@@ -66,7 +66,7 @@ export function slugify(name: string) {
     .replace(/-+$/, ""); // cutting at 128 can leave a hyphen at the end
 }
 
-/** Rows as the API keeps them, {"Tip kože": "Suva"}: trimmed, rows without a name dropped. */
+/** Rows as the API keeps them, {"Ekran": "OLED"}: trimmed, rows without a name dropped. */
 export function attributesToApi(rows: AttributeRow[]) {
   const attributes: Record<string, string> = {};
   for (const { name, value } of rows) {

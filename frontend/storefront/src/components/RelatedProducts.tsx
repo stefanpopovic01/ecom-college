@@ -4,7 +4,7 @@ import { ProductRow } from "./ProductRow";
 
 type Props = {
   categorySlug: string;
-  parentSlug?: string; // the category above it ("Nega lica" for "Čišćenje"), if there is one
+  parentSlug?: string; // the category above it ("Audio" for "Slušalice"), if there is one
   currentSlug: string; // the product being shown, left out of the row
 };
 

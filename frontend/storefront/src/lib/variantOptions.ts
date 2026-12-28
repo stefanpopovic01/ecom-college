@@ -1,6 +1,6 @@
 import { shop } from "@/config/shop";
 
-import { readAttributes, type Variant } from "./catalog";
+import { readAttributes, sortAttributes, type Variant } from "./catalog";
 
 /** One value of an option ("Plava"), and what choosing it leads to. */
 export type OptionValue = {
@@ -70,9 +70,7 @@ function closestVariant(variants: Variant[], current: Variant, names: string[], 
 
 /** The option names all the variants share, in the shop's order, or null (see optionRows). */
 function optionNames(variants: Variant[]): string[] | null {
-  const names = readAttributes(variants[0]?.attributes)
-    .map(([name]) => name)
-    .sort((a, b) => position(a) - position(b));
+  const names = sortAttributes(readAttributes(variants[0]?.attributes), shop.optionOrder).map(([name]) => name);
   if (names.length === 0) return null;
 
   const sameNames = variants.every((variant) => {
@@ -83,12 +81,6 @@ function optionNames(variants: Variant[]): string[] | null {
     variants.map((variant) => JSON.stringify(names.map((name) => optionValue(variant, name)))),
   );
   return sameNames && combinations.size === variants.length ? names : null;
-}
-
-/** An option's place in shop.ts; the ones not listed there come last. */
-function position(name: string): number {
-  const index = shop.optionOrder.indexOf(name);
-  return index === -1 ? shop.optionOrder.length : index;
 }
 
 function optionValue(variant: Variant, name: string): string {

@@ -71,6 +71,7 @@ class Command(BaseCommand):
         phones = Category.objects.create(name="Mobilni telefoni", slug="mobilni-telefoni")
         create_product(
             name="Telefon Volt", slug="telefon-volt", category=phones, status=Product.Status.ACTIVE,
+            attributes={"Težina": "180 g", "Ekran": "6,1\" OLED", "Brend": "Volt"},
             variants=[
                 {"sku": f"E2E-TELEFON-{number}", "price": Decimal(price), "stock": stock,
                  "attributes": {"Boja": color, "Memorija": storage}}

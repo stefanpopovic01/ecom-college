@@ -22,7 +22,7 @@ export function OrderRows({ orders }: { orders: OrderSummary[] }) {
               <span className={styles.number}>{order.order_number}</span>
               <span className={styles.status}>{statusLabel(order.status)}</span>
               <span className={`${styles.small} ${styles.block}`}>
-                {/* item_count counts pieces (2 of one serum is 2), so "kom.", not "proizvoda" */}
+                {/* item_count counts pieces (2 of one phone is 2), so "kom.", not "proizvoda" */}
                 {formatDate(order.created_at)}, {order.item_count} kom.
               </span>
             </span>

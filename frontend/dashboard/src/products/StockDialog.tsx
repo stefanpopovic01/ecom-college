@@ -25,7 +25,7 @@ export function StockDialog({
   productId: string;
   variant: Variant;
   kind: StockKind;
-  /** Which variant, in words ("Zapremina: 30 ml"). */
+  /** Which variant, in words ("Memorija: 128 GB"). */
   label: string;
   onClose: () => void;
   onDone: (message: string) => void;

@@ -9,7 +9,7 @@ import { withQuery } from "@/lib/url";
 import styles from "./ListingControls.module.css";
 
 type Props = {
-  action: string; // the listing's address, e.g. "/kategorija/nega-lica"
+  action: string; // the listing's address, e.g. "/kategorija/audio"
   sortOptions: readonly SortOption[]; // this listing's sorts; the first is its default
   sort: string; // the sort being shown, e.g. "cena-rastuce"
   filters: Filters; // the filters being shown

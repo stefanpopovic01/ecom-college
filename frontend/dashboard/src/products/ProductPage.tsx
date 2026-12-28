@@ -303,7 +303,7 @@ function Variants({ product, onMessage }: { product: ProductDetail; onMessage: (
 }
 
 function Facts({ product }: { product: ProductDetail }) {
-  // The product's own properties ("Tip kože", "Ključni sastojci"), each as its own line.
+  // The product's own properties ("Ekran", "Baterija"), each as its own line.
   const attributes =
     typeof product.attributes === "object" && product.attributes !== null
       ? Object.entries(product.attributes as Record<string, unknown>)

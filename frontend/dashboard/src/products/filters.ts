@@ -1,5 +1,5 @@
 /**
- * The product list's filters live in the address (/proizvodi?status=active&pretraga=serum),
+ * The product list's filters live in the address (/proizvodi?status=active&pretraga=laptop),
  * like the order list's: refresh, the back button and a shared link show the same list.
  */
 import { isProductStatus, type ProductStatus } from "./labels";

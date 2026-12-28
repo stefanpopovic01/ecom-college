@@ -17,7 +17,7 @@ export function ProductCard({ product }: { product: Product }) {
   // The price before the sale, or null when the product isn't on sale.
   const oldPrice = product.compare_at_price;
   const onSale = oldPrice !== null;
-  // Products with sizes (30 ml / 50 ml) cost different amounts: show the lowest, with "od".
+  // Products with variants (128 GB / 256 GB) can cost different amounts: show the lowest, with "od".
   const hasPriceRange = product.min_price !== product.max_price;
   const photo = product.image?.public_id;
 

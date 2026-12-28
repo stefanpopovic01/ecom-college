@@ -7,6 +7,8 @@
 /* No search yet, or nothing found: a few words, then the categories to start from. */
 .suggest {
   display: grid;
+  /* minmax(0, …) lets the row of pills scroll on its own instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   max-width: 40rem;
   margin-top: var(--space-6);
