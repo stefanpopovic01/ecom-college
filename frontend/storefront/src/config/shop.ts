@@ -151,6 +151,12 @@ export const shop = {
     saleText: "Snižene cene, dok traju zalihe.",
   },
 
+  /**
+   * The order of the choices on a product page, by the option names used in the admin.
+   * The database doesn't keep the order they were typed in. Others come after these.
+   */
+  optionOrder: ["Boja", "Veličina", "RAM", "Memorija"] as string[],
+
   contact: {
     // .example never belongs to anyone, so mail can't reach a stranger.
     email: "kontakt@voltaza.example",

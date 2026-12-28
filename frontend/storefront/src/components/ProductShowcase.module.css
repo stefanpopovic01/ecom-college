@@ -131,7 +131,7 @@
   color: var(--color-muted);
 }
 
-/* The sizes: a fieldset without its default frame. */
+/* One row of choices: a fieldset without its default frame. */
 .options {
   display: flex;
   flex-wrap: wrap;
@@ -147,6 +147,21 @@
   padding: 0;
   font-size: var(--text-sm);
   color: var(--color-muted);
+}
+
+/* An option with one value: the same look as a row's name, with the value in ink. */
+.onlyValue {
+  margin-top: var(--space-6);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.onlyValue span {
+  color: var(--color-text);
+}
+
+.onlyValue + .onlyValue {
+  margin-top: var(--space-2);
 }
 
 /* The same outline as the subcategory and filter pills; the chosen one fills with ink. */
@@ -172,13 +187,19 @@
   color: var(--color-background);
 }
 
+/* Not sold with the other choices: paler, but it can be picked and switches them. */
+.switchesOthers {
+  border-style: dashed;
+  color: var(--color-muted);
+}
+
 /* The radio itself is hidden, so its keyboard focus is drawn on the pill. */
 .option:has(input:focus-visible) {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
-/* Sold out: still listed, so the size isn't a mystery, but crossed out and not pickable. */
+/* Sold out: still listed, so the choice isn't a mystery, but crossed out and not pickable. */
 .option:has(input:disabled) {
   color: var(--color-muted);
   text-decoration: line-through;

@@ -67,6 +67,22 @@ class Command(BaseCommand):
                        "attributes": {"Boja": "Plava"}}],
         )
 
+        # For the choices on the product page: blue isn't made with 128 GB, and red is sold out.
+        phones = Category.objects.create(name="Mobilni telefoni", slug="mobilni-telefoni")
+        create_product(
+            name="Telefon Volt", slug="telefon-volt", category=phones, status=Product.Status.ACTIVE,
+            variants=[
+                {"sku": f"E2E-TELEFON-{number}", "price": Decimal(price), "stock": stock,
+                 "attributes": {"Boja": color, "Memorija": storage}}
+                for number, (color, storage, price, stock) in enumerate([
+                    ("Crna", "128 GB", "30000.00", 10),
+                    ("Crna", "256 GB", "35000.00", 10),
+                    ("Plava", "256 GB", "36000.00", 10),
+                    ("Crvena", "128 GB", "30000.00", 0),
+                ], start=1)
+            ],
+        )
+
         ShippingMethod.objects.create(name="Dostava na adresu", price=Decimal("350.00"),
                                       requires_address=True, estimated_days_min=1, estimated_days_max=3)
 

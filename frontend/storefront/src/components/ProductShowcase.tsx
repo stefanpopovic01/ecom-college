@@ -5,6 +5,7 @@ import { type ReactNode, useState } from "react";
 
 import { type Product, readAttributes, type Variant } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
+import { optionRows } from "@/lib/variantOptions";
 
 import { useCart } from "./CartProvider";
 import styles from "./ProductShowcase.module.css";
@@ -12,19 +13,19 @@ import styles from "./ProductShowcase.module.css";
 type Props = {
   product: Product;
   intro: ReactNode; // above the price: the trail and the name (rendered on the server)
-  children: ReactNode; // below the sizes: description and details (rendered on the server)
+  children: ReactNode; // below the choices: description and details (rendered on the server)
 };
 
 /**
- * The top of a product page: the photos on the left, name, price and sizes on the right.
- * One client component for both, because choosing a size changes the price, the stock
- * line and, when the shop gave that size its own photo, the photo. Every size's price and
- * stock came with the page, so choosing one is instant and asks the server nothing.
+ * The top of a product page: the photos on the left, name, price and choices on the right.
+ * One client component for both, because choosing a variant changes the price, the stock
+ * line and, when the shop gave that variant its own photo, the photo. Every variant's price
+ * and stock came with the page, so choosing one is instant and asks the server nothing.
  */
 export function ProductShowcase({ product, intro, children }: Props) {
   const { images, variants } = product;
 
-  // The first size that can be bought, else the first one (all sold out).
+  // The first variant that can be bought, else the first one (all sold out).
   const [variant, setVariant] = useState<Variant | undefined>(
     () => variants.find((option) => option.in_stock) ?? variants[0],
   );
@@ -49,17 +50,15 @@ export function ProductShowcase({ product, intro, children }: Props) {
 
   function chooseVariant(next: Variant) {
     setVariant(next);
-    setError(null); // a message about the other size would now be misleading
-    // A photo the shop attached to this size (variant_id), if there is one.
+    setError(null); // a message about the other variant would now be misleading
+    // A photo the shop attached to this variant (variant_id), if there is one.
     const ownPhoto = images.findIndex((image) => image.variant_id === next.id);
     if (ownPhoto !== -1) setPhotoIndex(ownPhoto);
   }
 
   const photo = images[photoIndex];
-  // What the sizes are called ("Zapremina"), from the first size's attribute names.
-  const optionName = readAttributes(variants[0]?.attributes)
-    .map(([name]) => name)
-    .join(", ");
+  // One row per option (color, storage), or null when the variants don't split into rows.
+  const rows = variant ? optionRows(variants, variant) : null;
 
   return (
     <div className={styles.showcase}>
@@ -104,7 +103,7 @@ export function ProductShowcase({ product, intro, children }: Props) {
       <div className={styles.info}>
         {intro}
 
-        {/* aria-live: a screen reader reads the new price when another size is chosen. */}
+        {/* aria-live: a screen reader reads the new price when another variant is chosen. */}
         <div className={styles.price} aria-live="polite">
           {variant ? (
             // key: a new price fades in, so the change is noticed.
@@ -124,11 +123,43 @@ export function ProductShowcase({ product, intro, children }: Props) {
           )}
         </div>
 
-        {/* Real radio buttons, drawn as pills: arrow keys move between sizes, a screen
-            reader says which is chosen, and the cart can read the choice from a form. */}
-        {variants.length > 1 && (
+        {/* Real radio buttons, drawn as pills: arrow keys move between the choices and a
+            screen reader says which is chosen. A single value is nothing to choose: text. */}
+        {rows?.map(({ name, values }) =>
+          values.length === 1 ? (
+            <p key={name} className={styles.onlyValue}>
+              {name}: <span>{values[0].value}</span>
+            </p>
+          ) : (
+            <fieldset key={name} className={styles.options}>
+              <legend className={styles.legend}>{name}</legend>
+              {values.map(({ value, selected, soldOut, switchesOthers, target }) => (
+                <label
+                  key={value}
+                  className={`${styles.option} ${switchesOthers && !soldOut ? styles.switchesOthers : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name={`option-${name}`}
+                    value={value}
+                    checked={selected}
+                    disabled={soldOut}
+                    onChange={() => chooseVariant(target)}
+                    className="visually-hidden"
+                  />
+                  {value}
+                  {soldOut && <span className="visually-hidden"> (rasprodato)</span>}
+                  {switchesOthers && !soldOut && <span className="visually-hidden"> (menja i drugi izbor)</span>}
+                </label>
+              ))}
+            </fieldset>
+          ),
+        )}
+
+        {/* The variants don't split into rows: list them one by one, so each can be chosen. */}
+        {!rows && variants.length > 1 && (
           <fieldset className={styles.options}>
-            <legend className={styles.legend}>{optionName || "Izaberite"}</legend>
+            <legend className={styles.legend}>Izaberite</legend>
             {variants.map((option) => (
               <label key={option.id} className={styles.option}>
                 <input

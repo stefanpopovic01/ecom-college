@@ -34,6 +34,6 @@ def test_empties_the_database_and_loads_the_tests_data(make_user, monkeypatch):
         assert user.is_staff and not user.is_superuser
         assert list(user.groups.values_list("name", flat=True)) == [group]
         assert user.check_password(PASSWORD)
-    assert Product.objects.filter(status="active").count() == 2
-    assert all(p.variants.get().inventory.quantity > 0 for p in Product.objects.all())
+    assert Product.objects.filter(status="active").count() == 3
+    assert all(p.variants.filter(inventory__quantity__gt=0).exists() for p in Product.objects.all())
     assert ShippingMethod.objects.filter(is_active=True).count() == 1

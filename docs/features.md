@@ -122,7 +122,7 @@ How things are built, and why, is in `decisions.md`.
 - Home page: banner with three product slides, collections, categories, products on sale, about, FAQ
 - Product list with filters, sorting and pages, all kept in the address so a link shows the same list
 - Category and collection pages, search field on every page
-- Product page: photos, variant choice, price and sale price, stock status, related products
+- Product page: photos, separate choices for color, storage and other options, price and sale price, stock status, related products
 - Cart drawer that stays up to date across open tabs, with stock and price-change notices
 - Checkout as a guest or logged in: saved addresses, shipping method, discount code, totals checked before ordering
 - Order confirmation page, and a private link for guests to see their order
