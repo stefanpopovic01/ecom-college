@@ -14,7 +14,7 @@ Checked against the code on 2026-12-28.
 | 4. The open-order limit isn't strict | Left as is, already an accepted limitation |
 | 5. Expired access cookie can split a customer's cart | **Fixed** |
 | 6. Failed logout can leave a session active | **Fixed** |
-| 7. Dashboard logout leaves the staff interface visible in other tabs | Confirmed in Chromium, open |
+| 7. Dashboard logout leaves the staff interface visible in other tabs | **Fixed** |
 | 8. Cart removal can race with checkout or quantity changes | **Fixed** |
 | 9. Guest items can merge into a converted cart | Original race fixed, replacement cart race unconfirmed |
 | 10. Courier totals can misstate outstanding payouts | **Fixed** |
@@ -121,6 +121,8 @@ Broadcast logout to other dashboard tabs and clear each tab's staff state and ca
 See [dashboard staff state](../frontend/dashboard/src/auth/StaffProvider.tsx) and [storefront tab synchronization](../frontend/storefront/src/components/AccountProvider.tsx#L74).
 
 **Confirmed in Chromium.** Interrupting logout displayed a warning and retry succeeded. The second tab still showed the staff menu after 1.5 seconds. Reloading it required login. The test verified stale interface state only. It did not check whether an open customer record remained visible.
+
+**Status: fixed.** A successful logout now sends a message on a `BroadcastChannel`, and every other panel tab clears its query cache and shows the login page without a reload, the same path the panel already took when the client found the login gone mid-session. The message carries no data; the cookies are already cleared for all tabs. A logout that fails (no answer) sends nothing, so the other tabs stay as logged in as the session really is. Logging in isn't broadcast: a tab left on the login page shows nothing private. Checked in Chromium with a throwaway test: the second tab, open on the orders list, switched to the login page by itself after logout in the first; the same test fails with the old code. See `otherTabs` and `logOut` in `frontend/dashboard/src/auth/StaffProvider.tsx`.
 
 ### 8. Cart removal can race with checkout or quantity changes
 

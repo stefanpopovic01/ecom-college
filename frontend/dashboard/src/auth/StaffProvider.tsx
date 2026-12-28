@@ -14,6 +14,15 @@ function forgetData() {
   queryClient.clear();
 }
 
+/**
+ * Logging out in one tab logs out every open panel tab. Otherwise another tab would keep
+ * showing the orders and customers it had loaded, on a computer someone else may use next.
+ * BroadcastChannel delivers to the other tabs only, never back to the sender. The cookies
+ * are shared, so the other tabs are already logged out; the message only makes them show it.
+ */
+const otherTabs = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("panel");
+const LOGGED_OUT_MESSAGE = "logged-out";
+
 /** Knows who is logged in, for the whole panel. Asks the API once when the panel opens. */
 export function StaffProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<StaffState>({ status: "loading" });
@@ -47,6 +56,7 @@ export function StaffProvider({ children }: { children: ReactNode }) {
     if (ended) {
       forgetData();
       setState({ status: "logged-out" });
+      otherTabs?.postMessage(LOGGED_OUT_MESSAGE);
     }
     return ended;
   }, []);
@@ -59,14 +69,22 @@ export function StaffProvider({ children }: { children: ReactNode }) {
   }, [reload]);
 
   // The client found the login gone mid-session (password changed, account deactivated,
-  // 14 days passed): show the login page instead of a panel whose every request fails.
+  // 14 days passed), or the staff member logged out in another tab: show the login page
+  // instead of a panel whose every request fails.
   useEffect(() => {
     const onLoggedOut = () => {
       forgetData();
       setState({ status: "logged-out" });
     };
+    const onTabMessage = (event: MessageEvent) => {
+      if (event.data === LOGGED_OUT_MESSAGE) onLoggedOut();
+    };
     window.addEventListener(LOGGED_OUT_EVENT, onLoggedOut);
-    return () => window.removeEventListener(LOGGED_OUT_EVENT, onLoggedOut);
+    otherTabs?.addEventListener("message", onTabMessage);
+    return () => {
+      window.removeEventListener(LOGGED_OUT_EVENT, onLoggedOut);
+      otherTabs?.removeEventListener("message", onTabMessage);
+    };
   }, []);
 
   return <StaffContext value={{ state, reload, logOut }}>{children}</StaffContext>;
