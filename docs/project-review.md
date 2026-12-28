@@ -16,14 +16,14 @@ Checked against the code on 2026-12-28.
 | 6. Failed logout can leave a session active | **Fixed** |
 | 7. Dashboard logout leaves the staff interface visible in other tabs | **Fixed** |
 | 8. Cart removal can race with checkout or quantity changes | **Fixed** |
-| 9. Guest items can merge into a converted cart | Original race fixed, replacement cart race unconfirmed |
+| 9. Guest items can merge into a converted cart | **Fixed**, including the replacement cart |
 | 10. Courier totals can misstate outstanding payouts | **Fixed** |
 | 11. Large cart totals can exceed monetary field limits | Low priority, serializer failure reproduced |
 | 12. Temporary refresh failure ends a valid session | **Fixed**, in the panel and the shop |
-| 13. Database locale affects Serbian category uniqueness | Confirmed with C locale, verify at deployment |
+| 13. Database locale affects Serbian category uniqueness | Development database checked; production check in the deployment notes |
 | Before launch | Still to do, at deployment |
 
-Tests after the fixes: 967 passed (20 new); the browser tests pass too. Ruff, the API schema check and the panel's TypeScript and lint checks pass.
+Tests after the fixes: 968 passed (21 new); the browser tests pass too. Ruff, the API schema check and the panel's TypeScript and lint checks pass.
 
 ## Code findings
 
@@ -146,6 +146,8 @@ See [guest cart merge](../backend/cart/services.py#L155).
 
 **Remaining risk for finding 9 — low priority, unconfirmed.** If checkout converted the original cart, [the fallback lookup](../backend/cart/services.py#L175) can return a replacement cart another request already created. The merge does not explicitly lock that existing row before copying items. A second checkout could convert it during the merge. Lock and recheck the replacement before writing. Extend the concurrency test to cover a replacement created by another request and verify each guest item appears exactly once across active carts and orders.
 
+**Status: fixed.** Real, though it needs two checkouts and a new cart from another tab during one login. The merge now locks the replacement cart and checks its status as it does for the first one, in a loop: if that one was ordered too, it takes the next active cart. Each round needs a checkout the customer placed, so the loop ends. A second thread test in `cart/tests/test_cart_concurrency.py` holds the replacement's lock in a second checkout while the merge reaches it (a wrapper around `get_or_create` fixes the timing). It fails with the old code: the guest items landed in the second ordered cart.
+
 ### 10. Courier totals can misstate outstanding payouts
 
 The dashboard's **Kod kurira** figure includes unpaid, shipped or delivered cash-on-delivery orders. Two cases can distort the total.
@@ -184,3 +186,5 @@ Preserve the session when refresh encounters a network error, HTTP 429 or a serv
 **Verify before launch.** With PostgreSQL's `C` locale, the [duplicate category test](../backend/catalog/tests/test_staff_categories.py#L127) received HTTP 201 when creating `žene` alongside `Žene` under the same parent. With `en_US.utf8`, the API returned the expected HTTP 400. The [API lookup](../backend/catalog/staff_serializers.py#L71) and [database constraint](../backend/catalog/models.py#L30) both rely on database case conversion.
 
 Check the production database's effective collation and case handling. Run the category test in staging with the same database settings and include pairs using Č, Ć, Š and Đ. Check for existing duplicates before changing how uniqueness is enforced.
+
+**Status: a deployment check, no code change.** Right: the case handling is PostgreSQL's. The development database uses `en_US.UTF-8`, and `SELECT lower('ŽČĆŠĐ')` there returns `žčćšđ`. Only the plain `C` or `POSIX` locale fails; `C.UTF-8` and ICU locales work. The deployment notes in `decisions.md` now have that query as a step, and what to do if it fails: create the database with a UTF-8 or ICU locale before the first migration, since an existing database's locale can't be changed. Doing the lowercasing in Python instead would not help on its own, because the database constraint would still use PostgreSQL's `lower()`.
