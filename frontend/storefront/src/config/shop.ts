@@ -79,9 +79,9 @@ export const shop = {
    */
   faq: {
     title: "Česta pitanja",
-    image: "site/faq-bubbles-light",
-    imageAlt: "Dva oblačića za razgovor, jedan sa znakom pitanja",
-    imagePosition: "50% 53%",
+    image: "site/faq-box-glow",
+    imageAlt: "Otvorena crna kutija, a ispred nje slušalice i telefon",
+    imagePosition: "50% 58%",
     items: [
       {
         question: "Koliko košta dostava?",
