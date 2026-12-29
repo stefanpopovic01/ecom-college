@@ -1,3 +1,14 @@
+/* The card and the heart on its corner. */
+.item {
+  position: relative;
+}
+
+.favorite {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+}
+
 /* relative: keeps the hidden "Stara cena:" text inside the card. Without it, the text of cards
    further along a swipeable row lands off screen and the whole page scrolls sideways. */
 .card {
@@ -68,4 +79,11 @@
 
 .oldPrice {
   color: var(--color-muted);
+}
+
+/* Two cards beside each other on a phone: a smaller heart, so it hides less of the photo. */
+@media (max-width: 48rem) {
+  .favorite {
+    --heart-size: 2rem;
+  }
 }

@@ -92,6 +92,11 @@
   grid-column: 1 / -1;
 }
 
+/* The saved products: the shop's own grid, as far under the title as .columns. */
+.favorites {
+  margin-top: var(--space-7);
+}
+
 .sectionHead {
   display: flex;
   align-items: baseline;

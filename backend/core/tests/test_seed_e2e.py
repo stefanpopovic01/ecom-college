@@ -5,7 +5,7 @@ from django.core.management import CommandError, call_command
 from django.db import connection
 
 from catalog.models import Product
-from core.management.commands.seed_e2e import PASSWORD, STAFF
+from core.management.commands.seed_e2e import CUSTOMER, PASSWORD, STAFF
 from shipping.models import ShippingMethod
 
 pytestmark = pytest.mark.django_db
@@ -28,7 +28,7 @@ def test_empties_the_database_and_loads_the_tests_data(make_user, monkeypatch):
     call_command("seed_e2e")
 
     users = get_user_model().objects.all()
-    assert set(users.values_list("email", flat=True)) == set(STAFF)
+    assert set(users.values_list("email", flat=True)) == {*STAFF, CUSTOMER}
     for email, group in STAFF.items():
         user = users.get(email=email)
         assert user.is_staff and not user.is_superuser

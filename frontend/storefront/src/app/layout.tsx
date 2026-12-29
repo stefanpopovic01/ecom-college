@@ -4,6 +4,7 @@ import { Manrope } from "next/font/google";
 import { AccountProvider } from "@/components/AccountProvider";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CartProvider } from "@/components/CartProvider";
+import { FavoritesProvider } from "@/components/FavoritesProvider";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { shop } from "@/config/shop";
@@ -43,15 +44,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#sadrzaj" className="skip-link">
           Preskoči na sadržaj
         </a>
-        {/* Every page can read who is logged in, read and change the cart, and open the drawer. */}
+        {/* Every page can read who is logged in, change the cart and the favorites, and open the drawer. */}
         <AccountProvider>
           <CartProvider>
-            <SiteHeader />
-            <div id="sadrzaj" className="site-content">
-              {children}
-            </div>
-            <SiteFooter />
-            <CartDrawer />
+            <FavoritesProvider>
+              <SiteHeader />
+              <div id="sadrzaj" className="site-content">
+                {children}
+              </div>
+              <SiteFooter />
+              <CartDrawer />
+            </FavoritesProvider>
           </CartProvider>
         </AccountProvider>
       </body>

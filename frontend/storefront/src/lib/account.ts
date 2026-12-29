@@ -7,6 +7,7 @@ import type { FieldErrors } from "@/lib/checkout";
 export const LOGIN_HREF = "/nalog/prijava";
 export const REGISTER_HREF = "/nalog/registracija";
 export const ACCOUNT_HREF = "/nalog";
+export const FAVORITES_HREF = "/nalog/omiljeno";
 export const FORGOT_PASSWORD_HREF = "/nalog/zaboravljena-lozinka";
 
 /** What an account email's link carries after #: who (uid) and the one-time key (token). */

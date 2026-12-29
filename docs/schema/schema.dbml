@@ -190,6 +190,17 @@ Table collection_products {
 // 3. CART
 // ---------------------------------------------------------------------
 
+Table favorites {
+  id uuid [primary key, default: `gen_random_uuid()`]
+  user_id uuid [ref: > users.id, not null]
+  product_id uuid [ref: > products.id, not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (user_id, product_id) [unique, name: 'one_favorite_per_user_and_product']
+  }
+}
+
 Table carts {
   id uuid [primary key, default: `gen_random_uuid()`]
   user_id uuid [ref: >? users.id]

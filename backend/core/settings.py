@@ -80,6 +80,7 @@ INSTALLED_APPS = [
     "shipping",
     "orders",
     "discounts",
+    "favorites",
     "core",
 ]
 

@@ -1,0 +1,44 @@
+.button {
+  display: grid;
+  place-items: center;
+  width: var(--heart-size, 2.5rem);
+  height: var(--heart-size, 2.5rem);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-background);
+  color: var(--color-text); /* set here, not inherited: on a dark section the text around it is white */
+  cursor: pointer;
+  transition:
+    border-color 0.25s var(--ease),
+    scale 0.15s var(--ease);
+}
+
+.button:hover {
+  border-color: var(--color-text);
+}
+
+.button:active {
+  scale: 0.92;
+}
+
+.icon {
+  width: 55%;
+  height: 55%;
+}
+
+.button[aria-pressed="true"] .icon {
+  animation: beat 0.35s var(--ease);
+}
+
+@keyframes beat {
+  40% {
+    scale: 1.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button[aria-pressed="true"] .icon {
+    animation: none;
+  }
+}

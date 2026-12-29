@@ -6,6 +6,7 @@ import { ALL_PRODUCTS_HREF, categoryHref, getCategoryTree } from "@/lib/catalog"
 
 import { AccountLink } from "./AccountLink";
 import { CartLink } from "./CartLink";
+import { FavoritesLink } from "./FavoritesLink";
 import { HeaderSearch } from "./HeaderSearch";
 import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
@@ -14,8 +15,8 @@ import { SHOP_LINKS } from "./shopLinks";
 import styles from "./SiteHeader.module.css";
 
 /**
- * The top of every page: a dark bar with the logo, the search field, the account and the
- * cart, and under it a white row with the categories. Only the dark bar stays on screen
+ * The top of every page: a dark bar with the logo, the search field, the account, the
+ * favorites and the cart, and under it a white row with the categories. Only the dark bar stays on screen
  * while scrolling, which is why the row is beside <header> and not inside it: a sticky
  * element can't leave its parent. On small screens the row's links are in the menu, and
  * the search field gets a line of its own.
@@ -49,6 +50,9 @@ export async function SiteHeader() {
             </li>
             <li className={styles.narrowOnly}>
               <MobileMenu categories={categories} />
+            </li>
+            <li>
+              <FavoritesLink />
             </li>
             <li>
               <CartLink />

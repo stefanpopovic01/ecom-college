@@ -8,6 +8,7 @@ import { formatPrice } from "@/lib/format";
 import { optionRows, photoOfVariant } from "@/lib/variantOptions";
 
 import { useCart } from "./CartProvider";
+import { FavoriteButton } from "./FavoriteButton";
 import styles from "./ProductShowcase.module.css";
 
 type Props = {
@@ -189,11 +190,11 @@ export function ProductShowcase({ product, intro, children }: Props) {
           </p>
         )}
 
-        {variant && (
-          <>
-            {/* While the request runs, addToCart ignores clicks, so a double click adds one,
-                not two. Not `disabled`: a disabled button loses keyboard focus, and the drawer
-                would have nowhere to return it when it closes. */}
+        <div className={styles.buy}>
+          {variant && (
+            // While the request runs, addToCart ignores clicks, so a double click adds one,
+            // not two. Not `disabled`: a disabled button loses keyboard focus, and the drawer
+            // would have nowhere to return it when it closes.
             <button
               type="button"
               className={styles.add}
@@ -203,12 +204,13 @@ export function ProductShowcase({ product, intro, children }: Props) {
             >
               {adding ? "Dodajem…" : "Dodaj u korpu"}
             </button>
-            {/* role="status": a screen reader reads the refusal without moving focus. */}
-            <p role="status" className={styles.addError}>
-              {error}
-            </p>
-          </>
-        )}
+          )}
+          <FavoriteButton productId={product.id} productName={product.name} className={styles.favorite} />
+        </div>
+        {/* role="status": a screen reader reads the refusal without moving focus. */}
+        <p role="status" className={styles.addError}>
+          {error}
+        </p>
 
         {children}
       </div>

@@ -773,6 +773,82 @@ paths:
               schema:
                 $ref: '#/components/schemas/Collection'
           description: ''
+  /api/favorites/:
+    get:
+      operationId: favorites_list
+      description: 'The customer''s favorites, last saved first. All of them: there
+        are at most 100.'
+      tags:
+      - favorites
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductList'
+          description: ''
+  /api/favorites/{product_id}/:
+    put:
+      operationId: favorites_update
+      description: |-
+        Save or remove one product. PUT and DELETE, not a "toggle": sent twice (a double click,
+        a retry after a lost answer), each still ends where the customer wanted.
+      parameters:
+      - in: path
+        name: product_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - favorites
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+    delete:
+      operationId: favorites_destroy
+      description: |-
+        Save or remove one product. PUT and DELETE, not a "toggle": sent twice (a double click,
+        a retry after a lost answer), each still ends where the customer wanted.
+      parameters:
+      - in: path
+        name: product_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - favorites
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/favorites/ids/:
+    get:
+      operationId: favorites_ids_list
+      description: 'Only the ids: every page needs them, to fill the hearts and count
+        them in the header.'
+      tags:
+      - favorites
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+                  format: uuid
+          description: ''
   /api/orders/:
     get:
       operationId: orders_list

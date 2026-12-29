@@ -1,0 +1,17 @@
+/* A short message at the bottom of the screen, wherever the heart was clicked. */
+.message {
+  position: fixed;
+  inset: auto var(--space-4) var(--space-5);
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.message p {
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-text);
+  color: var(--color-background);
+  font-size: var(--text-sm);
+}

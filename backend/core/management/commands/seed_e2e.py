@@ -33,6 +33,9 @@ STAFF = {
     "e2e-podrska@example.com": "Podrška",
 }
 
+# A customer with an account, for what guests can't do.
+CUSTOMER = "e2e-kupac@example.com"
+
 
 class Command(BaseCommand):
     help = "Empty the browser tests' database (name ending in _e2e) and load their data."
@@ -53,6 +56,8 @@ class Command(BaseCommand):
             user = User.objects.create_user(email=email, password=PASSWORD, is_staff=True,
                                             first_name="Test", last_name=group)
             user.groups.add(Group.objects.get(name=group))
+
+        User.objects.create_user(email=CUSTOMER, password=PASSWORD, first_name="Petra", last_name="Test")
 
         audio = Category.objects.create(name="Audio", slug="audio")
         create_product(

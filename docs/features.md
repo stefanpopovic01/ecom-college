@@ -23,6 +23,8 @@ How things are built, and why, is in `decisions.md`.
 - Draft / active / archived products
 - SEO-friendly URLs (slugs), meta title and description, sitemap
 
+- Favorites: a logged-in customer saves products with the heart, at most 100
+
 ## 2. Cart & Checkout
 - Persistent cart (tied to the account, or to a guest token)
 - Guest cart merged into the account after login

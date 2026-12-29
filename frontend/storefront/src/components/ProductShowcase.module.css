@@ -216,11 +216,24 @@
   color: var(--color-muted);
 }
 
+/* The main action, and the heart beside it. */
+.buy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.favorite {
+  --heart-size: 3.25rem;
+
+  flex: none;
+}
+
 /* The page's main action: filled with ink, the strongest thing in the column. */
 .add {
-  width: 100%;
+  flex: 1;
   max-width: 24rem;
-  margin-top: var(--space-5);
   padding: 0.95rem 1.75rem;
   border: 0;
   border-radius: var(--radius-pill);

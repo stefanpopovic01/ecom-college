@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import styles from "@/app/nalog/account.module.css";
+import { FAVORITES_HREF } from "@/lib/account";
 import { ALL_PRODUCTS_HREF } from "@/lib/catalog";
 
 import { useAccount } from "./AccountProvider";
 import { AccountSkeleton } from "./AccountSkeleton";
 import { ChangePasswordForm } from "./ChangePasswordForm";
 import { DeleteAccount } from "./DeleteAccount";
+import { useFavorites } from "./FavoritesProvider";
 import { OrderRows } from "./OrderRows";
 import { ProfileForm } from "./ProfileForm";
 import { useCustomerOrders } from "./useCustomerOrders";
@@ -30,6 +32,7 @@ export function AccountHome() {
   const router = useRouter();
   const { orders, count, failed } = useCustomerOrders(user !== null);
   const { addresses } = useSavedAddresses(user !== null);
+  const { ids: favorites } = useFavorites();
   const shipping = defaultAddress(addresses, "shipping");
 
   // Before the login check: once the account is gone, there's no user, on purpose.
@@ -139,6 +142,18 @@ export function AccountHome() {
           ) : (
             <p className={styles.muted}>Sačuvajte adresu, pa je pri poručivanju samo izaberete.</p>
           )}
+        </section>
+
+        <section className={styles.panel} aria-labelledby="favorites-heading">
+          <div className={styles.sectionHead}>
+            <h2 id="favorites-heading" className={styles.heading}>
+              Omiljeno
+            </h2>
+            <Link href={FAVORITES_HREF} className={styles.small}>
+              {favorites && favorites.size > 0 ? `Svi omiljeni (${favorites.size})` : "Otvori"}
+            </Link>
+          </div>
+          <p className={styles.muted}>Proizvodi koje ste sačuvali klikom na srce.</p>
         </section>
 
         <section className={styles.panel} aria-labelledby="password-heading">
