@@ -104,6 +104,23 @@ def test_photo_files_match_the_catalog():
     assert {photo["file"].name for photo in photos} == {file.name for file in folder.iterdir()}
 
 
+def test_photos_are_linked_to_their_color():
+    seed()
+
+    photos = Product.objects.get(slug="apple-iphone-15").images.order_by("sort_order")
+    assert [photo.variant and photo.variant.attributes["Boja"] for photo in photos] == ["Roze", None, "Zelena", "Crna"]
+
+
+def test_color_photos_name_real_colors_and_photos():
+    for product in seed_data.PRODUCTS:
+        color_photos = product.get("color_photos", {})
+        colors = {variant["attributes"].get("Boja") for variant in product["variants"]}
+
+        assert set(color_photos) <= colors, product["slug"]
+        assert set(color_photos.values()) <= set(range(1, len(product["images"]) + 1)), product["slug"]
+        assert len(set(color_photos.values())) == len(color_photos), product["slug"]
+
+
 def test_uploads_reuse_the_same_file_on_every_run(uploads):
     """Fixed public_id + overwrite=False: a second seed doesn't fill Cloudinary with copies."""
     seed()

@@ -7,6 +7,9 @@ Attribute keys are written as the shop shows them ("Boja", "Memorija"), so the
 storefront can print them as labels without knowing the niche. Use the same key for the
 same thing everywhere ("Ekran", never "Displej"): filters will rely on it.
 
+color_photos says which photo shows which color ({"Crna": 2} = the second photo), so the
+product page can show the chosen color. Leave out a color that has no photo of its own.
+
 The products are real models, for a college project; prices and stock are made up.
 
 Every photo is a 1200 px square with the product alone in the middle of a pure white

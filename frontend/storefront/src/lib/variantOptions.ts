@@ -1,6 +1,6 @@
 import { shop } from "@/config/shop";
 
-import { readAttributes, sortAttributes, type Variant } from "./catalog";
+import { type Product, readAttributes, sortAttributes, type Variant } from "./catalog";
 
 /** One value of an option ("Plava"), and what choosing it leads to. */
 export type OptionValue = {
@@ -66,6 +66,21 @@ function closestVariant(variants: Variant[], current: Variant, names: string[], 
     if (same.length > 0) candidates = same;
   }
   return candidates[0];
+}
+
+/**
+ * The index of the photo that shows this variant, or -1: the photo the shop attached to it,
+ * else one attached to another variant of the same color.
+ */
+export function photoOfVariant({ images, variants }: Product, variant: Variant): number {
+  const own = images.findIndex((image) => image.variant_id === variant.id);
+  const color = optionValue(variant, shop.photoOption);
+  if (own !== -1 || !color) return own;
+
+  const sameColor = variants
+    .filter((other) => optionValue(other, shop.photoOption) === color)
+    .map((other) => other.id);
+  return images.findIndex((image) => image.variant_id && sameColor.includes(image.variant_id));
 }
 
 /** The option names all the variants share, in the shop's order, or null (see optionRows). */

@@ -155,6 +155,9 @@ export const shop = {
    */
   optionOrder: ["Boja", "Veličina", "Dužina", "RAM", "Memorija"] as string[],
 
+  /** The option you can see in a photo: one photo of a color serves all its sizes. */
+  photoOption: "Boja",
+
   /**
    * The table of specifications on a product page: its heading, and the order of the rows,
    * by the names used in the admin. As above, others come after these.

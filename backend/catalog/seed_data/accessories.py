@@ -57,6 +57,7 @@ PRODUCTS = [
             "Crveni ergonomski miš, pogled odozgo",
             "Ergonomski miš, donja strana",
         ),
+        color_photos={"Crna": 1, "Crvena": 2, "Srebrna": 3},
     ),
     dict(
         name="Amazon Basics bežični miš",
@@ -83,6 +84,7 @@ PRODUCTS = [
             "Plavi bežični miš, pogled odozgo",
             "Ljubičasti bežični miš, pogled odozgo",
         ),
+        color_photos={"Plava": 1, "Ljubičasta": 2, "Srebrna": 3},
     ),
     dict(
         name="Amazon Basics miš sa kuglicom",
@@ -227,6 +229,7 @@ PRODUCTS = [
             "Srebrna eksterna baterija od 6.700 mAh",
             "Bela eksterna baterija od 6.700 mAh",
         ),
+        color_photos={"Plava": 1, "Zlatna": 2, "Srebrna": 3, "Bela": 4},
     ),
     dict(
         name="Amazon Basics eksterna baterija 3.350 mAh",
@@ -253,6 +256,7 @@ PRODUCTS = [
             "Plava eksterna baterija od 3.350 mAh",
             "Crna eksterna baterija od 3.350 mAh",
         ),
+        color_photos={"Crvena": 1, "Plava": 2, "Crna": 3},
     ),
     dict(
         name="Amazon Basics USB-C punjač 65 W",
@@ -418,6 +422,7 @@ PRODUCTS = [
             "Crveni USB-C kabl, priključci izbliza",
             "Crni USB-C kabl",
         ),
+        color_photos={"Crvena": 1, "Crna": 3},
     ),
     dict(
         name="Amazon Basics Lightning kabl",
@@ -443,6 +448,7 @@ PRODUCTS = [
             "Roze Lightning kabl",
             "Srebrni Lightning kabl",
         ),
+        color_photos={"Roze": 1, "Srebrna": 2},
     ),
     dict(
         name="Amazon Basics USB-C na Lightning kabl",
@@ -494,6 +500,7 @@ PRODUCTS = [
             "Srebrni USB-C hab sa trakama za lepljenje",
             "Crni USB-C hab sa trakama za lepljenje",
         ),
+        color_photos={"Srebrna": 1, "Crna": 2},
     ),
     dict(
         name="Amazon Basics USB hab sa mrežnim priključkom",
@@ -684,6 +691,7 @@ PRODUCTS = [
             "Srebrni stalak sa telefonom",
             "Crni stalak sa telefonom",
         ),
+        color_photos={"Srebrna": 1, "Crna": 2},
     ),
     dict(
         name="Amazon Basics futrola za laptop",
@@ -709,6 +717,7 @@ PRODUCTS = [
             "Crna futrola za laptop",
             "Plava futrola za laptop, zadnja strana",
         ),
+        color_photos={"Plava": 1, "Crna": 2},
     ),
     dict(
         name="Solimo Svelte ranac za laptop",
@@ -905,6 +914,7 @@ PRODUCTS = [
             "Crni studijski mikrofon, pogled sa strane",
             "Srebrni studijski mikrofon, pogled iz ugla",
         ),
+        color_photos={"Crna": 1, "Srebrna": 2},
     ),
     dict(
         name="Amazon Basics mini mikrofon",
@@ -931,6 +941,7 @@ PRODUCTS = [
             "Beli mini mikrofon, pogled sa strane",
             "Crni mini mikrofon, pogled sa strane",
         ),
+        color_photos={"Bela": 1, "Crna": 2},
     ),
     dict(
         name="Amazon Basics mikrofon za telefon",

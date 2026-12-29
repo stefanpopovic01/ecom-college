@@ -30,6 +30,7 @@ PRODUCTS = [
             "Svemirski sive AirPods Max slušalice, spoljna strana",
             "Svemirski sive AirPods Max slušalice, jastučići",
         ),
+        color_photos={"Srebrna": 1, "Svemirski siva": 2},
     ),
     dict(
         name="Apple AirPods Pro",
@@ -82,6 +83,7 @@ PRODUCTS = [
             "Ljubičaste Galaxy Buds2 Pro u otvorenoj futroli",
             "Futrola slušalica Galaxy Buds2 Pro u boji grafita",
         ),
+        color_photos={"Ljubičasta": 1, "Grafit": 2},
     ),
     dict(
         name="Bose QuietComfort 25",
@@ -158,6 +160,7 @@ PRODUCTS = [
             "Umi W5s bubice u plavoj futroli",
             "Umi W5s bubice u zlatnoj futroli",
         ),
+        color_photos={"Plava": 1, "Zlatna": 2},
     ),
     dict(
         name="Amazon Basics studijske slušalice",
@@ -279,6 +282,7 @@ PRODUCTS = [
             "Zelene bubice sa mikrofonom",
             "Zelene bubice izbliza",
         ),
+        color_photos={"Crvena": 1, "Zelena": 3},
     ),
     dict(
         name="Amazon Basics bubice sa ravnim kablom",
@@ -303,6 +307,7 @@ PRODUCTS = [
             "Roze bubice sa ravnim kablom",
             "Crne bubice sa ravnim kablom",
         ),
+        color_photos={"Roze": 1, "Crna": 2},
     ),
     dict(
         name="Amazon Basics dečije slušalice",
@@ -330,6 +335,7 @@ PRODUCTS = [
             "Roze-narandžaste dečije slušalice, pogled iz ugla",
             "Roze-narandžaste dečije slušalice, pogled spreda",
         ),
+        color_photos={"Plavo-zelena": 1, "Roze-narandžasta": 3},
     ),
     dict(
         name="Apple AirPods 3",
@@ -413,6 +419,7 @@ PRODUCTS = [
             "Narandžasti Bose SoundLink Micro, traka na zadnjoj strani",
             "Bose SoundLink Micro, pogled sa strane",
         ),
+        color_photos={"Ponoćno plava": 1, "Crna": 2, "Narandžasta": 3},
     ),
     dict(
         name="Bose SoundLink Mini",
@@ -519,6 +526,7 @@ PRODUCTS = [
             "Sivi Micro zvučnik",
             "Plavi Micro zvučnik, pogled odozgo",
         ),
+        color_photos={"Plava": 1, "Crvena": 2, "Crna": 3, "Bela": 4, "Siva": 5},
     ),
     dict(
         name="Amazon Basics Mini zvučnik",
@@ -545,6 +553,7 @@ PRODUCTS = [
             "Plavi Mini zvučnik",
             "Sivi Mini zvučnik",
         ),
+        color_photos={"Crvena": 1, "Plava": 2, "Siva": 3},
     ),
     dict(
         name="Amazon Basics bežični zvučnik 2 × 3 W",
@@ -570,6 +579,7 @@ PRODUCTS = [
             "Crveni bežični zvučnik",
             "Crni bežični zvučnik",
         ),
+        color_photos={"Crvena": 1, "Crna": 2},
     ),
     dict(
         name="Amazon Basics vodootporni zvučnik 5 W",
@@ -597,6 +607,7 @@ PRODUCTS = [
             "Plavi vodootporni zvučnik, tasteri",
             "Crni vodootporni zvučnik, tasteri",
         ),
+        color_photos={"Plava": 1, "Crna": 2},
     ),
     dict(
         name="Amazon Basics vodootporni zvučnik 15 W",
@@ -649,6 +660,7 @@ PRODUCTS = [
             "Plavi zvučnik za tuš, zadnja strana",
             "Crni zvučnik za tuš, zadnja strana",
         ),
+        color_photos={"Plava": 1, "Crna": 2},
     ),
     dict(
         name="Amazon Basics zvučnici za računar",

@@ -131,6 +131,7 @@ PRODUCTS = [
             "Beli Nintendo Switch OLED u postolju",
             "Crveni Nintendo Switch OLED, zadnja strana",
         ),
+        color_photos={"Bela": 1, "Crvena": 3},
     ),
     dict(
         name="Nintendo Switch Lite",
@@ -278,6 +279,7 @@ PRODUCTS = [
             "DualSense džojstik u hrom bisernoj boji",
             "Crni DualSense džojstik, zadnja strana",
         ),
+        color_photos={"Bela": 1, "Ponoćno crna": 2, "Kobalt plava": 3, "Hrom biserna": 4},
     ),
     dict(
         name="Amazon Basics žični džojstik za Xbox",
@@ -306,6 +308,7 @@ PRODUCTS = [
             "Beli džojstik za Xbox, pogled iz ugla",
             "Crni džojstik za Xbox, zadnja strana",
         ),
+        color_photos={"Crna": 1, "Bela": 2},
     ),
     dict(
         name="Logitech G923",
@@ -378,6 +381,7 @@ PRODUCTS = [
             "Plavi držač za Joy-Con, pogled iz ugla",
             "Crveni držač za Joy-Con, zadnja strana",
         ),
+        color_photos={"Plava": 1, "Crvena": 2},
     ),
     dict(
         name="Amazon Basics stanica za punjenje Joy-Con",
@@ -455,6 +459,7 @@ PRODUCTS = [
             "Crno-ljubičaste Pro gejming slušalice, pogled spreda",
             "Crne Pro gejming slušalice, pogled spreda",
         ),
+        color_photos={"Crvena": 1, "Ljubičasta": 2, "Crna": 3},
     ),
     dict(
         name="Amazon Basics gejming slušalice",
@@ -480,6 +485,7 @@ PRODUCTS = [
             "Crno-plave gejming slušalice",
             "Gejming slušalice, jastučići",
         ),
+        color_photos={"Zelena": 1, "Plava": 2},
     ),
     dict(
         name="Amazon Basics slušalice za Nintendo Switch",
@@ -505,6 +511,7 @@ PRODUCTS = [
             "Crvene slušalice za Nintendo Switch",
             "Crvene slušalice za Nintendo Switch, pogled sa strane",
         ),
+        color_photos={"Plava": 1, "Crvena": 2},
     ),
     dict(
         name="Amazon Basics USB gejming slušalice",
@@ -556,6 +563,7 @@ PRODUCTS = [
             "Crna slušalica za razgovor, pogled sa strane",
             "Crvena slušalica za razgovor, pogled sa strane",
         ),
+        color_photos={"Crna": 1, "Crvena": 2},
     ),
     dict(
         name="Amazon Basics RGB mehanička tastatura",
@@ -819,6 +827,7 @@ PRODUCTS = [
             "Gejming mikrofon sa plavim detaljima",
             "Gejming mikrofon sa zelenim detaljima",
         ),
+        color_photos={"Crvena": 1, "Plava": 2, "Zelena": 3},
     ),
     dict(
         name="Amazon Basics LED podloga za miš",

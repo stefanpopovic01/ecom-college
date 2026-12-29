@@ -5,7 +5,7 @@ import { type ReactNode, useState } from "react";
 
 import { type Product, readAttributes, type Variant } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
-import { optionRows } from "@/lib/variantOptions";
+import { optionRows, photoOfVariant } from "@/lib/variantOptions";
 
 import { useCart } from "./CartProvider";
 import styles from "./ProductShowcase.module.css";
@@ -19,7 +19,7 @@ type Props = {
 /**
  * The top of a product page: the photos on the left, name, price and choices on the right.
  * One client component for both, because choosing a variant changes the price, the stock
- * line and, when the shop gave that variant its own photo, the photo. Every variant's price
+ * line and, when the shop has a photo of that variant or its color, the photo. Every variant's price
  * and stock came with the page, so choosing one is instant and asks the server nothing.
  */
 export function ProductShowcase({ product, intro, children }: Props) {
@@ -29,7 +29,9 @@ export function ProductShowcase({ product, intro, children }: Props) {
   const [variant, setVariant] = useState<Variant | undefined>(
     () => variants.find((option) => option.in_stock) ?? variants[0],
   );
-  const [photoIndex, setPhotoIndex] = useState(0);
+  // The photo of that variant: the first color may be sold out.
+  const [firstPhoto] = useState(() => (variant ? Math.max(photoOfVariant(product, variant), 0) : 0));
+  const [photoIndex, setPhotoIndex] = useState(firstPhoto);
   const { add, openDrawer } = useCart();
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,9 +53,10 @@ export function ProductShowcase({ product, intro, children }: Props) {
   function chooseVariant(next: Variant) {
     setVariant(next);
     setError(null); // a message about the other variant would now be misleading
-    // A photo the shop attached to this variant (variant_id), if there is one.
-    const ownPhoto = images.findIndex((image) => image.variant_id === next.id);
-    if (ownPhoto !== -1) setPhotoIndex(ownPhoto);
+    // Show the new variant's photo, if it has one. When it's the same photo as before (only
+    // the storage changed), leave the customer on the photo they were looking at.
+    const nextPhoto = photoOfVariant(product, next);
+    if (nextPhoto !== -1 && nextPhoto !== (variant ? photoOfVariant(product, variant) : -1)) setPhotoIndex(nextPhoto);
   }
 
   const photo = images[photoIndex];
@@ -72,9 +75,9 @@ export function ProductShowcase({ product, intro, children }: Props) {
               alt={photo.alt_text || product.name}
               fill
               sizes="(max-width: 48rem) 100vw, 45vw"
-              // The first photo is the largest thing on screen: fetch it before anything else.
-              preload={photoIndex === 0}
-              fetchPriority={photoIndex === 0 ? "high" : undefined}
+              // The photo the page opens with is the largest thing on screen: fetch it before anything else.
+              preload={photoIndex === firstPhoto}
+              fetchPriority={photoIndex === firstPhoto ? "high" : undefined}
             />
           )}
         </div>

@@ -36,6 +36,7 @@ PRODUCTS = [
             "Zeleni iPhone 15, zadnja strana",
             "Crni iPhone 15, zadnja strana",
         ),
+        color_photos={"Roze": 1, "Zelena": 3, "Crna": 4},
     ),
     dict(
         name="Apple iPhone 14 Pro",
@@ -68,6 +69,7 @@ PRODUCTS = [
             "Crni iPhone 14 Pro, zadnja strana",
             "iPhone 14 Pro, prednja strana",
         ),
+        color_photos={"Tamnoljubičasta": 1, "Svemirski crna": 2},
     ),
     dict(
         name="Apple iPhone 14",
@@ -156,6 +158,7 @@ PRODUCTS = [
             "Crni Galaxy S23 Ultra, zadnja strana",
             "Crni Galaxy S23 Ultra, prednja strana",
         ),
+        color_photos={"Lavanda": 1, "Fantomska crna": 3},
     ),
     dict(
         name="Samsung Galaxy S7 edge",
@@ -303,6 +306,7 @@ PRODUCTS = [
             "Sivi Fairphone 4, prednja i zadnja strana",
             "Sivi Fairphone 4, pogled iz ugla",
         ),
+        color_photos={"Zelena": 1, "Siva": 3},
     ),
     dict(
         name="Realme X",
@@ -416,6 +420,7 @@ PRODUCTS = [
             "Plavi iPhone 13 Pro, prednja i zadnja strana",
             "iPhone 13 Pro, prednja strana",
         ),
+        color_photos={"Plava": 1},
     ),
     dict(
         name="Apple iPhone X",

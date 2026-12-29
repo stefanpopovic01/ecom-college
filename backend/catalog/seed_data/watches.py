@@ -107,6 +107,7 @@ PRODUCTS = [
             "Ljubičasta narukvica Mi Smart Band 4",
             "Crna narukvica Mi Smart Band 4, ekran",
         ),
+        color_photos={"Plava": 1, "Ljubičasta": 2, "Crna": 3},
     ),
     dict(
         name="Samsung Galaxy Fit2",

@@ -32,6 +32,7 @@ PRODUCTS = [
             "MacBook Air sa isključenim ekranom, pogled spreda",
             "Srebrni MacBook Air, pogled iz ugla",
         ),
+        color_photos={"Svemirski siva": 1, "Srebrna": 3},
     ),
     dict(
         name="HP EliteBook 840 G8",

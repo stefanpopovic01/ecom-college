@@ -90,8 +90,17 @@ class Command(BaseCommand):
             status=data.get("status", Product.Status.ACTIVE),
             attributes=data["attributes"], variants=data["variants"],
         )
+        # A photo links to one variant, so a color sold in several sizes links its first one.
+        # The storefront shows the photo for the other sizes of that color too.
+        color_variants = {}
+        for variant in data["variants"]:
+            color_variants.setdefault(variant["attributes"].get("Boja"), variant["sku"])
+        photo_skus = {number: color_variants[color] for color, number in data.get("color_photos", {}).items()}
+
         for position, photo in enumerate(data["images"]):
+            sku = photo_skus.get(position + 1)
             ProductImage.objects.create(product=product, image=images[photo["id"]],
+                                        variant=product.variants.get(sku=sku) if sku else None,
                                         alt_text=photo["alt"], sort_order=position)
 
     def create_categories(self, images):
