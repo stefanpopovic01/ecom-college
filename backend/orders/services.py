@@ -5,13 +5,13 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.conf import settings
 from django.core import signing
 from django.db import IntegrityError, transaction
-from django.db.models import Prefetch, Q
+from django.db.models import Q
 from django.utils import timezone
 
 from cart.models import Cart
 from cart.services import is_purchasable, max_per_line
 from catalog.inventory import InsufficientStock, commit_sale, reserve_stock, return_stock
-from catalog.models import ProductImage
+from catalog.photos import prefetch_variant_photos, variant_photo
 from discounts.models import DiscountUsage
 from discounts.services import DiscountError, check_code, email_key, find_code
 from shipping.couriers import CourierError, get_provider
@@ -154,11 +154,7 @@ def _owned_cart(cart_id, user, cart_token, lock):
 
 def _purchasable_items(cart):
     """The cart's items, freshly read. Refuses an empty cart or anything no longer for sale."""
-    items = list(cart.items.select_related("variant__product").prefetch_related(Prefetch(
-        "variant__product__images",
-        queryset=ProductImage.objects.order_by("sort_order", "created_at")[:1],
-        to_attr="primary_images",
-    )))
+    items = list(cart.items.select_related("variant__product").prefetch_related(prefetch_variant_photos()))
     if not items:
         raise CheckoutError("Your cart is empty.", "cart_empty")
     unavailable = [i.variant.sku for i in items if not is_purchasable(i.variant)]
@@ -306,7 +302,7 @@ def place_order(*, cart_id, user, cart_token, email, phone, shipping_method_id,
                 order=order, variant=i.variant,
                 product_name=i.variant.product.name, sku=i.variant.sku,
                 variant_attributes=i.variant.attributes,
-                image=_primary_image(i.variant),
+                image=variant_photo(i.variant),
                 unit_price=i.variant.price, quantity=i.quantity,
                 line_total=i.variant.price * i.quantity,
             )
@@ -329,11 +325,6 @@ def place_order(*, cart_id, user, cart_token, email, phone, shipping_method_id,
         transaction.on_commit(lambda: emails.send_order_confirmation(order), robust=True)
 
     return order, True
-
-
-def _primary_image(variant):
-    images = getattr(variant.product, "primary_images", [])
-    return images[0].image.public_id if images and images[0].image else ""
 
 
 # --- Guest access -------------------------------------------------------------------

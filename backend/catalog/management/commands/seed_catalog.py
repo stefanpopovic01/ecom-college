@@ -18,6 +18,7 @@ from django.db import transaction
 
 from catalog import seed_data
 from catalog.models import Category, Collection, CollectionProduct, Product, ProductImage, StockMovement
+from catalog.photos import PHOTO_OPTION
 from catalog.services import create_product
 from catalog.staff_serializers import IMAGE_FOLDER
 
@@ -94,7 +95,7 @@ class Command(BaseCommand):
         # The storefront shows the photo for the other sizes of that color too.
         color_variants = {}
         for variant in data["variants"]:
-            color_variants.setdefault(variant["attributes"].get("Boja"), variant["sku"])
+            color_variants.setdefault(variant["attributes"].get(PHOTO_OPTION), variant["sku"])
         photo_skus = {number: color_variants[color] for color, number in data.get("color_photos", {}).items()}
 
         for position, photo in enumerate(data["images"]):

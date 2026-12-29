@@ -286,7 +286,7 @@ Table order_items {
   product_name varchar(255) [not null, note: 'snapshot']
   sku varchar(255) [not null, note: 'snapshot']
   variant_attributes jsonb [not null, default: '{}', note: 'snapshot, e.g. {"size": "M", "color": "crna"}']
-  image varchar(255) [not null, default: '', note: 'snapshot of primary image public_id, for order history']
+  image varchar(255) [not null, default: '', note: 'snapshot of the public_id of the variant photo, for order history']
   unit_price numeric(10, 2) [not null, note: 'CHECK >= 0']
   quantity integer [not null, note: 'CHECK > 0']
   line_total numeric(10, 2) [not null, note: 'CHECK = unit_price x quantity']

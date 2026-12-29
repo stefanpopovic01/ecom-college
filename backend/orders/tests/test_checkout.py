@@ -7,7 +7,7 @@ import pytest
 
 from cart.models import Cart, CartItem, new_cart_token
 from catalog.inventory import adjust_stock
-from catalog.models import Inventory, Product, StockMovement
+from catalog.models import Inventory, Product, ProductImage, StockMovement
 from catalog.services import create_product
 from orders.models import Order, OrderEvent, Payment
 from cart.services import merge_guest_cart
@@ -124,6 +124,23 @@ def test_order_keeps_its_snapshot_after_product_changes(shop):
 
     item = order.items.get()
     assert (item.product_name, item.unit_price) == ("Majica", D("1990.00"))
+
+
+def test_order_keeps_the_photo_of_the_chosen_color(shop):
+    phone = create_product(name="Telefon", slug="telefon", status=Product.Status.ACTIVE, variants=[
+        {"sku": "PL", "price": D("6000.00"), "stock": 5, "attributes": {"Boja": "Plava"}},
+        {"sku": "CR", "price": D("6000.00"), "stock": 5, "attributes": {"Boja": "Crna"}},
+    ])
+    blue, black = phone.variants.get(sku="PL"), phone.variants.get(sku="CR")
+    ProductImage.objects.create(product=phone, image="plava", sort_order=0, variant=blue)
+    ProductImage.objects.create(product=phone, image="crna", sort_order=1, variant=black)
+
+    order, _ = checkout(guest_cart((black, 1)), shop["delivery"], "6000.00")
+    assert order.items.get().image == "crna"
+
+    # A product without photos leaves it empty.
+    order, _ = checkout(guest_cart((shop["majica"], 1)), shop["delivery"], "2440.00")
+    assert order.items.get().image == ""
 
 
 # --- Double submit -------------------------------------------------------------------

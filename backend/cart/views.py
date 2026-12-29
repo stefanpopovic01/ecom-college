@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from catalog.models import ProductImage
+from catalog.photos import prefetch_variant_photos
 
 from .models import Cart, CartItem
 from .serializers import AddItemSerializer, CartSerializer, UpdateItemSerializer
@@ -32,11 +32,7 @@ def load_cart(cart):
     if cart is None:
         return None
     items = CartItem.objects.select_related("variant__product", "variant__inventory").prefetch_related(
-        Prefetch(
-            "variant__product__images",
-            queryset=ProductImage.objects.order_by("sort_order", "created_at")[:1],
-            to_attr="primary_images",
-        )
+        prefetch_variant_photos()
     )
     return Cart.objects.prefetch_related(Prefetch("items", queryset=items)).get(pk=cart.pk)
 

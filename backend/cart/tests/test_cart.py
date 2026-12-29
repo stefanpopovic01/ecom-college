@@ -9,7 +9,7 @@ from rest_framework.test import APIClient
 from cart.models import Cart, CartItem, new_cart_token
 from cart.services import CartError, ItemGone, add_item, merge_guest_cart, remove_item, set_quantity
 from catalog.inventory import adjust_stock, reserve_stock
-from catalog.models import Product
+from catalog.models import Product, ProductImage
 from catalog.services import create_product
 
 pytestmark = pytest.mark.django_db
@@ -427,6 +427,48 @@ def test_merge_without_token_just_returns_customer_cart(client_for, customer, sh
 def test_merge_requires_login(guest, shop):
     guest.add(shop["m"])
     assert APIClient().post(MERGE, HTTP_X_CART_TOKEN=guest.token).status_code == 401
+
+
+# --- Photos -------------------------------------------------------------------
+
+@pytest.fixture
+def phone():
+    """Black (two sizes, one photo), blue (one photo) and red (no photo). The main photo shows blue."""
+    phone = create_product(name="Telefon", slug="telefon", status=Product.Status.ACTIVE, variants=[
+        {"sku": sku, "price": Decimal("100.00"), "stock": 5, "attributes": {"Boja": color, "Memorija": size}}
+        for sku, color, size in [
+            ("CR-128", "Crna", "128 GB"), ("CR-256", "Crna", "256 GB"),
+            ("PL-128", "Plava", "128 GB"), ("CV-128", "Crvena", "128 GB"),
+        ]
+    ])
+    for position, (image, sku) in enumerate([("plava", "PL-128"), ("ekran", None), ("crna", "CR-128")]):
+        ProductImage.objects.create(product=phone, image=image, sort_order=position,
+                                    variant=phone.variants.get(sku=sku) if sku else None)
+    return phone
+
+
+@pytest.mark.parametrize(("sku", "photo"), [
+    ("CR-128", "crna"),     # its own photo
+    ("CR-256", "crna"),     # the photo of the same color in another size
+    ("CV-128", "plava"),    # none of this color: the main photo
+])
+def test_line_shows_the_photo_of_the_chosen_color(guest, phone, sku, photo):
+    response = guest.add(phone.variants.get(sku=sku))
+    assert response.data["items"][0]["image"] == photo
+
+
+def test_line_without_photos_has_no_image(guest, shop):
+    assert guest.add(shop["m"]).data["items"][0]["image"] is None
+
+
+def test_a_variant_without_a_color_gets_its_own_photo_or_the_main_one(guest, shop):
+    product = shop["m"].product
+    ProductImage.objects.create(product=product, image="glavna", sort_order=0)
+    ProductImage.objects.create(product=product, image="velicina-l", sort_order=1, variant=shop["l"])
+
+    assert guest.add(shop["m"]).data["items"][0]["image"] == "glavna"
+    images = {item["sku"]: item["image"] for item in guest.add(shop["l"]).data["items"]}
+    assert images == {"MAJ-M": "glavna", "MAJ-L": "velicina-l"}
 
 
 # --- Performance --------------------------------------------------------------

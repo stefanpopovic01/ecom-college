@@ -113,7 +113,7 @@ class OrderItem(models.Model):
     product_name = models.CharField(max_length=255)
     sku = models.CharField(max_length=255)
     variant_attributes = models.JSONField(default=dict, blank=True)
-    image = models.CharField(max_length=255, blank=True)              # primary image public_id
+    image = models.CharField(max_length=255, blank=True)              # public_id of the variant's photo
     unit_price = models.DecimalField(**MONEY)
     quantity = models.PositiveIntegerField()
     line_total = models.DecimalField(**MONEY)

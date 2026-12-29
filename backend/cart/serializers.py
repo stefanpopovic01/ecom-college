@@ -2,6 +2,8 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
+from catalog.photos import variant_photo
+
 from .services import available_for, is_purchasable, max_per_line
 
 
@@ -52,8 +54,7 @@ class CartItemSerializer(serializers.Serializer):
     )
 
     def get_image(self, item) -> str | None:
-        images = getattr(item.variant.product, "primary_images", [])
-        return images[0].image.public_id if images and images[0].image else None
+        return variant_photo(item.variant) or None
 
     def get_price_changed(self, item) -> bool:
         return item.variant.price != item.price_at_add
