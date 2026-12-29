@@ -81,6 +81,7 @@ INSTALLED_APPS = [
     "orders",
     "discounts",
     "favorites",
+    "reviews",
     "core",
 ]
 
@@ -258,6 +259,7 @@ REST_FRAMEWORK = {
         "admin_login": "10/hour",          # Django admin login form (accounts/forms.py), per IP
         "cart": "120/min",
         "checkout": "30/hour",             # placed orders; with the open-order limit below, against fake COD orders
+        "reviews": "20/hour",              # per user: writing or changing reviews
         "checkout_preview": "30/min",      # protects discount codes from guessing
     },
     # How many proxies in front of the app add themselves to X-Forwarded-For.
@@ -290,6 +292,7 @@ SPECTACULAR_SETTINGS = {
         # took the other's values (orders/tests/test_schema.py).
         "PaymentStatusEnum": "orders.models.Order.PaymentStatus",
         "PaymentRecordStatusEnum": "orders.models.Payment.Status",
+        "ReviewStatusEnum": "reviews.models.Review.Status",
     },
 }
 

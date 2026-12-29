@@ -19,6 +19,7 @@ from django.db import connection
 
 from catalog.models import Category, Product
 from catalog.services import create_product
+from orders.models import Order, OrderItem
 from shipping.models import ShippingMethod
 
 # The browser tests log in with it. Public on purpose: these accounts exist only in the
@@ -57,10 +58,10 @@ class Command(BaseCommand):
                                             first_name="Test", last_name=group)
             user.groups.add(Group.objects.get(name=group))
 
-        User.objects.create_user(email=CUSTOMER, password=PASSWORD, first_name="Petra", last_name="Test")
+        customer = User.objects.create_user(email=CUSTOMER, password=PASSWORD, first_name="Petra", last_name="Test")
 
         audio = Category.objects.create(name="Audio", slug="audio")
-        create_product(
+        headphones = create_product(
             name="Bežične slušalice", slug="bezicne-slusalice", category=audio, status=Product.Status.ACTIVE,
             description="Lagane slušalice za svaki dan.",
             variants=[{"sku": "E2E-SLUSALICE", "price": Decimal("1500.00"), "stock": 50,
@@ -89,7 +90,23 @@ class Command(BaseCommand):
             ],
         )
 
-        ShippingMethod.objects.create(name="Dostava na adresu", price=Decimal("350.00"),
-                                      requires_address=True, estimated_days_min=1, estimated_days_max=3)
+        delivery = ShippingMethod.objects.create(name="Dostava na adresu", price=Decimal("350.00"),
+                                                 requires_address=True, estimated_days_min=1, estimated_days_max=3)
+        self.deliver_order(customer, headphones.variants.get(), delivery)
 
         self.stdout.write(self.style.SUCCESS(f"Loaded the browser tests' data into {name}."))
+
+    def deliver_order(self, customer, variant, method):
+        """An order the customer has already received, so they may review what was in it."""
+        address = {"full_name": "Petra Test", "line1": "Test ulica 1", "line2": "", "city": "Beograd",
+                   "postal_code": "11000", "country": "RS"}
+        total = variant.price + method.price
+        order = Order.objects.create(
+            order_number="SR-E2E1", user=customer, email=customer.email, phone="+381601234567",
+            status=Order.Status.DELIVERED, payment_status=Order.PaymentStatus.PAID, subtotal=variant.price,
+            shipping_total=method.price, grand_total=total, tax_rate=20, tax_total=(total / 6).quantize(Decimal("0.01")),
+            shipping_address=address, billing_address=address, shipping_method=method, shipping_method_name=method.name,
+        )
+        OrderItem.objects.create(order=order, variant=variant, product_name=variant.product.name, sku=variant.sku,
+                                 variant_attributes=variant.attributes, unit_price=variant.price, quantity=1,
+                                 line_total=variant.price)

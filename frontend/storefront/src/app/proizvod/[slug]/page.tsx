@@ -3,11 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { ProductReviews } from "@/components/ProductReviews";
 import { ProductShowcase } from "@/components/ProductShowcase";
 import { RelatedProducts } from "@/components/RelatedProducts";
+import { Rating } from "@/components/Stars";
 import { shop } from "@/config/shop";
 import { categoryHref, getProduct, type Product, productHref, readAttributes, sortAttributes } from "@/lib/catalog";
 import { cloudinaryImage } from "@/lib/cloudinary";
+import { REVIEWS_ID } from "@/lib/reviews";
 import { NOT_FOUND_TITLE, SITE_URL } from "@/lib/site";
 
 import styles from "./page.module.css";
@@ -46,7 +49,7 @@ export async function generateMetadata({ params }: PageProps<"/proizvod/[slug]">
 
 /**
  * One product: photos and sizes at the top (ProductShowcase, which reacts to the chosen
- * size), the description and the table of specifications below the price, and a row of
+ * size), the description and the table of specifications below the price, then the reviews and a row of
  * other products from its category underneath. Rendered on every request, so price and
  * stock are always current. The layout has already checked that the product exists.
  */
@@ -65,7 +68,7 @@ export default async function ProductPage({ params }: PageProps<"/proizvod/[slug
     <main className={styles.page}>
       <script
         type="application/ld+json"
-        // Product data for Google (price, stock). "<" is escaped so that text from the
+        // Product data for Google (price, stock, stars). "<" is escaped so that text from the
         // admin can never close this <script> tag and run as HTML.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd(product)).replace(/</g, "\\u003c") }}
       />
@@ -85,6 +88,11 @@ export default async function ProductPage({ params }: PageProps<"/proizvod/[slug
                 <Link href={categoryHref(category.slug)}>{category.name}</Link>
               </nav>
               <h1 className={styles.name}>{product.name}</h1>
+              {product.rating_average !== null && (
+                <a href={`#${REVIEWS_ID}`} className={styles.rating}>
+                  <Rating average={product.rating_average} count={product.rating_count} />
+                </a>
+              )}
             </>
           }
         >
@@ -112,6 +120,9 @@ export default async function ProductPage({ params }: PageProps<"/proizvod/[slug
             </section>
           )}
         </ProductShowcase>
+        <Suspense fallback={null}>
+          <ProductReviews product={product} />
+        </Suspense>
       </div>
 
       {/* Streams in after the product: it waits for its own request, not the other way round. */}
@@ -144,6 +155,10 @@ function productJsonLd(product: Product) {
     image: product.images.flatMap((image) =>
       image.public_id ? [cloudinaryImage(image.public_id, "c_limit,w_1200,f_jpg,q_auto")] : [],
     ),
+    aggregateRating:
+      product.rating_average === null
+        ? undefined
+        : { "@type": "AggregateRating", ratingValue: product.rating_average, reviewCount: product.rating_count },
     offers: product.variants.map((variant) => ({
       "@type": "Offer",
       sku: variant.sku,

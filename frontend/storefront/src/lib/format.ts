@@ -21,6 +21,13 @@ export function formatProductCount(count: number): string {
   return `${count} ${plural.select(count) === "one" ? "proizvod" : "proizvoda"}`;
 }
 
+const oneDecimal = new Intl.NumberFormat("sr-Latn-RS", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** 4.7 -> "4,7", 5 -> "5,0": an average of stars. */
+export function formatRating(rating: number): string {
+  return oneDecimal.format(rating);
+}
+
 /** "2.690 RSD" for whole amounts, "2.690,50 RSD" when there are para. */
 export function formatPrice(amount: string): string {
   const value = Number(amount);

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 import { shop } from "@/config/shop";
@@ -14,6 +15,7 @@ import {
   readAddress,
   type ShownOrder,
 } from "@/lib/orders";
+import { reviewsHref } from "@/lib/reviews";
 
 import styles from "./OrderDetails.module.css";
 
@@ -72,6 +74,12 @@ export function OrderDetails({ order }: { order: ShownOrder }) {
                       {options && `${options}, `}
                       {item.quantity} × {formatPrice(item.unit_price)}
                     </p>
+                    {/* Only in the account: a guest can't write one, their items have no link. */}
+                    {status === "delivered" && "product_slug" in item && item.product_slug && (
+                      <Link href={reviewsHref(item.product_slug)} className={styles.reviewLink}>
+                        Napišite recenziju<span className="visually-hidden">: {item.product_name}</span>
+                      </Link>
+                    )}
                   </div>
                   <p>{formatPrice(item.line_total)}</p>
                 </li>

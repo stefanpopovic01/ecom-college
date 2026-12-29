@@ -3,6 +3,7 @@
 import styles from "./FavoriteButton.module.css";
 import { useFavorites } from "./FavoritesProvider";
 import { HeartIcon } from "./HeartIcon";
+import { useHydrated } from "./useHydrated";
 
 type Props = {
   productId: string;
@@ -13,7 +14,8 @@ type Props = {
 /** The heart on a product: filled when the customer has saved it. */
 export function FavoriteButton({ productId, productName, className = "" }: Props) {
   const { ids, toggle } = useFavorites();
-  const saved = ids?.has(productId) ?? false;
+  const hydrated = useHydrated();
+  const saved = hydrated && (ids?.has(productId) ?? false);
 
   return (
     <button

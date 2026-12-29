@@ -650,6 +650,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/products/{slug}/reviews/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A product's approved reviews, newest first. Their average and count come with the product. */
+        get: operations["products_reviews_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/mine/{product_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The logged-in customer's review of one product: may they write one, and what they wrote. */
+        get: operations["reviews_mine_retrieve"];
+        /** @description Write it or change it. It waits for staff again either way. */
+        put: operations["reviews_mine_update"];
+        post?: never;
+        /** @description The logged-in customer's review of one product: may they write one, and what they wrote. */
+        delete: operations["reviews_mine_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/shipping-methods/": {
         parameters: {
             query?: never;
@@ -1373,6 +1409,77 @@ export interface paths {
          *     set status to "archived" instead. Variants, stock and images have their own endpoints.
          */
         patch: operations["staff_products_partial_update"];
+        trace?: never;
+    };
+    "/api/staff/reviews/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Reviews in the dashboard: read, approve, reject. Staff can't change a customer's words.
+         *     A decision can be reversed: an approved review can still be rejected, and the other way round.
+         */
+        get: operations["staff_reviews_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/reviews/{id}/approve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Show it in the shop. */
+        post: operations["staff_reviews_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/reviews/{id}/reject/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Keep it out of the shop. The customer sees that, and can change it and send it again. */
+        post: operations["staff_reviews_reject_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/reviews/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description How many are waiting, approved and rejected: the tab counts and the home page's number. */
+        get: operations["staff_reviews_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/staff/shipping-methods/": {
@@ -2244,6 +2351,54 @@ export interface components {
         CsrfToken: {
             csrf_token: string;
         };
+        /** @description An order in the customer's account: its items link to their products. */
+        CustomerOrder: {
+            /** Format: uuid */
+            readonly id: string;
+            order_number: string;
+            status?: components["schemas"]["OrderStatusEnum"];
+            payment_method?: components["schemas"]["PaymentMethodEnum"];
+            payment_status?: components["schemas"]["PaymentStatusEnum"];
+            /** Format: email */
+            email: string;
+            phone: string;
+            shipping_address?: unknown;
+            billing_address: unknown;
+            shipping_method_name: string;
+            customer_note?: string;
+            discount_code?: string;
+            /** Format: decimal */
+            subtotal: string;
+            /** Format: decimal */
+            discount_total?: string;
+            /** Format: decimal */
+            shipping_total?: string;
+            /** Format: decimal */
+            grand_total: string;
+            /** Format: decimal */
+            tax_rate: string;
+            /** Format: decimal */
+            tax_total: string;
+            currency?: string;
+            items: components["schemas"]["CustomerOrderItem"][];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        CustomerOrderItem: {
+            /** Format: uuid */
+            readonly id: string;
+            product_name: string;
+            sku: string;
+            variant_attributes?: unknown;
+            image?: string;
+            /** Format: decimal */
+            unit_price: string;
+            quantity: number;
+            /** Format: decimal */
+            line_total: string;
+            /** @description For a link to the product's page (to review it); null when it's no longer on sale. */
+            readonly product_slug: string | null;
+        };
         DetailResponse: {
             detail: string;
         };
@@ -2320,6 +2475,18 @@ export interface components {
             readonly available: number;
             readonly low_stock_threshold: number;
         };
+        ModerateRequest: {
+            /**
+             * Format: date-time
+             * @description As it came with the review: proves staff read the current text, not one changed since.
+             */
+            submitted_at: string;
+        };
+        MyReview: {
+            /** @description They received this product, or already reviewed it. */
+            can_review: boolean;
+            review: components["schemas"]["OwnReview"] | null;
+        };
         MyTokenObtainPairRequest: {
             email: string;
             password: string;
@@ -2328,39 +2495,6 @@ export interface components {
         NoteRequest: {
             /** @default  */
             note: string;
-        };
-        /** @description An order as its customer sees it: checkout response now, order pages in the next step. */
-        Order: {
-            /** Format: uuid */
-            readonly id: string;
-            order_number: string;
-            status?: components["schemas"]["OrderStatusEnum"];
-            payment_method?: components["schemas"]["PaymentMethodEnum"];
-            payment_status?: components["schemas"]["PaymentStatusEnum"];
-            /** Format: email */
-            email: string;
-            phone: string;
-            shipping_address?: unknown;
-            billing_address: unknown;
-            shipping_method_name: string;
-            customer_note?: string;
-            discount_code?: string;
-            /** Format: decimal */
-            subtotal: string;
-            /** Format: decimal */
-            discount_total?: string;
-            /** Format: decimal */
-            shipping_total?: string;
-            /** Format: decimal */
-            grand_total: string;
-            /** Format: decimal */
-            tax_rate: string;
-            /** Format: decimal */
-            tax_total: string;
-            currency?: string;
-            items: components["schemas"]["OrderItem"][];
-            /** Format: date-time */
-            readonly created_at: string;
         };
         /** @description How many orders, and what they add up to (grand totals, VAT included). */
         OrderCountValue: {
@@ -2458,6 +2592,14 @@ export interface components {
             missing_receipt: number;
             by_status: components["schemas"]["OrderStatusCounts"];
         };
+        /** @description The customer's own review, with whether it's published yet. */
+        OwnReview: {
+            readonly rating: number;
+            readonly text: string;
+            readonly status: components["schemas"]["ReviewStatusEnum"];
+            /** Format: date-time */
+            readonly submitted_at: string;
+        };
         /** @description confirm, pack, deliver, mark-paid, mark-refunded: an optional note for the timeline. */
         PackRequest: {
             /** @default  */
@@ -2543,6 +2685,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["ProductList"][];
         };
+        PaginatedPublicReviewList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PublicReview"][];
+        };
         PaginatedStaffDiscountCodeList: {
             /** @example 123 */
             count: number;
@@ -2602,6 +2759,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["StaffProductList"][];
+        };
+        PaginatedStaffReviewList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["StaffReview"][];
         };
         PaginatedStaffStockRowList: {
             /** @example 123 */
@@ -2822,6 +2994,7 @@ export interface components {
          * @enum {string}
          */
         PaymentStatusEnum: "unpaid" | "paid" | "refunded";
+        /** @description The two fields catalog/queries.py's with_rating adds: "4.7", or null when nobody has reviewed it. */
         ProductDetail: {
             /** Format: uuid */
             readonly id: string;
@@ -2834,6 +3007,9 @@ export interface components {
             readonly category: components["schemas"]["CategoryWithParent"];
             readonly images: components["schemas"]["ProductDetailImage"][];
             readonly variants: components["schemas"]["Variant"][];
+            /** Format: decimal */
+            readonly rating_average: string | null;
+            readonly rating_count: number;
         };
         ProductDetailImage: {
             /** Format: uuid */
@@ -2849,6 +3025,7 @@ export interface components {
             readonly public_id: string | null;
             alt_text?: string;
         };
+        /** @description The two fields catalog/queries.py's with_rating adds: "4.7", or null when nobody has reviewed it. */
         ProductList: {
             /** Format: uuid */
             readonly id: string;
@@ -2863,6 +3040,9 @@ export interface components {
             readonly compare_at_price: string | null;
             readonly in_stock: boolean;
             readonly image: components["schemas"]["ProductImage"] | null;
+            /** Format: decimal */
+            readonly rating_average: string | null;
+            readonly rating_count: number;
         };
         /**
          * @description * `draft` - Draft
@@ -2871,6 +3051,16 @@ export interface components {
          * @enum {string}
          */
         ProductStatusEnum: "draft" | "active" | "archived";
+        /** @description A review as everyone sees it: "Jovana P.", never the full name or the email. */
+        PublicReview: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly author: string;
+            readonly rating: number;
+            readonly text: string;
+            /** Format: date-time */
+            readonly submitted_at: string;
+        };
         /**
          * @description * `received` - Received
          *     * `sale` - Sale
@@ -2934,6 +3124,22 @@ export interface components {
              * @default true
              */
             restock: boolean;
+        };
+        ReviewInputRequest: {
+            rating: number;
+            text: string;
+        };
+        /**
+         * @description * `pending` - Pending
+         *     * `approved` - Approved
+         *     * `rejected` - Rejected
+         * @enum {string}
+         */
+        ReviewStatusEnum: "pending" | "approved" | "rejected";
+        ReviewSummary: {
+            pending: number;
+            approved: number;
+            rejected: number;
         };
         SetCollectionProductsRequest: {
             /** @description Every product that should be in the collection, in display order. Replaces the current list. */
@@ -3284,6 +3490,24 @@ export interface components {
             readonly id: string;
             name: string;
             slug: string;
+        };
+        StaffReview: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly product: string;
+            readonly product_name: string;
+            readonly customer_name: string;
+            /** Format: email */
+            readonly customer_email: string;
+            readonly rating: number;
+            readonly text: string;
+            readonly status: components["schemas"]["ReviewStatusEnum"];
+            /** Format: date-time */
+            readonly submitted_at: string;
+            readonly moderated_by: string | null;
+            /** Format: date-time */
+            readonly moderated_at: string | null;
         };
         StaffShippingMethod: {
             /** Format: uuid */
@@ -4531,7 +4755,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Order"];
+                    "application/json": components["schemas"]["CustomerOrder"];
                 };
             };
         };
@@ -4615,6 +4839,103 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProductDetail"];
                 };
+            };
+        };
+    };
+    products_reviews_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPublicReviewList"];
+                };
+            };
+        };
+    };
+    reviews_mine_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyReview"];
+                };
+            };
+        };
+    };
+    reviews_mine_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewInputRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnReview"];
+                };
+            };
+            /** @description {code, detail}: not_bought */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reviews_mine_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -5926,6 +6247,120 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffProductDetail"];
+                };
+            };
+        };
+    };
+    staff_reviews_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                search?: string;
+                /**
+                 * @description * `pending` - Pending
+                 *     * `approved` - Approved
+                 *     * `rejected` - Rejected
+                 */
+                status?: "approved" | "pending" | "rejected";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedStaffReviewList"];
+                };
+            };
+        };
+    };
+    staff_reviews_approve_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this review. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModerateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffReview"];
+                };
+            };
+            /** @description {code, detail}: review_changed, the customer changed it meanwhile */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    staff_reviews_reject_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this review. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModerateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffReview"];
+                };
+            };
+            /** @description {code, detail}: review_changed, the customer changed it meanwhile */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    staff_reviews_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewSummary"];
                 };
             };
         };

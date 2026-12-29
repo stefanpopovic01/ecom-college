@@ -79,7 +79,7 @@ Add to it whenever a choice isn't obvious from the code.
 - Administrator: everything, including payments and discount codes.
 - Katalog: products, prices, photos, categories, collections. No orders.
 - Magacin: stock, plus packing, shipping, delivering and returns (`fulfill_orders`).
-- Podrška: reads customers and products, confirms, cancels and edits orders, internal notes (`manage_orders`), sees shipping methods.
+- Podrška: reads customers and products, confirms, cancels and edits orders, internal notes (`manage_orders`), sees shipping methods, approves and rejects reviews (`moderate_reviews`).
 
 ---
 
@@ -189,6 +189,10 @@ Both numbers come from the environment, so a shop that sells in bulk can raise t
 **Customers never cancel.** They call or email the shop; staff cancel.
 
 **Favorites need an account.** A guest who clicks the heart logs in first, comes back to the same page, and the product is saved: what they clicked waits in `sessionStorage`. A guest list, merged after login like the cart, would be a second copy of that whole machinery for a much smaller gain. The API has no "toggle": `PUT` saves and `DELETE` removes, so a double click or a retried request can't end the wrong way round. The list reuses `catalog/queries.py`, the same query as every product list, so a product taken off sale drops out by itself and returns when it's back. At most 100 per customer, which is why the list has no pages. Every page loads only the ids (`/api/favorites/ids/`), once per visit, to fill the hearts and the count in the header.
+
+**Only customers who received a product can review it.** The API looks for a delivered order of theirs with that product, so "Potvrđena kupovina" is true for every review. Orders placed as a guest count if they used the account's email and that email is confirmed; without the second condition anyone could register someone else's address and review their purchases. Returning the order later doesn't delete the review, and its author can still change it. One review per customer and product: writing again changes the same one.
+
+**Staff approve every review, and always the text they read.** A new or changed review is "pending" and the shop doesn't show it. Approving sends back the review's `submitted_at`; if the customer changed the text in the meantime, the API answers 409 (`review_changed`) instead of publishing words nobody read. Staff can't edit a customer's words, only approve or reject, and can reverse either. The shop shows the first name and last initial, never the email. The average and count come from approved reviews only and are calculated in the product query (`with_rating` in `catalog/queries.py`), so there is no stored number that could go wrong. Deleting an account deletes its reviews.
 
 **Deleting an account keeps its orders.** The user row goes, with its addresses, Google link and cart (its tokens are blacklisted first), but `Order.user` is `SET_NULL`: the shop still needs the order for accounting, returns and the fiscal receipt, and an open order still has to be shipped. So the order's own copy of the email, phone and addresses stays, and staff see it with no account (`customer_account: null`). This is personal data that outlives the account, kept because the records must be; how long, and when old orders could be anonymized, is a question for the client's accountant, not decided here. From then on the order counts as a guest order: emails sent after the deletion (shipped, cancelled) carry the guest link, which works, while the account link in the earlier confirmation email no longer leads anywhere. The end-to-end account flow test covers this.
 

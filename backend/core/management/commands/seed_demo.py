@@ -1,5 +1,5 @@
 """
-Fill the shop with invented customers, orders and discount codes, so the panel has something to show.
+Fill the shop with invented customers, orders, reviews and discount codes, so the panel has something to show.
 
     python manage.py seed_demo              # the last 90 days; refuses if there is already any order
     python manage.py seed_demo --reset      # delete the demo data and make it again, up to today (DEBUG only)
@@ -42,7 +42,11 @@ from catalog.models import Inventory, Product, ProductVariant, StockMovement
 from discounts.models import DiscountCode
 from orders import services as orders
 from orders.models import Order
+from reviews import services as reviews
+from reviews.models import Review
 from shipping.models import ShippingMethod
+
+from ._demo_reviews import ANY, BY_CATEGORY, REJECTED
 
 DOMAIN = "@example.com"
 DELIVERY_NOTE = "Prijem robe (demo podaci)"
@@ -131,7 +135,7 @@ def clock_at(moment):
 
 
 class Command(BaseCommand):
-    help = "Fill the shop with invented customers, orders and discount codes."
+    help = "Fill the shop with invented customers, orders, reviews and discount codes."
 
     def add_arguments(self, parser):
         parser.add_argument("--days", type=int, default=90, help="How many days of history to make (default 90).")
@@ -163,11 +167,12 @@ class Command(BaseCommand):
             self.create_staff()
             self.create_codes()
             self.run(self.plan_orders(self.make_people()))
+            self.write_reviews()
 
         demo = Order.objects.filter(email__iendswith=DOMAIN)
         self.stdout.write(self.style.SUCCESS(
-            f"Added {demo.count()} orders, {User.objects.filter(email__iendswith=DOMAIN).count()} accounts "
-            f"and {len(CODES)} discount codes."
+            f"Added {demo.count()} orders, {User.objects.filter(email__iendswith=DOMAIN).count()} accounts, "
+            f"{Review.objects.filter(user__email__iendswith=DOMAIN).count()} reviews and {len(CODES)} discount codes."
         ))
 
     # --- Deleting ---------------------------------------------------------------
@@ -185,7 +190,7 @@ class Command(BaseCommand):
         movements.delete()
         demo_orders.delete()
         Cart.objects.filter(pk__in=cart_ids).delete()
-        User.objects.filter(email__iendswith=DOMAIN).delete()
+        User.objects.filter(email__iendswith=DOMAIN).delete()               # their reviews go with them
         DiscountCode.objects.filter(code__in=CODES, usages=None).delete()   # one a real order used stays
 
     # --- People and codes ---------------------------------------------------------
@@ -384,3 +389,56 @@ class Command(BaseCommand):
             **who, phone=person.phone, shipping_address=person.address, billing_address=person.address,
             expected_total=totals.grand_total, customer_note=plan.note, discount_code=code,
         )
+
+    # --- Reviews --------------------------------------------------------------------
+
+    def write_reviews(self):
+        """
+        Most customers with an account review what they received, days after delivery. Support
+        reads them within a day or two, so the newest ones are still waiting.
+        """
+        rnd = self.random
+        rejected = iter(REJECTED)
+        used = {}                      # product -> texts it already has, so they repeat only when they run out
+        written = set()
+        delivered = (Order.objects.filter(email__iendswith=DOMAIN, status=Order.Status.DELIVERED)
+                     .order_by("created_at").prefetch_related("items__variant__product__category__parent", "events"))
+        users = {user.email: user for user in User.objects.filter(email__iendswith=DOMAIN, is_staff=False)}
+
+        plans = []
+        for order in delivered:
+            user = users.get(order.email)
+            if user is None:
+                continue
+            arrived = next(event.created_at for event in order.events.all() if event.to_value == Order.Status.DELIVERED)
+            for product in dict.fromkeys(item.variant.product for item in order.items.all()):
+                moment = max(arrived, user.created_at) + timedelta(hours=rnd.uniform(12, 150))
+                if (user, product) not in written and moment <= self.now and rnd.random() < 0.8:
+                    written.add((user, product))
+                    plans.append((moment, user, product))
+
+        for number, (moment, user, product) in enumerate(sorted(plans, key=lambda plan: plan[0]), start=1):
+            status = Review.Status.APPROVED
+            rating, text = self.review_text(product, used.setdefault(product.pk, set()))
+            if number % 25 == 0 and (refused := next(rejected, None)):
+                status, (rating, text) = Review.Status.REJECTED, refused
+            with clock_at(moment):
+                review = reviews.submit_review(user, product, rating, text)
+            decided = self.working_hours(moment + timedelta(hours=rnd.uniform(3, 40)))
+            if decided <= self.now:
+                with clock_at(decided):
+                    reviews.moderate(review.pk, status, by=self.staff["Podrška"], submitted_at=review.submitted_at)
+
+    def review_text(self, product, used):
+        """Mostly happy customers; half of the happiest say something about this kind of product."""
+        rnd = self.random
+        category = product.category
+        slugs = [c.slug for c in (category, category and category.parent) if c]
+        fitting = next((BY_CATEGORY[slug] for slug in slugs if slug in BY_CATEGORY), [])
+        rating = rnd.choices([5, 4, 3, 2, 1], [58, 27, 9, 4, 2])[0]
+        unused = [text for text in ANY[rating] if text not in used]
+        if rating == 5 and rnd.random() < 0.5:
+            unused = [text for text in fitting if text not in used] or unused
+        text = rnd.choice(unused or ANY[rating])
+        used.add(text)
+        return rating, text

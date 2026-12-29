@@ -891,7 +891,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Order'
+                $ref: '#/components/schemas/CustomerOrder'
           description: ''
   /api/orders/guest/:
     get:
@@ -1000,6 +1000,104 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProductDetail'
           description: ''
+  /api/products/{slug}/reviews/:
+    get:
+      operationId: products_reviews_list
+      description: A product's approved reviews, newest first. Their average and count
+        come with the product.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - products
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPublicReviewList'
+          description: ''
+  /api/reviews/mine/{product_id}/:
+    get:
+      operationId: reviews_mine_retrieve
+      description: 'The logged-in customer''s review of one product: may they write
+        one, and what they wrote.'
+      parameters:
+      - in: path
+        name: product_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - reviews
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyReview'
+          description: ''
+    put:
+      operationId: reviews_mine_update
+      description: Write it or change it. It waits for staff again either way.
+      parameters:
+      - in: path
+        name: product_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - reviews
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnReview'
+          description: ''
+        '403':
+          description: '{code, detail}: not_bought'
+    delete:
+      operationId: reviews_mine_destroy
+      description: 'The logged-in customer''s review of one product: may they write
+        one, and what they wrote.'
+      parameters:
+      - in: path
+        name: product_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - reviews
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/shipping-methods/:
     get:
       operationId: shipping_methods_list
@@ -2375,6 +2473,125 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StaffProductDetail'
+          description: ''
+  /api/staff/reviews/:
+    get:
+      operationId: staff_reviews_list
+      description: |-
+        Reviews in the dashboard: read, approve, reject. Staff can't change a customer's words.
+        A decision can be reversed: an approved review can still be rejected, and the other way round.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - approved
+          - pending
+          - rejected
+        description: |-
+          * `pending` - Pending
+          * `approved` - Approved
+          * `rejected` - Rejected
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStaffReviewList'
+          description: ''
+  /api/staff/reviews/{id}/approve/:
+    post:
+      operationId: staff_reviews_approve_create
+      description: Show it in the shop.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this review.
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModerateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffReview'
+          description: ''
+        '409':
+          description: '{code, detail}: review_changed, the customer changed it meanwhile'
+  /api/staff/reviews/{id}/reject/:
+    post:
+      operationId: staff_reviews_reject_create
+      description: Keep it out of the shop. The customer sees that, and can change
+        it and send it again.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this review.
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModerateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffReview'
+          description: ''
+        '409':
+          description: '{code, detail}: review_changed, the customer changed it meanwhile'
+  /api/staff/reviews/summary/:
+    get:
+      operationId: staff_reviews_summary_retrieve
+      description: 'How many are waiting, approved and rejected: the tab counts and
+        the home page''s number.'
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewSummary'
           description: ''
   /api/staff/shipping-methods/:
     get:
@@ -4152,6 +4369,131 @@ components:
           type: string
       required:
       - csrf_token
+    CustomerOrder:
+      type: object
+      description: 'An order in the customer''s account: its items link to their products.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_number:
+          type: string
+          maxLength: 12
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        payment_status:
+          $ref: '#/components/schemas/PaymentStatusEnum'
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        phone:
+          type: string
+          maxLength: 128
+        shipping_address: {}
+        billing_address: {}
+        shipping_method_name:
+          type: string
+          maxLength: 100
+        customer_note:
+          type: string
+        discount_code:
+          type: string
+          maxLength: 50
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        shipping_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        grand_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        tax_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        tax_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerOrderItem'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - billing_address
+      - created_at
+      - email
+      - grand_total
+      - id
+      - items
+      - order_number
+      - phone
+      - shipping_method_name
+      - subtotal
+      - tax_rate
+      - tax_total
+    CustomerOrderItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        product_name:
+          type: string
+          maxLength: 255
+        sku:
+          type: string
+          maxLength: 255
+        variant_attributes: {}
+        image:
+          type: string
+          maxLength: 255
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        line_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        product_slug:
+          type: string
+          nullable: true
+          description: For a link to the product's page (to review it); null when
+            it's no longer on sale.
+          readOnly: true
+      required:
+      - id
+      - line_total
+      - product_name
+      - product_slug
+      - quantity
+      - sku
+      - unit_price
     DetailResponse:
       type: object
       properties:
@@ -4349,6 +4691,29 @@ components:
       - quantity
       - reserved_quantity
       - sku
+    ModerateRequest:
+      type: object
+      properties:
+        submitted_at:
+          type: string
+          format: date-time
+          description: 'As it came with the review: proves staff read the current
+            text, not one changed since.'
+      required:
+      - submitted_at
+    MyReview:
+      type: object
+      properties:
+        can_review:
+          type: boolean
+          description: They received this product, or already reviewed it.
+        review:
+          allOf:
+          - $ref: '#/components/schemas/OwnReview'
+          nullable: true
+      required:
+      - can_review
+      - review
     MyTokenObtainPairRequest:
       type: object
       properties:
@@ -4372,89 +4737,6 @@ components:
           type: string
           default: ''
           maxLength: 1000
-    Order:
-      type: object
-      description: 'An order as its customer sees it: checkout response now, order
-        pages in the next step.'
-      properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-        order_number:
-          type: string
-          maxLength: 12
-        status:
-          $ref: '#/components/schemas/OrderStatusEnum'
-        payment_method:
-          $ref: '#/components/schemas/PaymentMethodEnum'
-        payment_status:
-          $ref: '#/components/schemas/PaymentStatusEnum'
-        email:
-          type: string
-          format: email
-          maxLength: 254
-        phone:
-          type: string
-          maxLength: 128
-        shipping_address: {}
-        billing_address: {}
-        shipping_method_name:
-          type: string
-          maxLength: 100
-        customer_note:
-          type: string
-        discount_code:
-          type: string
-          maxLength: 50
-        subtotal:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-        discount_total:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-        shipping_total:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-        grand_total:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-        tax_rate:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
-        tax_total:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-        currency:
-          type: string
-          maxLength: 3
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/OrderItem'
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - billing_address
-      - created_at
-      - email
-      - grand_total
-      - id
-      - items
-      - order_number
-      - phone
-      - shipping_method_name
-      - subtotal
-      - tax_rate
-      - tax_total
     OrderCountValue:
       type: object
       description: How many orders, and what they add up to (grand totals, VAT included).
@@ -4684,6 +4966,29 @@ components:
       - by_status
       - missing_receipt
       - total
+    OwnReview:
+      type: object
+      description: The customer's own review, with whether it's published yet.
+      properties:
+        rating:
+          type: integer
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ReviewStatusEnum'
+          readOnly: true
+        submitted_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - rating
+      - status
+      - submitted_at
+      - text
     PackRequest:
       type: object
       description: 'confirm, pack, deliver, mark-paid, mark-refunded: an optional
@@ -4813,6 +5118,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProductList'
+    PaginatedPublicReviewList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicReview'
     PaginatedStaffDiscountCodeList:
       type: object
       required:
@@ -4905,6 +5233,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/StaffProductList'
+    PaginatedStaffReviewList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffReview'
     PaginatedStaffStockRowList:
       type: object
       required:
@@ -5382,6 +5733,8 @@ components:
         * `refunded` - Refunded
     ProductDetail:
       type: object
+      description: 'The two fields catalog/queries.py''s with_rating adds: "4.7",
+        or null when nobody has reviewed it.'
       properties:
         id:
           type: string
@@ -5416,11 +5769,22 @@ components:
           items:
             $ref: '#/components/schemas/Variant'
           readOnly: true
+        rating_average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,1})?$
+          readOnly: true
+          nullable: true
+        rating_count:
+          type: integer
+          readOnly: true
       required:
       - category
       - id
       - images
       - name
+      - rating_average
+      - rating_count
       - slug
       - variants
     ProductDetailImage:
@@ -5465,6 +5829,8 @@ components:
       - public_id
     ProductList:
       type: object
+      description: 'The two fields catalog/queries.py''s with_rating adds: "4.7",
+        or null when nobody has reviewed it.'
       properties:
         id:
           type: string
@@ -5505,6 +5871,15 @@ components:
           - $ref: '#/components/schemas/ProductImage'
           nullable: true
           readOnly: true
+        rating_average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,1})?$
+          readOnly: true
+          nullable: true
+        rating_count:
+          type: integer
+          readOnly: true
       required:
       - category
       - compare_at_price
@@ -5514,6 +5889,8 @@ components:
       - max_price
       - min_price
       - name
+      - rating_average
+      - rating_count
       - slug
     ProductStatusEnum:
       enum:
@@ -5525,6 +5902,34 @@ components:
         * `draft` - Draft
         * `active` - Active
         * `archived` - Archived
+    PublicReview:
+      type: object
+      description: 'A review as everyone sees it: "Jovana P.", never the full name
+        or the email.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        author:
+          type: string
+          readOnly: true
+        rating:
+          type: integer
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+        submitted_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author
+      - id
+      - rating
+      - submitted_at
+      - text
     ReasonEnum:
       enum:
       - received
@@ -5665,6 +6070,43 @@ components:
           type: boolean
           default: true
           description: False if the goods came back damaged.
+    ReviewInputRequest:
+      type: object
+      properties:
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        text:
+          type: string
+          minLength: 10
+          maxLength: 2000
+      required:
+      - rating
+      - text
+    ReviewStatusEnum:
+      enum:
+      - pending
+      - approved
+      - rejected
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `approved` - Approved
+        * `rejected` - Rejected
+    ReviewSummary:
+      type: object
+      properties:
+        pending:
+          type: integer
+        approved:
+          type: integer
+        rejected:
+          type: integer
+      required:
+      - approved
+      - pending
+      - rejected
     SetCollectionProductsRequest:
       type: object
       properties:
@@ -6600,6 +7042,62 @@ components:
       - id
       - name
       - slug
+    StaffReview:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        product:
+          type: string
+          format: uuid
+          readOnly: true
+        product_name:
+          type: string
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        customer_email:
+          type: string
+          format: email
+          readOnly: true
+        rating:
+          type: integer
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ReviewStatusEnum'
+          readOnly: true
+        submitted_at:
+          type: string
+          format: date-time
+          readOnly: true
+        moderated_by:
+          type: string
+          nullable: true
+          readOnly: true
+        moderated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - customer_email
+      - customer_name
+      - id
+      - moderated_at
+      - moderated_by
+      - product
+      - product_name
+      - rating
+      - status
+      - submitted_at
+      - text
     StaffShippingMethod:
       type: object
       properties:

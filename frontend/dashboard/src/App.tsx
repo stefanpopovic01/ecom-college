@@ -21,6 +21,7 @@ import { CategoriesPage } from "./categories/CategoriesPage";
 import { CollectionsRoutes } from "./collections/CollectionsRoutes";
 import { DiscountsRoutes } from "./discounts/DiscountsRoutes";
 import { UsersRoutes } from "./users/UsersRoutes";
+import { ReviewsPage } from "./reviews/ReviewsPage";
 import { ShippingPage } from "./shipping/ShippingPage";
 import { FORGOT_PASSWORD_PATH, LOGIN_PATH, NEW_PASSWORD_PATH } from "./paths";
 
@@ -33,6 +34,7 @@ const BUILT: Record<string, ReactNode> = {
   "/kolekcije": <CollectionsRoutes />,
   "/popusti": <DiscountsRoutes />,
   "/dostava": <ShippingPage />,
+  "/recenzije": <ReviewsPage />,
   "/korisnici": <UsersRoutes />,
 };
 

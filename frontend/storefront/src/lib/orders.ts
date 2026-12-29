@@ -5,7 +5,7 @@
 import type { components } from "@/lib/api/schema";
 
 export type GuestOrder = components["schemas"]["GuestOrder"];
-export type CustomerOrder = components["schemas"]["Order"];
+export type CustomerOrder = components["schemas"]["CustomerOrder"];
 /** Either kind: a guest's (no phone, email masked) or a logged-in customer's own. */
 export type ShownOrder = GuestOrder | CustomerOrder;
 type Status = NonNullable<GuestOrder["status"]>;

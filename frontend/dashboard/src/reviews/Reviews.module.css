@@ -1,0 +1,94 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border);
+}
+
+/* The review on the left, the decision on the right; on a phone the buttons go below. */
+.review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.content {
+  display: grid;
+  flex: 1 1 24rem;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.content p {
+  margin: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.stars {
+  color: var(--color-chart);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.starsOff {
+  color: var(--color-border-strong);
+}
+
+.product {
+  font-weight: 650;
+}
+
+/* pre-line: the lines the customer typed stay lines. A long word (a link) breaks. */
+.text {
+  max-width: 70ch;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.message,
+.failed {
+  margin: 0 0 var(--space-4);
+  font-weight: 600;
+  outline: none; /* focused from code, to be read out */
+}
+
+.failed {
+  color: var(--color-danger);
+}
+
+.message:empty,
+.failed:empty {
+  margin: 0;
+}
+
+.skeleton {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.skeleton span {
+  height: 5.5rem;
+  border-radius: var(--radius);
+  background: var(--color-skeleton);
+}

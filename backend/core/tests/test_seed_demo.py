@@ -17,6 +17,8 @@ from catalog.services import create_product
 from discounts.models import DiscountCode
 from orders import services as orders
 from orders.models import Order
+from reviews.models import Review
+from reviews.services import has_bought
 from shipping.models import ShippingMethod
 
 pytestmark = pytest.mark.django_db
@@ -62,6 +64,15 @@ def test_every_stock_history_adds_up():
             balance += movement.quantity_change
             assert movement.quantity_after == balance >= 0
         assert balance == inventory.quantity
+
+
+def test_reviews_come_from_customers_who_received_the_product():
+    seed("--days", "30")
+    reviews = Review.objects.select_related("user", "product")
+    assert reviews.filter(status="approved").count() > 10
+    assert not reviews.filter(submitted_at__gt=timezone.now()).exists()
+    for review in reviews:
+        assert has_bought(review.user, review.product)
 
 
 def test_does_nothing_when_there_are_orders():

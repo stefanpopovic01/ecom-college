@@ -20,7 +20,13 @@ class CategorySerializer(serializers.ModelSerializer):
         fields = ['name', 'slug']
 
 
-class ProductListSerializer(serializers.ModelSerializer):
+class RatingSerializer(serializers.ModelSerializer):
+    """The two fields catalog/queries.py's with_rating adds: "4.7", or null when nobody has reviewed it."""
+    rating_average = serializers.DecimalField(max_digits=2, decimal_places=1, read_only=True, allow_null=True)
+    rating_count = serializers.IntegerField(read_only=True)
+
+
+class ProductListSerializer(RatingSerializer):
     category = CategorySerializer(read_only=True)
     min_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
     max_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
@@ -32,7 +38,8 @@ class ProductListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Product
-        fields = ["id", "name", "slug", "category", "min_price", "max_price", "compare_at_price", "in_stock", "image"]
+        fields = ["id", "name", "slug", "category", "min_price", "max_price", "compare_at_price", "in_stock", "image",
+                  "rating_average", "rating_count"]
 
     @extend_schema_field(ProductImageSerializer(allow_null=True))
     def get_image(self, obj):
@@ -91,7 +98,7 @@ class VariantSerializer(serializers.ModelSerializer):
         return available > 0 and available <= obj.inventory.low_stock_threshold
 
 
-class ProductDetailSerializer(serializers.ModelSerializer):
+class ProductDetailSerializer(RatingSerializer):
     category = CategoryWithParentSerializer(read_only=True)
     images = ProductDetailImageSerializer(many=True, read_only=True)
     variants = VariantSerializer(source="active_variants", many=True, read_only=True)
@@ -99,7 +106,7 @@ class ProductDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = ["id", "name", "slug", "description", "attributes", "meta_title", "meta_description",
-                  "category", "images", "variants"]
+                  "category", "images", "variants", "rating_average", "rating_count"]
 
 
 # --- Category detail ----------------------------------------------------------

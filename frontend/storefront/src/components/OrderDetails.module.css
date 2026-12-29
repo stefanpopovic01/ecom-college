@@ -32,6 +32,11 @@
   color: var(--color-muted);
 }
 
+.reviewLink {
+  font-size: var(--text-sm);
+  color: var(--color-accent);
+}
+
 .heading {
   margin-bottom: var(--space-3);
   font-size: var(--text-md);

@@ -33,6 +33,7 @@ PUBLIC = {
     ("product_list", "ProductListView"),
     ("product_detail", "ProductDetailView"),
     ("sitemap", "SitemapView"),
+    ("product_reviews", "ProductReviewListView"),
     ("shipping_methods", "ShippingMethodListView"),
     # Guests buy too: the cart token or the signed order link is their key.
     ("cart", "CartView"),

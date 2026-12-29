@@ -17,9 +17,9 @@ from .serializers import (
     CheckoutOrderSerializer,
     CheckoutPreviewSerializer,
     CheckoutSerializer,
+    CustomerOrderSerializer,
     GuestOrderSerializer,
     OrderListSerializer,
-    OrderSerializer,
     TotalsSerializer,
 )
 from .services import CheckoutError, order_from_guest_token, place_order, preview_totals
@@ -146,11 +146,11 @@ class MyOrderListView(ListAPIView):
 class MyOrderDetailView(RetrieveAPIView):
     """One of the customer's orders, by its number. Someone else's number is a 404."""
     permission_classes = [IsAuthenticated]
-    serializer_class = OrderSerializer
+    serializer_class = CustomerOrderSerializer
     lookup_field = "order_number"
 
     def get_queryset(self):
-        return Order.objects.filter(user=self.request.user).prefetch_related("items")
+        return Order.objects.filter(user=self.request.user).prefetch_related("items__variant__product")
 
 
 ORDER_TOKEN_HEADER = "X-Order-Token"  # noqa: S105 - a header name, not a secret

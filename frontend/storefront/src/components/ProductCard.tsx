@@ -7,11 +7,12 @@ import { formatPrice } from "@/lib/format";
 
 import { FavoriteButton } from "./FavoriteButton";
 import styles from "./ProductCard.module.css";
+import { Rating } from "./Stars";
 
 type Product = components["schemas"]["ProductList"];
 
 /**
- * One product in a list: photo, name, price. The whole card is one link to the product
+ * One product in a list: photo, name, price, stars. The whole card is one link to the product
  * page, with the heart on top of its corner. `eager` loads the photo right away, for cards on screen when the page opens.
  */
 export function ProductCard({ product, eager = false }: { product: Product; eager?: boolean }) {
@@ -59,6 +60,11 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
             </s>
           )}
         </p>
+        {product.rating_average !== null && (
+          <p className={styles.rating}>
+            <Rating average={product.rating_average} count={product.rating_count} />
+          </p>
+        )}
       </Link>
       {/* After the link, not inside it: a button in a link is invalid, and a click would do both. */}
       <FavoriteButton productId={product.id} productName={product.name} className={styles.favorite} />

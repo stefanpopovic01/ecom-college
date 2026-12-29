@@ -39,6 +39,12 @@ export const MENU: MenuGroup[] = [
         permission: "shipping.view_shippingmethod",
         description: "Načini dostave i njihove cene.",
       },
+      {
+        label: "Recenzije",
+        path: "/recenzije",
+        permission: "reviews.view_review",
+        description: "Ocene i komentari kupaca koji čekaju odobrenje.",
+      },
     ],
   },
   {

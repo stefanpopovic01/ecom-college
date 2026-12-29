@@ -11,7 +11,7 @@ export const ROLES = [
   { name: "Administrator", description: "Sve, uključujući zaposlene, popuste i dostavu." },
   { name: "Katalog", description: "Proizvodi, cene, fotografije, kategorije i kolekcije. Zalihe samo vidi." },
   { name: "Magacin", description: "Zalihe, pakovanje i slanje porudžbina." },
-  { name: "Podrška", description: "Porudžbine: potvrda, otkazivanje, izmena adrese. Kupce samo vidi." },
+  { name: "Podrška", description: "Porudžbine: potvrda, otkazivanje, izmena adrese. Odobrava recenzije. Kupce samo vidi." },
 ] as const;
 
 export type UserStatus = "active" | "invited" | "deactivated";

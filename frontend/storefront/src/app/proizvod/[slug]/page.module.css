@@ -27,6 +27,17 @@
   letter-spacing: -0.025em;
 }
 
+/* Jumps to the reviews. */
+.rating {
+  display: inline-block;
+  margin-top: var(--space-3);
+  text-decoration: none;
+}
+
+.rating:hover {
+  text-decoration: underline;
+}
+
 .description {
   display: grid;
   gap: var(--space-3);

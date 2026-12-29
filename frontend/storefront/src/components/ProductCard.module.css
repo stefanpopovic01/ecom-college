@@ -81,6 +81,10 @@
   color: var(--color-muted);
 }
 
+.rating {
+  margin-top: var(--space-2);
+}
+
 /* Two cards beside each other on a phone: a smaller heart, so it hides less of the photo. */
 @media (max-width: 48rem) {
   .favorite {

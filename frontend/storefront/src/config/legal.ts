@@ -230,7 +230,7 @@ export const legalPages: LegalPage[] = [
         body: [
           [
             "Pri poručivanju: ime i prezime, email, broj telefona, adresu za dostavu i račun, napomenu i sadržaj porudžbine.",
-            "Ako napravite nalog: ime, prezime, email, telefon, sačuvane adrese i omiljene proizvode. Lozinku čuvamo samo u obliku koji ne može da se pročita, pa je ni mi ne znamo.",
+            "Ako napravite nalog: ime, prezime, email, telefon, sačuvane adrese, omiljene proizvode i recenzije. Uz objavljenu recenziju svi vide Vaše ime i početno slovo prezimena. Lozinku čuvamo samo u obliku koji ne može da se pročita, pa je ni mi ne znamo.",
             "Ako se prijavite preko Google naloga: ime i email koje nam Google prosledi. Dugme za tu prijavu dolazi sa Googleovih servera, pa na stranicama za prijavu i registraciju Google vidi Vašu IP adresu, čak i ako ga ne kliknete.",
             "Tehnički: IP adresu i vreme zahteva, u zapisima servera, radi bezbednosti i otklanjanja grešaka.",
           ],

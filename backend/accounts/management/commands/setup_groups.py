@@ -32,6 +32,8 @@ STOCK_WORK = [
 
 ORDERS_VIEW = ["orders.view_order"]
 
+REVIEWS = ["reviews.view_review", "reviews.moderate_reviews"]
+
 GROUPS = {
     # The client's owner or manager: everything staff can do, plus managing other staff.
     "Administrator": [
@@ -42,6 +44,7 @@ GROUPS = {
         *ORDERS_VIEW, "orders.manage_orders", "orders.fulfill_orders", "orders.manage_payments",
         "discounts.view_discountcode", "discounts.add_discountcode", "discounts.change_discountcode",
         "discounts.delete_discountcode",
+        *REVIEWS,
     ],
     # Adds and edits products, prices, photos, categories and collections. Sees stock, can't change it.
     "Katalog": [
@@ -53,12 +56,13 @@ GROUPS = {
         *STOCK_WORK,
         *ORDERS_VIEW, "orders.fulfill_orders",
     ],
-    # Customer support: answers questions, confirms orders by phone, cancels, edits addresses.
+    # Customer support: answers questions, confirms orders by phone, cancels, edits addresses, approves reviews.
     "Podrška": [
         "accounts.view_user",
         "catalog.view_product", "catalog.view_productvariant", "catalog.view_inventory",
         "shipping.view_shippingmethod",
         *ORDERS_VIEW, "orders.manage_orders",
+        *REVIEWS,
     ],
 }
 

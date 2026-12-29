@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 
 from .filters import ProductFilter
 from .models import Category, Collection, Product, ProductImage, ProductVariant
-from .queries import listed_products
+from .queries import listed_products, with_rating
 from .serializers import (
     CategoryDetailSerializer,
     CategoryTreeNodeSerializer,
@@ -83,7 +83,7 @@ class ProductDetailView(RetrieveAPIView):
 
     def get_queryset(self):
         return (
-            Product.objects.filter(status=Product.Status.ACTIVE)
+            with_rating(Product.objects.filter(status=Product.Status.ACTIVE))
             .select_related("category__parent")
             .prefetch_related(
                 Prefetch("images", queryset=ProductImage.objects.order_by("sort_order", "created_at")),

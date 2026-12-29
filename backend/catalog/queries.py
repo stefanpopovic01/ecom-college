@@ -1,7 +1,22 @@
 """The products the shop shows in its lists, with what a product card needs. Shared by the catalog and favorites."""
-from django.db.models import F, Max, Min, OuterRef, Prefetch, Q, Subquery, Sum
+from django.db.models import Avg, Count, F, Max, Min, OuterRef, Prefetch, Q, Subquery, Sum
+from django.db.models.functions import Coalesce
 
 from .models import Product, ProductImage, ProductVariant
+
+
+def with_rating(products):
+    """
+    Adds rating_average (None without reviews) and rating_count, from approved reviews only.
+    Subqueries, not joins: a join would repeat the product once per review and multiply
+    every other sum in the query, like the stock.
+    """
+    rated = (Product.objects.filter(pk=OuterRef("pk"), reviews__status="approved")
+             .order_by().values("pk").annotate(average=Avg("reviews__rating"), number=Count("reviews")))
+    return products.annotate(
+        rating_average=Subquery(rated.values("average")),
+        rating_count=Coalesce(Subquery(rated.values("number")), 0),
+    )
 
 
 def listed_products():
@@ -14,7 +29,7 @@ def listed_products():
     )
 
     return (
-        Product.objects.filter(status=Product.Status.ACTIVE)
+        with_rating(Product.objects.filter(status=Product.Status.ACTIVE))
         .select_related("category")
         .annotate(
             min_price=Min("variants__price", filter=active_variants),

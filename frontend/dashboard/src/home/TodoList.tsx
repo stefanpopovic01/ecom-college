@@ -1,6 +1,8 @@
 import { Link } from "react-router";
 
+import { useCan } from "../auth/staff";
 import { useOrderSummary } from "../orders/queries";
+import { useReviewSummary } from "../reviews/queries";
 import { BlockError } from "./BlockError";
 
 import blocks from "./blocks.module.css";
@@ -17,11 +19,14 @@ const ROWS = [
 
 export function TodoList() {
   const summary = useOrderSummary();
+  const seesReviews = useCan()("reviews.view_review");
+  // If only this one fails, the orders are still shown, without the reviews' row.
+  const reviews = useReviewSummary(seesReviews);
 
   return (
     <section className={blocks.panel} aria-labelledby="todo-heading">
       <h2 id="todo-heading">Na redu</h2>
-      {summary.isPending ? (
+      {summary.isPending || reviews.isLoading ? (
         <ul className={styles.list} aria-busy="true" aria-label="Učitavanje">
           {ROWS.map((row) => (
             <li key={row.key} className={styles.row}>
@@ -36,18 +41,23 @@ export function TodoList() {
           {ROWS.map((row) => {
             const count =
               row.key === "missing_receipt" ? summary.data.missing_receipt : summary.data.by_status[row.key];
-            return (
-              <li key={row.key}>
-                {/* A row at zero stays, greyed out, so the list doesn't change shape. */}
-                <Link to={`/porudzbine${row.search}`} className={count > 0 ? styles.row : styles.rowEmpty}>
-                  <span>{row.label}</span>
-                  <span className={styles.count}>{count}</span>
-                </Link>
-              </li>
-            );
+            return <Row key={row.key} to={`/porudzbine${row.search}`} label={row.label} count={count} />;
           })}
+          {reviews.data && <Row to="/recenzije" label="Recenzije, čekaju odobrenje" count={reviews.data.pending} />}
         </ul>
       )}
     </section>
+  );
+}
+
+/** A row at zero stays, greyed out, so the list doesn't change shape. */
+function Row({ to, label, count }: { to: string; label: string; count: number }) {
+  return (
+    <li>
+      <Link to={to} className={count > 0 ? styles.row : styles.rowEmpty}>
+        <span>{label}</span>
+        <span className={styles.count}>{count}</span>
+      </Link>
+    </li>
   );
 }

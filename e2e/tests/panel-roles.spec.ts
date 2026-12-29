@@ -11,6 +11,7 @@ const SECTIONS: Record<string, string[]> = {
     "Porudžbine",
     "Popusti",
     "Dostava",
+    "Recenzije",
     "Proizvodi",
     "Zalihe",
     "Kategorije",
@@ -19,7 +20,7 @@ const SECTIONS: Record<string, string[]> = {
   ],
   "e2e-katalog@example.com": ["Početna", "Proizvodi", "Zalihe", "Kategorije", "Kolekcije"],
   "e2e-magacin@example.com": ["Početna", "Porudžbine", "Proizvodi", "Zalihe", "Kategorije"],
-  "e2e-podrska@example.com": ["Početna", "Porudžbine", "Dostava", "Proizvodi", "Zalihe", "Korisnici"],
+  "e2e-podrska@example.com": ["Početna", "Porudžbine", "Dostava", "Recenzije", "Proizvodi", "Zalihe", "Korisnici"],
 };
 
 for (const [email, sections] of Object.entries(SECTIONS)) {

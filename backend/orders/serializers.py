@@ -3,6 +3,8 @@ from django_countries.serializer_fields import CountryField
 from phonenumber_field.serializerfields import PhoneNumberField
 from rest_framework import serializers
 
+from catalog.models import Product
+
 from .models import Order, OrderItem
 from .services import make_guest_token
 
@@ -106,6 +108,23 @@ class OrderSerializer(serializers.ModelSerializer):
                   "email", "phone", "shipping_address", "billing_address", "shipping_method_name",
                   "customer_note", "discount_code", "subtotal", "discount_total", "shipping_total", "grand_total",
                   "tax_rate", "tax_total", "currency", "items", "created_at"]
+
+
+class CustomerOrderItemSerializer(OrderItemSerializer):
+    product_slug = serializers.SerializerMethodField()
+
+    class Meta(OrderItemSerializer.Meta):
+        fields = OrderItemSerializer.Meta.fields + ["product_slug"]
+
+    def get_product_slug(self, item) -> str | None:
+        """For a link to the product's page (to review it); null when it's no longer on sale."""
+        product = item.variant.product
+        return product.slug if product.status == Product.Status.ACTIVE else None
+
+
+class CustomerOrderSerializer(OrderSerializer):
+    """An order in the customer's account: its items link to their products."""
+    items = CustomerOrderItemSerializer(many=True)
 
 
 class CheckoutOrderSerializer(OrderSerializer):

@@ -24,6 +24,7 @@ How things are built, and why, is in `decisions.md`.
 - SEO-friendly URLs (slugs), meta title and description, sitemap
 
 - Favorites: a logged-in customer saves products with the heart, at most 100
+- Reviews: stars and text from customers who received the product, shown after staff approve them; average and count on product pages and cards
 
 ## 2. Cart & Checkout
 - Persistent cart (tied to the account, or to a guest token)
@@ -94,6 +95,7 @@ How things are built, and why, is in `decisions.md`.
 - Order management, with only the actions valid for each order's state
 - Shipping method management
 - Discount code management, with usage per code
+- Review moderation (approve, reject)
 - Customer and staff user management (invite staff, roles, deactivate, password reset, confirmation email)
 - Staff sign-in with email and password or Google, invite and reset links that open the panel
 - Last login recorded for everyone
@@ -124,7 +126,7 @@ How things are built, and why, is in `decisions.md`.
 - Home page: banner with three product slides, collections, categories, products on sale, about, FAQ
 - Product list with filters, sorting and pages, all kept in the address so a link shows the same list
 - Category and collection pages, search field on every page
-- Product page: photos, separate choices for color, storage and other options, price and sale price, stock status, related products
+- Product page: photos, separate choices for color, storage and other options, price and sale price, stock status, reviews, related products
 - Cart drawer that stays up to date across open tabs, with stock and price-change notices
 - Checkout as a guest or logged in: saved addresses, shipping method, discount code, totals checked before ordering
 - Order confirmation page, and a private link for guests to see their order
@@ -145,6 +147,7 @@ How things are built, and why, is in `decisions.md`.
 - Stock: one row per variant, with low-stock and sold-out tabs
 - Categories as a tree with order per level; collections with their own product order
 - Discount codes: list, create, edit, usage per code
+- Reviews: waiting, published and rejected, with search; the number waiting is on the home page
 - Shipping methods: add, edit, reorder, turn on and off, with a warning before turning off the last one
 - Users: staff and customers, invites and their state, last login, roles, name and phone, deactivate and activate, password and confirmation emails, a customer's orders
 - Warns before leaving a form with unsaved changes; works on phones

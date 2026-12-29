@@ -13,11 +13,13 @@ urlpatterns = [
     path("api/staff/", include("orders.staff_urls")),
     path("api/staff/", include("shipping.staff_urls")),
     path("api/staff/", include("discounts.staff_urls")),
+    path("api/staff/", include("reviews.staff_urls")),
     path("api/", include("catalog.urls")),
     path("api/", include("shipping.urls")),
     path("api/", include("cart.urls")),
     path("api/", include("orders.urls")),
     path("api/", include("favorites.urls")),
+    path("api/", include("reviews.urls")),
 ]
 
 if settings.DEBUG:

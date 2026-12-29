@@ -1,0 +1,237 @@
+/* The average and the customer's own review in a narrow column, everyone else's beside it. */
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-6) var(--space-8);
+  align-items: start;
+  margin-top: var(--space-8);
+  padding-top: var(--space-7);
+  border-top: 1px solid var(--color-border);
+}
+
+.side {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.title {
+  font-size: var(--text-xl);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+.average {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.average > span:last-child {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.number {
+  font-size: var(--text-2xl);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.muted {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.muted a {
+  color: var(--color-accent);
+}
+
+/* --- What customers wrote ------------------------------------------------------------ */
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.review:first-child {
+  padding-top: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.author {
+  font-weight: 600;
+}
+
+/* pre-line: the lines the customer typed stay lines. A long word (a link) breaks. */
+.text {
+  max-width: 65ch;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.verified {
+  font-size: var(--text-xs);
+  color: var(--color-accent);
+}
+
+.secondary {
+  margin-top: var(--space-5);
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.25s var(--ease),
+    border-color 0.25s var(--ease);
+}
+
+.secondary:hover {
+  border-color: var(--color-surface);
+  background: var(--color-surface);
+}
+
+.error {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-danger);
+}
+
+.error:empty {
+  display: none;
+}
+
+/* --- The customer's own ---------------------------------------------------------------- */
+
+.mine {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.mineTitle {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.primary {
+  padding: 0.8rem 1.5rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-text);
+  color: var(--color-background);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.25s var(--ease);
+}
+
+.primary:hover:not([aria-disabled="true"]) {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.primary[aria-disabled="true"],
+.secondary[aria-disabled="true"] {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.link {
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-3);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+
+.starRow {
+  display: flex;
+  margin-left: calc(-1 * var(--space-1)); /* the first star's own padding: line it up with the text */
+}
+
+/* relative: keeps the hidden radio inside its star. */
+.star {
+  position: relative;
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.star svg {
+  width: 2rem;
+  height: 2rem;
+  fill: var(--color-border);
+  transition: fill 0.15s var(--ease);
+}
+
+/* The chosen star and every one before it. */
+.star:has(input:checked) svg,
+.star:has(~ .star input:checked) svg {
+  fill: var(--color-decor);
+}
+
+/* While the pointer is over them, up to the one it's on. */
+.starRow:hover .star svg {
+  fill: var(--color-border);
+}
+
+.starRow .star:hover svg,
+.starRow .star:has(~ .star:hover) svg {
+  fill: var(--color-decor);
+}
+
+.star:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+}
+
+@media (max-width: 60rem) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

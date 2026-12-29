@@ -1,0 +1,19 @@
+/* One element: a row of five stars cut out of a two-color bar, amber up to --filled. */
+.stars {
+  display: inline-block;
+  flex: none;
+  width: 5em;
+  height: 1em;
+  background: linear-gradient(90deg, var(--color-decor) var(--filled), var(--color-border) var(--filled));
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9Z'/%3E%3C/svg%3E")
+    0 0 / 1em 1em repeat-x;
+}
+
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--color-muted);
+}

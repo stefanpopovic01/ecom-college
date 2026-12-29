@@ -14,7 +14,7 @@ export const PASSWORD = "e2e-test-password";
  * client's account), Google's sign-in script, and anything else a page might reach for. A
  * test then never depends on, or sends anything to, another site.
  */
-async function onlyLocalhost(context: BrowserContext) {
+export async function onlyLocalhost(context: BrowserContext) {
   await context.route(
     (url) => url.hostname !== "localhost",
     (route) => route.abort(),
