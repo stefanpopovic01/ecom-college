@@ -1,0 +1,116 @@
+"""
+manage.py seed_demo: invented orders that follow the real rules, and a --reset that
+removes them without touching anything real.
+"""
+from io import StringIO
+
+import pytest
+from django.core import mail
+from django.core.management import CommandError, call_command
+from django.db.models import Sum
+from django.utils import timezone
+
+from accounts.models import User
+from cart.models import Cart
+from catalog.models import Inventory, Product, StockMovement
+from catalog.services import create_product
+from discounts.models import DiscountCode
+from orders import services as orders
+from orders.models import Order
+from shipping.models import ShippingMethod
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture(autouse=True)
+def shop(settings):
+    settings.DEBUG = True
+    ShippingMethod.objects.create(name="Dostava", price="450.00", free_over="5000.00")
+    ShippingMethod.objects.create(name="Preuzimanje", price="0.00", requires_address=False)
+    for n in range(6):
+        create_product(name=f"Slušalice {n}", slug=f"slusalice-{n}", status=Product.Status.ACTIVE,
+                       variants=[{"sku": f"SL-{n}", "price": f"{(n + 1) * 2000}.00", "stock": 10}])
+
+
+def seed(*args):
+    out = StringIO()
+    call_command("seed_demo", *args, stdout=out)
+    return out.getvalue()
+
+
+def stock():
+    return dict(Inventory.objects.values_list("variant__sku", "quantity"))
+
+
+@pytest.mark.django_db(transaction=True)      # real commits: that's when the shop sends its emails
+def test_makes_orders_in_the_past_and_leaves_stock_as_it_was():
+    seed("--days", "15")
+
+    assert Order.objects.count() > 20
+    assert Order.objects.filter(status="delivered").exists()
+    assert not Order.objects.filter(created_at__gt=timezone.now()).exists()
+    assert not Order.objects.exclude(email__endswith="@example.com").exists()
+    assert set(stock().values()) == {10}
+    assert mail.outbox == []
+
+
+def test_every_stock_history_adds_up():
+    seed("--days", "15")
+    for inventory in Inventory.objects.all():
+        balance = 0
+        for movement in StockMovement.objects.filter(variant=inventory.variant).order_by("created_at"):
+            balance += movement.quantity_change
+            assert movement.quantity_after == balance >= 0
+        assert balance == inventory.quantity
+
+
+def test_does_nothing_when_there_are_orders():
+    seed("--days", "5")
+    count = Order.objects.count()
+    assert "already has orders" in seed("--days", "5")
+    assert Order.objects.count() == count
+
+
+def test_reset_replaces_the_demo_data_and_keeps_real_data():
+    real = User.objects.create_user("kupac@shop.rs", "Lozinka-2026", first_name="Pravi", last_name="Kupac")
+    seed("--days", "10")
+    old = set(Order.objects.values_list("pk", flat=True))
+    kept = Order.objects.filter(status__in=["confirmed", "pending", "packed", "shipped", "delivered"]).first()
+    Order.objects.filter(pk=kept.pk).update(email=real.email, user=real)
+    sold = -kept.stock_movements.aggregate(total=Sum("quantity_change"))["total"]
+
+    seed("--reset", "--days", "10")
+
+    assert old & set(Order.objects.values_list("pk", flat=True)) == {kept.pk}
+    assert User.objects.filter(pk=real.pk).exists()
+    assert Cart.objects.filter(order=None).count() == 0
+    assert DiscountCode.objects.count() == 6
+    assert sum(stock().values()) == 60 - sold
+
+
+def test_reset_puts_stock_back_after_a_demo_order_was_cancelled_by_hand():
+    seed("--days", "10")
+    order = Order.objects.filter(status__in=["pending", "confirmed", "packed"]).first()
+    if order is None:
+        order = Order.objects.filter(status="delivered").first()
+        orders.return_order(order, by=None)
+    else:
+        orders.cancel_order(order, by=None, reason="Ručno")
+    assert sum(stock().values()) > 60
+
+    seed("--reset", "--days", "10")
+    assert set(stock().values()) == {10}
+
+
+def test_reset_is_refused_in_production(settings):
+    seed("--days", "5")
+    settings.DEBUG = False
+    with pytest.raises(CommandError, match="DEBUG=False"):
+        seed("--reset")
+    assert Order.objects.exists()
+
+
+def test_needs_a_catalog():
+    Product.objects.update(status=Product.Status.DRAFT)
+    with pytest.raises(CommandError, match="seed_catalog"):
+        seed()
