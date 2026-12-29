@@ -1379,8 +1379,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * @description How many orders are in each status, and how many still need a fiscal receipt: the
-         *     dashboard's tab counts. One query with a filtered COUNT per number, instead of the
+         * @description How many orders are in each status, and how many still need a fiscal receipt or a
+         *     refund: the dashboard's tab counts. One query with a filtered COUNT per number, instead of the
          *     dashboard sending a list request per tab just to read its count. Always over all
          *     orders (not the list's search or dates), so a tab's number doesn't change as you type.
          */
@@ -2638,6 +2638,7 @@ export interface components {
         OrderSummary: {
             total: number;
             missing_receipt: number;
+            refund_due: number;
             by_status: components["schemas"]["OrderStatusCounts"];
         };
         /** @description The customer's own review, with whether it's published yet. */
@@ -3011,6 +3012,8 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             provider: string;
+            /** @default  */
+            provider_charge_id: string;
             /** Format: decimal */
             amount: string;
             currency?: string;
@@ -3481,6 +3484,8 @@ export interface components {
             shipments: components["schemas"]["Shipment"][];
             payments: components["schemas"]["Payment"][];
             readonly allowed_actions: string[];
+            /** Format: date-time */
+            reserved_until?: string | null;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -5773,6 +5778,7 @@ export interface operations {
                  *     * `refunded` - Refunded
                  */
                 payment_status?: "paid" | "refunded" | "unpaid";
+                refund_due?: boolean;
                 search?: string;
                 /**
                  * @description * `awaiting_payment` - Awaiting payment

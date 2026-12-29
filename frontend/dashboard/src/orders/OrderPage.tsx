@@ -11,8 +11,9 @@ import {
   eventAuthor,
   eventNote,
   eventTitle,
-  paymentMethodLabel,
+  isRefundDue,
   paymentRecordStatusLabel,
+  paymentSummary,
   readAddress,
   sameAddress,
   shipmentStatusLabel,
@@ -20,7 +21,7 @@ import {
   type Address,
   type OrderDetail,
 } from "./details";
-import { PAYMENT_LABELS } from "./labels";
+import { useCan } from "../auth/staff";
 import { EditDetails } from "./EditDetails";
 import { NoteForm } from "./NoteForm";
 import { OrderActions, type ActionResult } from "./OrderActions";
@@ -73,19 +74,23 @@ function OrderDetails({ order }: { order: OrderDetail }) {
     <>
       <PageHeader title={`Porudžbina ${order.order_number}`}>
         <OrderActions order={order} onResult={setResult} />
-        <Link to="stampa" className="button">
-          Lista za pakovanje
-        </Link>
+        {/* Nothing to pack until it's paid. */}
+        {order.status !== "awaiting_payment" && (
+          <Link to="stampa" className="button">
+            Lista za pakovanje
+          </Link>
+        )}
       </PageHeader>
       <p className={styles.summary}>
         <StatusBadge status={order.status ?? "pending"} />
         <span>Primljena {formatDateTime(order.created_at)}</span>
-        <span>{PAYMENT_LABELS[order.payment_status ?? "unpaid"]}</span>
+        <span>{paymentSummary(order)}</span>
       </p>
       {/* Always on the page, so screen readers announce the text when it appears. */}
       <p role="status" className={result ? (result.failed ? styles.resultFailed : styles.result) : undefined}>
         {result?.text}
       </p>
+      <PaymentNotice order={order} />
 
       {order.customer_note && (
         <aside className={styles.note}>
@@ -276,11 +281,45 @@ function Delivery({ order }: { order: OrderDetail }) {
   );
 }
 
+/** What staff should know about the money before they do anything else. */
+function PaymentNotice({ order }: { order: OrderDetail }) {
+  const canRefund = useCan()("orders.manage_payments");
+
+  if (order.status === "awaiting_payment") {
+    return (
+      <aside className={styles.note}>
+        <h2>Kupac još nije platio</h2>
+        <p>
+          Proizvodi su rezervisani{order.reserved_until && ` do ${formatDateTime(order.reserved_until)}`}. Kada plati,
+          porudžbina prelazi u nove. Ako ne plati, sama se otkazuje i ništa ne treba da radite.
+        </p>
+      </aside>
+    );
+  }
+  if (isRefundDue(order)) {
+    const byCard = order.payment_method === "card";
+    return (
+      <aside className={styles.note}>
+        <h2>Novac još nije vraćen kupcu</h2>
+        <p>
+          {byCard && order.status === "cancelled" && "Automatski povraćaj na karticu nije uspeo. "}
+          {!canRefund
+            ? "Javite kolegi koji vodi plaćanja."
+            : byCard
+              ? "Novac vratite dugmetom „Vrati novac”."
+              : "Kada ga pošaljete na račun kupca, označite to dugmetom „Novac vraćen”."}
+        </p>
+      </aside>
+    );
+  }
+  return null;
+}
+
 function Payment({ order }: { order: OrderDetail }) {
   return (
     <div className={styles.lines}>
       <span>
-        {paymentMethodLabel(order.payment_method)}, {PAYMENT_LABELS[order.payment_status ?? "unpaid"].toLowerCase()}
+        {paymentSummary(order)}
       </span>
       {order.payments.map((payment) => (
         <div key={payment.id} className={styles.record}>
@@ -288,6 +327,10 @@ function Payment({ order }: { order: OrderDetail }) {
             {formatMoney(payment.amount)}, {paymentRecordStatusLabel(payment.status).toLowerCase()}
           </span>
           <span className={styles.muted}>{formatDateTime(payment.updated_at)}</span>
+          {/* To find it in Stripe's own dashboard. */}
+          {payment.provider_charge_id && (
+            <span className={`${styles.muted} ${styles.chargeId}`}>Stripe: {payment.provider_charge_id}</span>
+          )}
         </div>
       ))}
       <span className={styles.muted}>

@@ -70,10 +70,11 @@ How things are built, and why, is in `decisions.md`.
 
 ## 5. Payments
 - Cash on delivery
-- Card payments through Stripe, test mode only: Serbian card form at checkout, for guests and customers, with 3D Secure (the dashboard is next)
+- Card payments through Stripe, test mode only: Serbian card form at checkout, for guests and customers, with 3D Secure
 - A refused card can be tried again on the order's page
 - Stock held for 30 minutes while a card order waits for payment
 - Automatic refund when a paid card order is cancelled, refund button for returned ones
+- Orders whose money still has to go back: listed on the panel's home page, with a filter, and a retry when Stripe refused
 
 ## 6. Shipping & Fulfillment
 - Flat shipping rates with an optional free-shipping threshold

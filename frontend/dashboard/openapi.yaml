@@ -1962,6 +1962,10 @@ paths:
           * `paid` - Paid
           * `refunded` - Refunded
       - in: query
+        name: refund_due
+        schema:
+          type: boolean
+      - in: query
         name: search
         schema:
           type: string
@@ -2381,8 +2385,8 @@ paths:
     get:
       operationId: staff_orders_summary_retrieve
       description: |-
-        How many orders are in each status, and how many still need a fiscal receipt: the
-        dashboard's tab counts. One query with a filtered COUNT per number, instead of the
+        How many orders are in each status, and how many still need a fiscal receipt or a
+        refund: the dashboard's tab counts. One query with a filtered COUNT per number, instead of the
         dashboard sending a list request per tab just to read its count. Always over all
         orders (not the list's search or dates), so a tab's number doesn't change as you type.
       tags:
@@ -5042,11 +5046,14 @@ components:
           type: integer
         missing_receipt:
           type: integer
+        refund_due:
+          type: integer
         by_status:
           $ref: '#/components/schemas/OrderStatusCounts'
       required:
       - by_status
       - missing_receipt
+      - refund_due
       - total
     OwnReview:
       type: object
@@ -5758,6 +5765,10 @@ components:
         provider:
           type: string
           maxLength: 20
+        provider_charge_id:
+          type: string
+          default: ''
+          maxLength: 255
         amount:
           type: string
           format: decimal
@@ -6903,6 +6914,10 @@ components:
           items:
             type: string
           readOnly: true
+        reserved_until:
+          type: string
+          format: date-time
+          nullable: true
         created_at:
           type: string
           format: date-time

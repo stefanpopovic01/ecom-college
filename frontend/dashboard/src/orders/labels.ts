@@ -17,6 +17,7 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
 
 /** The list's tabs, in the order an order moves through them. */
 export const STATUS_TABS: { status: OrderStatus; label: string }[] = [
+  { status: "awaiting_payment", label: "Čekaju uplatu" },
   { status: "pending", label: "Nove" },
   { status: "confirmed", label: "Potvrđene" },
   { status: "packed", label: "Spakovane" },

@@ -64,8 +64,8 @@ function ActionDialog({
     run.mutate(
       { action: action.name, body },
       {
-        onSuccess: () => {
-          onResult({ text: action.done, failed: false });
+        onSuccess: (updated) => {
+          onResult({ text: action.done(updated), failed: action.unfinished?.(updated) ?? false });
           dialog.current?.close();
         },
         onError: (error) => {

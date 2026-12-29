@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import type { components } from "../lib/api/schema";
 import { formatDateTime, formatMoney } from "../lib/format";
 
-import { PAYMENT_LABELS } from "./labels";
+import { isRefundDue, paymentSummary } from "./details";
 import styles from "./OrdersTable.module.css";
 import { StatusBadge } from "./StatusBadge";
 
@@ -54,10 +54,11 @@ export function OrdersTable({ orders }: { orders: OrderRow[] }) {
               </td>
               <td className={`${styles.number} ${styles.items}`}>{order.item_count}</td>
               <td className={`${styles.number} ${styles.total}`}>{formatMoney(order.grand_total)}</td>
-              <td className={styles.payment}>{PAYMENT_LABELS[order.payment_status ?? "unpaid"]}</td>
+              <td className={styles.payment}>{paymentSummary(order)}</td>
               <td className={styles.status}>
                 <StatusBadge status={status} />
                 {missingReceipt && <span className={styles.flag}>Bez računa</span>}
+                {isRefundDue(order) && <span className={styles.flag}>Vratiti novac</span>}
               </td>
             </tr>
           );

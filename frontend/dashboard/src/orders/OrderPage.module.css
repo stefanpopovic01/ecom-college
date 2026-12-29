@@ -300,3 +300,8 @@ img.thumb {
     grid-area: total;
   }
 }
+
+/* A long id without spaces: break it rather than push the panel wider. */
+.chargeId {
+  overflow-wrap: anywhere;
+}

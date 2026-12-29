@@ -47,6 +47,7 @@ class OrderSummarySerializer(serializers.Serializer):
     """Order counts for the dashboard's tabs (GET /api/staff/orders/summary/)."""
     total = serializers.IntegerField()
     missing_receipt = serializers.IntegerField()
+    refund_due = serializers.IntegerField()
     by_status = OrderStatusCountsSerializer()
 
 
@@ -90,7 +91,7 @@ class ShipmentSerializer(serializers.ModelSerializer):
 class PaymentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Payment
-        fields = ["id", "provider", "amount", "currency", "status", "created_at", "updated_at"]
+        fields = ["id", "provider", "provider_charge_id", "amount", "currency", "status", "created_at", "updated_at"]
 
 
 class StaffOrderDetailSerializer(serializers.ModelSerializer):
@@ -111,7 +112,7 @@ class StaffOrderDetailSerializer(serializers.ModelSerializer):
                   "fiscal_receipt_number",
                   "subtotal", "discount_total", "shipping_total", "grand_total", "tax_rate", "tax_total",
                   "currency", "items", "events", "shipments", "payments", "allowed_actions",
-                  "created_at", "updated_at"]
+                  "reserved_until", "created_at", "updated_at"]
 
     def get_customer_account(self, order) -> str | None:
         return order.user.email if order.user else None

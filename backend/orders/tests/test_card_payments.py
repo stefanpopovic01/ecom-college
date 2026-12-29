@@ -438,6 +438,12 @@ def test_failed_refund_can_be_tried_again(paid, fake, client_for, django_capture
     assert cancelled.status_code == 200, cancelled.data
     assert states(paid) == ("cancelled", "paid", "succeeded")
 
+    # Staff find it: on the home page's list, in the filter, on the order.
+    assert boss.get("/api/staff/orders/summary/").data["refund_due"] == 1
+    assert [row["order_number"] for row in boss.get("/api/staff/orders/?refund_due=true").data["results"]] == [
+        paid.order_number]
+    assert "mark_refunded" in cancelled.data["allowed_actions"]
+
     refused = boss.post(url + "mark-refunded/")
     assert (refused.status_code, refused.data["code"]) == (503, "refund_failed")
     assert states(paid) == ("cancelled", "paid", "succeeded")
@@ -446,6 +452,8 @@ def test_failed_refund_can_be_tried_again(paid, fake, client_for, django_capture
     assert boss.post(url + "mark-refunded/").status_code == 200
     assert states(paid) == ("cancelled", "refunded", "refunded")
     assert boss.post(url + "mark-refunded/").status_code == 409
+    assert boss.get("/api/staff/orders/summary/").data["refund_due"] == 0
+    assert boss.get("/api/staff/orders/?refund_due=true").data["count"] == 0
     assert len(fake.refunded) == 1
 
 

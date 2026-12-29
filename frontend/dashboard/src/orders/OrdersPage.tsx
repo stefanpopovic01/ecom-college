@@ -111,11 +111,19 @@ export function OrdersPage() {
           />
           Bez fiskalnog računa {counts && <span className={styles.count}>{counts.missing_receipt}</span>}
         </label>
+        <label className={styles.check}>
+          <input
+            type="checkbox"
+            checked={filters.refundDue}
+            onChange={(event) => update({ refundDue: event.target.checked })}
+          />
+          Za povraćaj novca {counts && <span className={styles.count}>{counts.refund_due}</span>}
+        </label>
         {hasFilters(filters) && (
           <button
             type="button"
             className={styles.reset}
-            onClick={() => update({ search: "", from: "", to: "", missingReceipt: false })}
+            onClick={() => update({ search: "", from: "", to: "", missingReceipt: false, refundDue: false })}
           >
             Poništi filtere
           </button>
@@ -133,7 +141,7 @@ export function OrdersPage() {
             <button
               type="button"
               className="button"
-              onClick={() => update({ search: "", from: "", to: "", missingReceipt: false })}
+              onClick={() => update({ search: "", from: "", to: "", missingReceipt: false, refundDue: false })}
             >
               Poništi filtere
             </button>

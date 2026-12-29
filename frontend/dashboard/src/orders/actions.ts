@@ -6,7 +6,7 @@
 import { ApiError } from "../lib/api/query";
 import { formatMoney } from "../lib/format";
 
-import type { OrderDetail } from "./details";
+import { isRefundDue, type OrderDetail } from "./details";
 
 export type ActionName =
   "confirm" | "pack" | "ship" | "deliver" | "return" | "cancel" | "mark_paid" | "mark_refunded" | "fiscal_receipt";
@@ -32,7 +32,9 @@ export type OrderAction = {
   /** The dialog's confirm button: the same words as the page's button, or a fuller version. */
   confirm: (order: OrderDetail) => string;
   /** Shown on the page after it worked. */
-  done: string;
+  done: (updated: OrderDetail) => string;
+  /** It worked, but something is left to do: `done` is shown as a warning. */
+  unfinished?: (updated: OrderDetail) => boolean;
   /** Moves the order forward: the page's main button. */
   primary?: boolean;
   /** Can't be undone: red buttons. */
@@ -47,6 +49,7 @@ const FULFILL = "orders.fulfill_orders";
 const PAYMENTS = "orders.manage_payments";
 
 const isPickup = (order: OrderDetail) => !order.requires_address;
+const byCard = (order: OrderDetail) => order.payment_method === "card";
 const awaitsCash = (order: OrderDetail) => order.payment_method === "cod" && order.payment_status === "unpaid";
 
 export const ACTIONS: Record<ActionName, OrderAction> = {
@@ -57,7 +60,7 @@ export const ACTIONS: Record<ActionName, OrderAction> = {
     title: () => "Potvrditi porudžbinu?",
     description: () => "Porudžbina prelazi u potvrđene i čeka pakovanje.",
     confirm: () => "Potvrdi",
-    done: "Porudžbina je potvrđena.",
+    done: () => "Porudžbina je potvrđena.",
     primary: true,
   },
   pack: {
@@ -67,7 +70,7 @@ export const ACTIONS: Record<ActionName, OrderAction> = {
     title: () => "Označiti kao spakovano?",
     description: () => "Ako ste izdali fiskalni račun, upišite njegov broj. Možete ga dodati i kasnije.",
     confirm: () => "Spakovano",
-    done: "Porudžbina je spakovana.",
+    done: () => "Porudžbina je spakovana.",
     primary: true,
     field: { name: "fiscal_receipt_number", label: "Broj fiskalnog računa", maxLength: 64 },
   },
@@ -80,7 +83,7 @@ export const ACTIONS: Record<ActionName, OrderAction> = {
       "Kupac dobija email sa brojem pošiljke." +
       (awaitsCash(order) ? ` Kurir naplaćuje ${formatMoney(order.grand_total)} pouzećem.` : ""),
     confirm: () => "Pošalji",
-    done: "Porudžbina je poslata.",
+    done: () => "Porudžbina je poslata.",
     primary: true,
     // Required while every shipping method is the manual courier (staff copy the number
     // from the courier's site). A courier whose API makes the number would change this.
@@ -96,7 +99,7 @@ export const ACTIONS: Record<ActionName, OrderAction> = {
       "Porudžbina prelazi u isporučene." +
       (awaitsCash(order) ? " Plaćanje označite posebno, kada novac od pouzeća stigne." : ""),
     confirm: (order) => (isPickup(order) ? "Preuzeto" : "Isporučeno"),
-    done: "Porudžbina je isporučena.",
+    done: () => "Porudžbina je isporučena.",
     primary: true,
   },
   return: {
@@ -104,9 +107,13 @@ export const ACTIONS: Record<ActionName, OrderAction> = {
     permission: FULFILL,
     button: () => "Vraćeno",
     title: () => "Evidentirati povraćaj?",
-    description: () => "Za pošiljku koju je kurir vratio ili koju je kupac vratio u roku za odustanak.",
+    description: (order) =>
+      "Za pošiljku koju je kurir vratio ili koju je kupac vratio u roku za odustanak." +
+      (byCard(order) && order.payment_status === "paid"
+        ? " Novac na karticu vratite posebno, dugmetom „Vrati novac”."
+        : ""),
     confirm: () => "Evidentiraj povraćaj",
-    done: "Povraćaj je evidentiran.",
+    done: () => "Povraćaj je evidentiran.",
     danger: true,
     restock: true,
     field: { name: "note", label: "Napomena", hint: "Na primer razlog povraćaja.", multiline: true, maxLength: 1000 },
@@ -116,10 +123,21 @@ export const ACTIONS: Record<ActionName, OrderAction> = {
     permission: MANAGE,
     button: () => "Otkaži",
     title: () => "Otkazati porudžbinu?",
-    description: () =>
-      "Proizvodi se vraćaju na stanje, a kupac dobija email da je porudžbina otkazana. Otkazivanje se ne može poništiti.",
+    description: (order) =>
+      "Proizvodi se vraćaju na stanje, a kupac dobija email da je porudžbina otkazana." +
+      (byCard(order) && order.payment_status === "paid"
+        ? ` ${formatMoney(order.grand_total)} se odmah vraća na karticu kojom je plaćeno.`
+        : "") +
+      " Otkazivanje se ne može poništiti.",
     confirm: () => "Otkaži porudžbinu",
-    done: "Porudžbina je otkazana.",
+    // The refund is automatic, but Stripe can refuse it or be down; the order is cancelled anyway.
+    done: (updated) =>
+      isRefundDue(updated)
+        ? "Porudžbina je otkazana, ali novac nije vraćen na karticu."
+        : updated.payment_status === "refunded"
+          ? "Porudžbina je otkazana, a novac je vraćen na karticu."
+          : "Porudžbina je otkazana.",
+    unfinished: isRefundDue,
     danger: true,
     field: {
       name: "reason",
@@ -137,16 +155,20 @@ export const ACTIONS: Record<ActionName, OrderAction> = {
     title: () => "Označiti kao plaćeno?",
     description: (order) => `Novac od pouzeća (${formatMoney(order.grand_total)}) je stigao od kurira.`,
     confirm: () => "Naplaćeno",
-    done: "Porudžbina je označena kao plaćena.",
+    done: () => "Porudžbina je označena kao plaćena.",
   },
   mark_refunded: {
     name: "mark_refunded",
     permission: PAYMENTS,
-    button: () => "Novac vraćen",
-    title: () => "Označiti novac kao vraćen?",
-    description: (order) => `Kupcu je vraćeno ${formatMoney(order.grand_total)}.`,
-    confirm: () => "Novac vraćen",
-    done: "Porudžbina je označena kao refundirana.",
+    // Cash: someone already sent it from the bank, this records it. Card: this sends it.
+    button: (order) => (byCard(order) ? "Vrati novac" : "Novac vraćen"),
+    title: (order) => (byCard(order) ? "Vratiti novac na karticu?" : "Označiti novac kao vraćen?"),
+    description: (order) =>
+      byCard(order)
+        ? `Kupcu se odmah vraća ${formatMoney(order.grand_total)} na karticu kojom je platio. Ovo se ne može poništiti.`
+        : `Kupcu je vraćeno ${formatMoney(order.grand_total)}.`,
+    confirm: (order) => (byCard(order) ? "Vrati novac" : "Novac vraćen"),
+    done: (order) => (byCard(order) ? "Novac je vraćen na karticu." : "Porudžbina je označena kao refundirana."),
   },
   fiscal_receipt: {
     name: "fiscal_receipt",
@@ -158,7 +180,7 @@ export const ACTIONS: Record<ActionName, OrderAction> = {
         ? "Ispravka ostaje zabeležena u istoriji, sa starim brojem."
         : "Broj sa fiskalnog računa izdatog za ovu porudžbinu.",
     confirm: () => "Sačuvaj",
-    done: "Broj računa je sačuvan.",
+    done: () => "Broj računa je sačuvan.",
     field: { name: "fiscal_receipt_number", label: "Broj fiskalnog računa", required: true, maxLength: 64 },
   },
 };
@@ -186,6 +208,8 @@ export function actionErrorMessage(error: Error) {
       return "Pošiljka nije kreirana. Proverite broj pošiljke i pokušajte ponovo.";
     case "duplicate_tracking":
       return "Ovaj broj pošiljke već postoji na drugoj porudžbini.";
+    case "refund_failed":
+      return "Novac nije vraćen: Stripe ne odgovara ili je odbio zahtev. Pokušajte ponovo za minut.";
   }
   if (error.status === 400) return "Proverite unos i pokušajte ponovo.";
   return "Radnja nije uspela. Pokušajte ponovo za minut.";

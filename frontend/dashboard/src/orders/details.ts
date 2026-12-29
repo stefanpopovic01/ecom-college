@@ -32,6 +32,16 @@ const PAYMENT_RECORD_STATUSES: Record<Schemas["PaymentRecordStatusEnum"], string
 const COURIERS: Record<string, string> = { manual: "Kurir (ručni unos)" };
 
 export const paymentMethodLabel = (code = "") => PAYMENT_METHODS[code] ?? code;
+/** "Karticom, plaćeno": how and whether, together. */
+export function paymentSummary(order: Pick<OrderDetail, "payment_method" | "payment_status">) {
+  return `${paymentMethodLabel(order.payment_method)}, ${PAYMENT_LABELS[order.payment_status ?? "unpaid"].toLowerCase()}`;
+}
+
+/** Paid, but cancelled or returned: the money should go back (REFUND_DUE in staff_views.py). */
+export function isRefundDue(order: Pick<OrderDetail, "status" | "payment_status">) {
+  return order.payment_status === "paid" && (order.status === "cancelled" || order.status === "returned");
+}
+
 export const shipmentStatusLabel = (code: Schemas["ShipmentStatusEnum"] = "created") => SHIPMENT_STATUSES[code];
 export const paymentRecordStatusLabel = (code: Schemas["PaymentRecordStatusEnum"] = "pending") =>
   PAYMENT_RECORD_STATUSES[code];

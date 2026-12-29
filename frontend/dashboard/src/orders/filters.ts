@@ -11,6 +11,7 @@ export type OrderFilters = {
   from: string; // "2026-12-01", or "" for no limit
   to: string;
   missingReceipt: boolean;
+  refundDue: boolean; // paid, cancelled or returned, the money not sent back yet
   page: number;
 };
 
@@ -24,6 +25,7 @@ export function readFilters(params: URLSearchParams): OrderFilters {
     from: params.get("od") ?? "",
     to: params.get("do") ?? "",
     missingReceipt: params.get("bez_racuna") === "1",
+    refundDue: params.get("za_povracaj") === "1",
     page: Number.isInteger(page) && page > 1 ? page : 1,
   };
 }
@@ -36,6 +38,7 @@ export function writeFilters(filters: OrderFilters): URLSearchParams {
   if (filters.from) params.set("od", filters.from);
   if (filters.to) params.set("do", filters.to);
   if (filters.missingReceipt) params.set("bez_racuna", "1");
+  if (filters.refundDue) params.set("za_povracaj", "1");
   if (filters.page > 1) params.set("strana", String(filters.page));
   return params;
 }
@@ -48,10 +51,11 @@ export function toApiQuery(filters: OrderFilters) {
     created_from: filters.from || undefined,
     created_to: filters.to || undefined,
     missing_receipt: filters.missingReceipt || undefined,
+    refund_due: filters.refundDue || undefined,
     page: filters.page,
   };
 }
 
 export function hasFilters(filters: OrderFilters) {
-  return Boolean(filters.search || filters.from || filters.to || filters.missingReceipt);
+  return Boolean(filters.search || filters.from || filters.to || filters.missingReceipt || filters.refundDue);
 }

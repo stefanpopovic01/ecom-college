@@ -15,6 +15,7 @@ const ROWS = [
   { key: "confirmed", label: "Potvrđene, za pakovanje", search: "?status=confirmed" },
   { key: "packed", label: "Spakovane, za slanje", search: "?status=packed" },
   { key: "missing_receipt", label: "Bez fiskalnog računa", search: "?bez_racuna=1" },
+  { key: "refund_due", label: "Za povraćaj novca", search: "?za_povracaj=1" },
 ] as const;
 
 export function TodoList() {
@@ -39,8 +40,8 @@ export function TodoList() {
       ) : (
         <ul className={styles.list}>
           {ROWS.map((row) => {
-            const count =
-              row.key === "missing_receipt" ? summary.data.missing_receipt : summary.data.by_status[row.key];
+            const { by_status, ...others } = summary.data;
+            const count = { ...others, ...by_status }[row.key];
             return <Row key={row.key} to={`/porudzbine${row.search}`} label={row.label} count={count} />;
           })}
           {reviews.data && <Row to="/recenzije" label="Recenzije, čekaju odobrenje" count={reviews.data.pending} />}

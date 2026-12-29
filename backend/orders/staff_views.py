@@ -45,6 +45,10 @@ CONFLICT_CODES = {"invalid_transition", "not_editable", "not_shipped", "not_retu
 MISSING_RECEIPT = Q(status__in=[Order.Status.PACKED, Order.Status.SHIPPED, Order.Status.DELIVERED],
                     fiscal_receipt_number="")
 
+# Paid, but the shop kept (or got back) the goods, so the money should go back: the orders
+# mark_refunded accepts (_can_be_refunded in services.py). Used twice, like the one above.
+REFUND_DUE = Q(status__in=[Order.Status.CANCELLED, Order.Status.RETURNED], payment_status=Order.PaymentStatus.PAID)
+
 
 class StaffOrderFilter(django_filters.FilterSet):
     """
@@ -55,6 +59,7 @@ class StaffOrderFilter(django_filters.FilterSet):
         ?created_to=2026-12-31
         ?is_guest=true
         ?missing_receipt=true            packed/shipped/delivered but no fiscal receipt number yet
+        ?refund_due=true                 cancelled/returned and paid: the money isn't back yet
     """
     status = django_filters.ChoiceFilter(choices=Order.Status.choices)
     payment_status = django_filters.ChoiceFilter(choices=Order.PaymentStatus.choices)
@@ -63,6 +68,7 @@ class StaffOrderFilter(django_filters.FilterSet):
     created_to = django_filters.DateFilter(field_name="created_at", lookup_expr="date__lte")
     is_guest = django_filters.BooleanFilter(field_name="user", lookup_expr="isnull")
     missing_receipt = django_filters.BooleanFilter(method="filter_missing_receipt")
+    refund_due = django_filters.BooleanFilter(method="filter_refund_due")
 
     class Meta:
         model = Order
@@ -70,6 +76,9 @@ class StaffOrderFilter(django_filters.FilterSet):
 
     def filter_missing_receipt(self, queryset, name, value):
         return queryset.filter(MISSING_RECEIPT) if value else queryset.exclude(MISSING_RECEIPT)
+
+    def filter_refund_due(self, queryset, name, value):
+        return queryset.filter(REFUND_DUE) if value else queryset.exclude(REFUND_DUE)
 
     def filter_search(self, queryset, name, value):
         value = value.strip()
@@ -126,19 +135,21 @@ class StaffOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewse
     @action(detail=False, methods=["get"])
     def summary(self, request):
         """
-        How many orders are in each status, and how many still need a fiscal receipt: the
-        dashboard's tab counts. One query with a filtered COUNT per number, instead of the
+        How many orders are in each status, and how many still need a fiscal receipt or a
+        refund: the dashboard's tab counts. One query with a filtered COUNT per number, instead of the
         dashboard sending a list request per tab just to read its count. Always over all
         orders (not the list's search or dates), so a tab's number doesn't change as you type.
         """
         counts = Order.objects.aggregate(
             total=Count("pk"),
             missing_receipt=Count("pk", filter=MISSING_RECEIPT),
+            refund_due=Count("pk", filter=REFUND_DUE),
             **{status: Count("pk", filter=Q(status=status)) for status in Order.Status.values},
         )
         return Response({
             "total": counts.pop("total"),
             "missing_receipt": counts.pop("missing_receipt"),
+            "refund_due": counts.pop("refund_due"),
             "by_status": counts,        # what's left: one count per status
         })
 
