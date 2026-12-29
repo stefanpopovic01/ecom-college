@@ -8,12 +8,12 @@ class ProductFilter(django_filters.FilterSet):
     """
     Query parameters for the public product list:
 
-        ?category=muskarci       the category and all its subcategories
+        ?category=audio          the category and all its subcategories
         ?min_price=1000          cheapest variant costs at least 1000
         ?max_price=3000          cheapest variant costs at most 3000
         ?in_stock=true           at least one unit can be bought
         ?on_sale=true            the cheapest variant has a crossed-out price
-        ?collection=letnja       products in that (active) collection, in the collection's order
+        ?collection=za-studente  products in that (active) collection, in the collection's order
 
     These filter on the annotations from ProductListView.get_queryset
     (min_price, available_stock, compare_at_price), so this FilterSet only
@@ -87,7 +87,7 @@ class StaffProductFilter(django_filters.FilterSet):
     """
     Filters for the staff product list (all statuses):
 
-        ?search=majica           name (diacritics ignored) or any variant's SKU contains the text
+        ?search=slusalice        name (diacritics ignored) or any variant's SKU contains the text
         ?status=draft            draft / active / archived
         ?category=<uuid>         exactly this category (no subcategories)
         ?in_stock=false          only products with nothing left to sell

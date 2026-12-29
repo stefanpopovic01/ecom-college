@@ -83,7 +83,7 @@ How things are built, and why, is in `decisions.md`.
 
 ## 8. Marketing
 - Discount codes: percentage, fixed amount, free shipping; minimum order, dates, total and per-customer limits
-- Collections for promotions ("Letnja kolekcija")
+- Collections for promotions ("Za studente")
 - Sitemap and SEO metadata
 
 ## 9. Staff API

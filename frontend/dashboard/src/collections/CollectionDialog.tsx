@@ -122,7 +122,7 @@ export function CollectionDialog({
             maxLength={128}
             // The same rule as products and categories: what the shop's links need.
             pattern="[a-z0-9]+(-[a-z0-9]+)*"
-            title="Samo mala slova bez kvačica, brojevi i crtice između reči, na primer: pokloni-za-nju"
+            title="Samo mala slova bez kvačica, brojevi i crtice između reči, na primer: za-studente"
             autoCapitalize="off"
             spellCheck={false}
             aria-invalid={fromApi.slug ? true : undefined}

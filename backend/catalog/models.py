@@ -184,7 +184,7 @@ class StockMovement(models.Model):
 
 
 class Collection(models.Model):
-    """A hand-picked group of products: "Letnja kolekcija", "Pokloni za nju"."""
+    """A hand-picked group of products: "Najprodavanije", "Za studente"."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=128)
     slug = models.SlugField(max_length=128, unique=True)
