@@ -3,7 +3,7 @@
  * Django, panel and shop, runs the tests in Chromium, and stops them again. How to run
  * them, and why they exist: README.md here.
  *
- * Everything runs on ports of its own (8002, 5175, 3001) with its own database
+ * Everything runs on ports of its own (8002, 5175, 3001, 8003) with its own database
  * (ecom_college_e2e), so a test run never touches the development servers (8000, 5173, 3000) or
  * their data.
  */
@@ -14,6 +14,7 @@ import { defineConfig, devices } from "@playwright/test";
 export const API = "http://localhost:8002";
 export const PANEL = "http://localhost:5175";
 export const SHOP = "http://localhost:3001";
+export const FAKE_STRIPE = "http://localhost:8003";
 
 const CI = Boolean(process.env.CI);
 
@@ -42,8 +43,9 @@ const django = {
   FRONTEND_ORIGINS: `${SHOP},${PANEL}`,
   EMAIL_BACKEND: "console",
   CLOUDINARY_URL: "cloudinary://111111111111111:fake-secret-for-tests@e2e-fake-cloud",
-  // No card payments, whatever backend/.env has: these tests never reach Stripe.
-  STRIPE_SECRET_KEY: "",
+  // Whatever backend/.env has, these tests never reach Stripe: fake-stripe.mjs answers instead.
+  STRIPE_SECRET_KEY: "sk_test_e2e",
+  STRIPE_API_BASE: FAKE_STRIPE,
   STRIPE_WEBHOOK_SECRET: "",
 };
 const python = process.env.PYTHON ?? "env/bin/python";
@@ -67,6 +69,12 @@ export default defineConfig({
   },
   // Started one after another, in this order: the shop's build reads pages from the API.
   webServer: [
+    {
+      name: "Stripe",
+      command: "node fake-stripe.mjs",
+      url: FAKE_STRIPE,
+      reuseExistingServer: false,
+    },
     {
       name: "Django",
       cwd: "../backend",
@@ -98,7 +106,7 @@ export default defineConfig({
         NEXT_PUBLIC_API_URL: API,
         NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: "e2e-fake-cloud",
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: "",
-        NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "",
+        NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_test_e2e",
         SITE_URL: SHOP,
       },
       timeout: 300_000,

@@ -33,7 +33,8 @@ def _client():
     # A short timeout: customers and locked rows wait for the answer. The library repeats a
     # request lost on the way, with the same idempotency key, so nothing happens twice.
     return stripe.StripeClient(settings.STRIPE_SECRET_KEY, max_network_retries=1,
-                               http_client=stripe.RequestsClient(timeout=10))
+                               http_client=stripe.RequestsClient(timeout=10),
+                               base_addresses={"api": settings.STRIPE_API_BASE} if settings.STRIPE_API_BASE else None)
 
 
 def _intent(data):

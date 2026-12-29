@@ -12,6 +12,9 @@ Every order goes through the real checkout and the real staff actions, with the 
 to the moment it "happened". So totals, stock, payments and histories follow the same rules
 as real ones. No emails are sent.
 
+About a third of the orders are paid by card. Stripe never hears of them: they carry no
+Stripe payment id, so refunding one in the panel only changes it here.
+
 Demo people all have an @example.com address (nobody can own one), and that's also how
 --reset finds what to delete: real orders and accounts are never touched. Stock ends up
 where it started: what the demo sells arrives first as a delivery.
@@ -37,11 +40,13 @@ from django.utils import timezone
 from accounts.models import Address, User
 from cart.models import Cart, new_cart_token
 from cart.services import add_item
-from catalog.inventory import receive_stock
+from catalog.inventory import receive_stock, release_stock
 from catalog.models import Inventory, Product, ProductVariant, StockMovement
 from discounts.models import DiscountCode
+from orders import card_payments
 from orders import services as orders
-from orders.models import Order
+from orders.models import Order, Payment
+from orders.stripe_api import Intent, minor_units
 from reviews import services as reviews
 from reviews.models import Review
 from shipping.models import ShippingMethod
@@ -52,7 +57,8 @@ DOMAIN = "@example.com"
 DELIVERY_NOTE = "Prijem robe (demo podaci)"
 OPENING_NOTE = "Početno stanje"      # catalog.services.add_variant writes this
 CUSTOMERS = 90
-NO_EMAILS = {"default": {"BACKEND": "django.core.mail.backends.dummy.EmailBackend"}}
+# Card payments on, whatever .env has, with a key Stripe would refuse: nothing here may reach it.
+CARDS_ON = {"STRIPE_SECRET_KEY": "sk_test_demo_data"}
 
 MEN = ["Marko", "Nikola", "Ognjen", "Luka", "Miloš", "Aleksandar", "Filip", "Nemanja", "Vuk", "Dušan", "Petar",
        "Ivan", "Uroš", "Lazar", "Đorđe"]
@@ -119,6 +125,8 @@ class PlannedOrder:
     pickup: bool
     code: str
     note: str
+    by_card: bool = False
+    abandoned: bool = False       # chose the card and never paid
     steps: list = field(default_factory=list)   # [(moment, function(order))], after checkout
     restocked_at: datetime | None = None        # when a cancelled or returned order goes back on the shelf
     order: Order | None = None
@@ -159,9 +167,11 @@ class Command(BaseCommand):
         self.now = timezone.now()
         self.start = self.now - timedelta(days=options["days"])
 
-        # All or nothing. The emails wait for the end of the transaction, so they must be
-        # switched off around it, not inside.
-        with override_settings(MAILERS=NO_EMAILS), transaction.atomic():
+        # All or nothing. What the shop does after the commit is skipped: the emails, and the
+        # automatic refund of a cancelled card order, which would get today's date. The plan
+        # below makes the refunds itself, at their own time.
+        with (override_settings(**CARDS_ON), mock.patch.object(transaction, "on_commit", lambda *args, **kwargs: None),
+              transaction.atomic()):
             if options["reset"]:
                 self.reset()
             self.create_staff()
@@ -186,6 +196,9 @@ class Command(BaseCommand):
                 inventory = Inventory.objects.select_for_update().get(variant=row["variant"])
                 inventory.quantity -= row["change"]
                 inventory.save(update_fields=["quantity", "updated_at"])
+        # Unpaid card orders (someone trying the checkout) only hold their stock.
+        for order in demo_orders.filter(status=Order.Status.AWAITING_PAYMENT):
+            release_stock({item.variant_id: item.quantity for item in order.items.all()}, order=order)
         cart_ids = list(demo_orders.exclude(cart=None).values_list("cart", flat=True))
         movements.delete()
         demo_orders.delete()
@@ -268,11 +281,14 @@ class Command(BaseCommand):
         for number in range(days + 1):
             day = first_day + timedelta(days=number)
             growth = number / max(days, 1)
-            for _ in range(rnd.randint(1, 3) + round(growth * 3) + (day.weekday() >= 5)):
+            for position in range(rnd.randint(1, 3) + round(growth * 3) + (day.weekday() >= 5)):
                 minutes = rnd.triangular(7 * 60, 24 * 60 - 1, 20 * 60)       # mostly in the evening
                 placed = datetime.combine(day, time(), timezone.get_default_timezone()) + timedelta(minutes=minutes)
                 plan = self.plan_order(rnd.choice(people), variants, popularity)
-                self.plan_steps(plan, placed)
+                # One recent refund that Stripe "refused", so the panel has something to retry.
+                refund_failed = number == days - 2 and position == 0
+                plan.by_card = refund_failed or rnd.random() < 0.35
+                self.plan_steps(plan, placed, refund_failed)
                 if placed > self.now:
                     continue
                 timeline.append((placed, lambda plan=plan: self.checkout(plan)))
@@ -294,7 +310,7 @@ class Command(BaseCommand):
             note=rnd.choice(CUSTOMER_NOTES) if rnd.random() < 0.15 else "",
         )
 
-    def plan_steps(self, plan, placed):
+    def plan_steps(self, plan, placed, refund_failed=False):
         """What staff do with the order after checkout, during working hours."""
         rnd = self.random
         support, warehouse, manager = (self.staff[name] for name in ("Podrška", "Magacin", "Administrator"))
@@ -304,11 +320,24 @@ class Command(BaseCommand):
             """A working moment between `least` and `most` hours later."""
             return self.working_hours(moment + timedelta(hours=rnd.uniform(least, most)))
 
+        # A card that was never charged: the order expires by itself. Not in the last half hour,
+        # where it would still be waiting.
+        too_late = placed + timedelta(minutes=settings.CARD_PAYMENT_MINUTES + 1)
+        if plan.by_card and not refund_failed and rnd.random() < 0.05 and too_late <= self.now:
+            plan.abandoned = True
+            plan.restocked_at = too_late
+            steps.append((too_late, card_payments.expire))
+            return
+
         moment = after(placed, 0.3, 4)
         ending = rnd.choices(["fine", "cancelled", "undelivered", "sent back"], [88, 5, 3, 4])[0]
+        if refund_failed:
+            ending = "cancelled"
         if ending == "cancelled":
             reason = rnd.choice(CANCEL_REASONS)
             steps.append((moment, lambda order: orders.cancel_order(order, by=support, reason=reason)))
+            if plan.by_card and not refund_failed:
+                steps.append((moment + timedelta(seconds=2), lambda order: orders.mark_refunded(order, by=support)))
             plan.restocked_at = moment
             return
 
@@ -324,7 +353,8 @@ class Command(BaseCommand):
         if plan.pickup:
             moment = after(moment, 2, 48)
             steps.append((moment, lambda order: orders.deliver_order(order, by=warehouse)))
-            steps.append((moment + timedelta(minutes=1), lambda order: orders.mark_paid(order, by=manager)))
+            if not plan.by_card:
+                steps.append((moment + timedelta(minutes=1), lambda order: orders.mark_paid(order, by=manager)))
             return
 
         moment = after(moment, 1, 6)
@@ -335,12 +365,15 @@ class Command(BaseCommand):
             plan.restocked_at = after(moment, 100, 170)
             steps.append((plan.restocked_at,
                           lambda order: orders.return_order(order, by=warehouse, note="Kupac nije preuzeo paket.")))
+            if plan.by_card:
+                steps.append((after(plan.restocked_at, 1, 20), lambda order: orders.mark_refunded(order, by=manager)))
             return
 
         moment = after(moment, 20, 70)
         steps.append((moment, lambda order: orders.deliver_order(order, by=warehouse)))
-        moment = after(moment, 72, 200)                                      # the courier pays out days later
-        steps.append((moment, lambda order: orders.mark_paid(order, by=manager)))
+        moment = after(moment, 72, 200)
+        if not plan.by_card:                                                 # the courier pays out days later
+            steps.append((moment, lambda order: orders.mark_paid(order, by=manager)))
         if ending == "sent back":
             plan.restocked_at = moment = after(moment, 10, 60)
             steps.append((moment, lambda order: orders.return_order(order, by=warehouse, note="Kupac je odustao od kupovine.")))
@@ -388,7 +421,18 @@ class Command(BaseCommand):
         plan.order, _ = orders.place_order(
             **who, phone=person.phone, shipping_address=person.address, billing_address=person.address,
             expected_total=totals.grand_total, customer_note=plan.note, discount_code=code,
+            payment_method=Order.PaymentMethod.CARD if plan.by_card else Order.PaymentMethod.COD,
         )
+        if plan.by_card and not plan.abandoned:
+            self.pay(plan.order)
+
+    def pay(self, order):
+        """What happens when Stripe says the card was charged, without Stripe."""
+        payment = Payment.objects.filter(order=order)
+        payment.update(provider_charge_id=f"demo_{order.pk}")            # settle finds the payment by it
+        card_payments.settle(Intent(f"demo_{order.pk}", "succeeded", minor_units(order.grand_total), "rsd"))
+        payment.update(provider_charge_id="")
+        order.refresh_from_db()
 
     # --- Reviews --------------------------------------------------------------------
 

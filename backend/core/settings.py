@@ -311,6 +311,8 @@ STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
 STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")   # proves a webhook comes from Stripe
 if STRIPE_SECRET_KEY and not STRIPE_SECRET_KEY.startswith(("sk_test_", "rk_test_")):
     raise ValueError("STRIPE_SECRET_KEY is not a test key (sk_test_...). This shop must never charge real cards.")
+# The browser tests (e2e/) put a fake Stripe here. Empty: the real one.
+STRIPE_API_BASE = env("STRIPE_API_BASE", default="")
 CARD_PAYMENT_MINUTES = 30      # how long an unpaid card order holds its stock
 
 AUTH_USER_MODEL = "accounts.User"

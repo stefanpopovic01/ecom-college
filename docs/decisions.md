@@ -198,6 +198,8 @@ Both numbers come from the environment, so a shop that sells in bulk can raise t
 
 **Refunds are always for the whole order.** Cancelling a paid card order refunds it automatically. If Stripe can't be reached, the order stays cancelled and paid, and staff can try again. A returned card order is refunded by staff, because someone has to look at the goods first.
 
+**Tests use a fake Stripe.** The backend tests replace `stripe_api`, the only file that talks to Stripe; the browser tests run a small fake server and a fake Stripe script. No test needs a key or the internet. Demo card orders never existed at Stripe either: without a payment id, a refund only changes our own data.
+
 **No table of webhook events.** The original design had one, to skip repeated events. `settle` already does nothing the second time, and Stripe's dashboard keeps the log.
 
 ---

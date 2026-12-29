@@ -11,7 +11,8 @@ from django.db.models import Sum
 from django.utils import timezone
 
 from accounts.models import User
-from cart.models import Cart
+from cart.models import Cart, new_cart_token
+from cart.services import add_item
 from catalog.models import Inventory, Product, StockMovement
 from catalog.services import create_product
 from discounts.models import DiscountCode
@@ -64,6 +65,36 @@ def test_every_stock_history_adds_up():
             balance += movement.quantity_change
             assert movement.quantity_after == balance >= 0
         assert balance == inventory.quantity
+
+
+def test_card_orders_are_paid_at_once_and_unknown_to_stripe():
+    """conftest.py makes any request to Stripe fail the test."""
+    seed("--days", "30")
+    cards = Order.objects.filter(payment_method="card")
+    assert 10 < cards.count() < Order.objects.count() / 2
+    assert not cards.exclude(payments__provider="stripe", payments__provider_charge_id="").exists()
+    assert not cards.filter(status="awaiting_payment").exists()
+    assert not cards.filter(payment_status="unpaid").exclude(status="cancelled").exists()       # only expired ones
+    assert Order.objects.filter(status="cancelled", payment_status="paid").count() == 1         # a refund to retry
+    assert not Inventory.objects.filter(reserved_quantity__gt=0).exists()
+
+
+def test_reset_releases_stock_held_by_an_unpaid_card_order(settings):
+    seed("--days", "5")
+    settings.STRIPE_SECRET_KEY = "sk_test_fake"
+    variant = Inventory.objects.first().variant
+    cart = Cart.objects.create(token=new_cart_token())
+    add_item(cart, variant.pk, 1)
+    address = {"full_name": "Ana Test", "line1": "Test 1", "city": "Beograd", "postal_code": "11000", "country": "RS"}
+    orders.place_order(cart_id=cart.pk, user=None, cart_token=cart.token, email="proba@example.com",
+                       phone="+381611111111", shipping_address={}, billing_address=address,
+                       shipping_method_id=ShippingMethod.objects.get(requires_address=False).pk,
+                       expected_total=variant.price, payment_method="card")
+    assert Inventory.objects.get(variant=variant).reserved_quantity == 1
+
+    seed("--reset", "--days", "5")
+    assert not Inventory.objects.filter(reserved_quantity__gt=0).exists()
+    assert set(stock().values()) == {10}
 
 
 def test_reviews_come_from_customers_who_received_the_product():
