@@ -42,6 +42,9 @@ const django = {
   FRONTEND_ORIGINS: `${SHOP},${PANEL}`,
   EMAIL_BACKEND: "console",
   CLOUDINARY_URL: "cloudinary://111111111111111:fake-secret-for-tests@e2e-fake-cloud",
+  // No card payments, whatever backend/.env has: these tests never reach Stripe.
+  STRIPE_SECRET_KEY: "",
+  STRIPE_WEBHOOK_SECRET: "",
 };
 const python = process.env.PYTHON ?? "env/bin/python";
 

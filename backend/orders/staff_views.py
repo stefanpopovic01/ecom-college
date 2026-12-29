@@ -164,6 +164,8 @@ class StaffOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewse
             action_fn(order, by=request.user, **data)
         except OrderActionError as error:
             code = status.HTTP_409_CONFLICT if error.code in CONFLICT_CODES else status.HTTP_400_BAD_REQUEST
+            if error.code == "refund_failed":                # not staff's mistake: Stripe said no or was down
+                code = status.HTTP_503_SERVICE_UNAVAILABLE
             return Response({"code": error.code, "detail": str(error)}, status=code)
         fresh = self.get_queryset().get(pk=order.pk)
         return Response(StaffOrderDetailSerializer(fresh).data)
@@ -193,7 +195,7 @@ class StaffOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewse
     def deliver(self, request, order_number=None):
         return self._run(request, services.deliver_order, NoteSerializer)
 
-    @action_schema(CancelSerializer, "Cancel before shipping: stock goes back, the COD payment fails.")
+    @action_schema(CancelSerializer, "Cancel before shipping: stock goes back, the COD payment fails, a card payment is refunded.")
     @action(detail=True, methods=["post"], permission_classes=MANAGE)
     def cancel(self, request, order_number=None):
         return self._run(request, services.cancel_order, CancelSerializer)
@@ -208,7 +210,8 @@ class StaffOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewse
     def mark_paid(self, request, order_number=None):
         return self._run(request, services.mark_paid, NoteSerializer)
 
-    @action_schema(NoteSerializer, "Money sent back. Only paid orders that were returned.")
+    @action_schema(NoteSerializer, "Money sent back. Only paid orders that were returned, or cancelled when the automatic refund "
+                                   "failed. Cash: staff already sent it. Card: Stripe sends it now (503 refund_failed: try again).")
     @action(detail=True, methods=["post"], permission_classes=PAYMENTS, url_path="mark-refunded")
     def mark_refunded(self, request, order_number=None):
         return self._run(request, services.mark_refunded, NoteSerializer)

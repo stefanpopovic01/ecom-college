@@ -893,6 +893,35 @@ paths:
               schema:
                 $ref: '#/components/schemas/CustomerOrder'
           description: ''
+  /api/orders/{order_number}/payment/:
+    post:
+      operationId: orders_payment_create
+      description: |-
+        Pay one of the customer's orders by card. Call it to start or continue paying, and again
+        after Stripe.js finishes: it asks Stripe, so the answer never depends on what a browser
+        claims or on the webhook having arrived. POST, because it can change the order.
+      parameters:
+      - in: path
+        name: order_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentState'
+          description: ''
+        '404':
+          description: No such order (or a bad guest token).
+        '503':
+          description: '{code: payment_unavailable}: Stripe can''t be reached, try
+            again.'
   /api/orders/guest/:
     get:
       operationId: orders_guest_retrieve
@@ -923,6 +952,33 @@ paths:
           description: ''
         '404':
           description: Missing or invalid token.
+  /api/orders/guest/payment/:
+    post:
+      operationId: orders_guest_payment_create
+      description: The same for a guest's order; the signed token comes in the X-Order-Token
+        header.
+      parameters:
+      - in: header
+        name: X-Order-Token
+        schema:
+          type: string
+        required: true
+      tags:
+      - orders
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentState'
+          description: ''
+        '404':
+          description: No such order (or a bad guest token).
+        '503':
+          description: '{code: payment_unavailable}: Stripe can''t be reached, try
+            again.'
   /api/products/:
     get:
       operationId: products_list
@@ -1914,6 +1970,7 @@ paths:
         schema:
           type: string
           enum:
+          - awaiting_payment
           - cancelled
           - confirmed
           - delivered
@@ -1922,6 +1979,7 @@ paths:
           - returned
           - shipped
         description: |-
+          * `awaiting_payment` - Awaiting payment
           * `pending` - Pending
           * `confirmed` - Confirmed
           * `packed` - Packed
@@ -1967,7 +2025,8 @@ paths:
   /api/staff/orders/{order_number}/cancel/:
     post:
       operationId: staff_orders_cancel_create
-      description: 'Cancel before shipping: stock goes back, the COD payment fails.'
+      description: 'Cancel before shipping: stock goes back, the COD payment fails,
+        a card payment is refunded.'
       parameters:
       - in: path
         name: order_number
@@ -2150,7 +2209,9 @@ paths:
   /api/staff/orders/{order_number}/mark-refunded/:
     post:
       operationId: staff_orders_mark_refunded_create
-      description: Money sent back. Only paid orders that were returned.
+      description: 'Money sent back. Only paid orders that were returned, or cancelled
+        when the automatic refund failed. Cash: staff already sent it. Card: Stripe
+        sends it now (503 refund_failed: try again).'
       parameters:
       - in: path
         name: order_number
@@ -3731,6 +3792,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OrderItem'
+        reserved_until:
+          type: string
+          format: date-time
+          nullable: true
         created_at:
           type: string
           format: date-time
@@ -3807,6 +3872,10 @@ components:
           allOf:
           - $ref: '#/components/schemas/CheckoutAddressRequest'
           description: Required when billing_same_as_shipping is false, or for pickup.
+        payment_method:
+          allOf:
+          - $ref: '#/components/schemas/PaymentMethodEnum'
+          default: cod
         customer_note:
           type: string
           default: ''
@@ -4434,6 +4503,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CustomerOrderItem'
+        reserved_until:
+          type: string
+          format: date-time
+          nullable: true
         created_at:
           type: string
           format: date-time
@@ -4613,6 +4686,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OrderItem'
+        reserved_until:
+          type: string
+          format: date-time
+          nullable: true
         created_at:
           type: string
           format: date-time
@@ -4912,6 +4989,8 @@ components:
       description: One field per Order.Status, so the dashboard's types know every
         key.
       properties:
+        awaiting_payment:
+          type: integer
         pending:
           type: integer
         confirmed:
@@ -4927,6 +5006,7 @@ components:
         returned:
           type: integer
       required:
+      - awaiting_payment
       - cancelled
       - confirmed
       - delivered
@@ -4936,6 +5016,7 @@ components:
       - shipped
     OrderStatusEnum:
       enum:
+      - awaiting_payment
       - pending
       - confirmed
       - packed
@@ -4945,6 +5026,7 @@ components:
       - returned
       type: string
       description: |-
+        * `awaiting_payment` - Awaiting payment
         * `pending` - Pending
         * `confirmed` - Confirmed
         * `packed` - Packed
@@ -5721,6 +5803,40 @@ components:
         * `failed` - Failed
         * `refunded` - Refunded
         * `partially_refunded` - Partially refunded
+    PaymentState:
+      type: object
+      description: Where a card payment is, after asking Stripe.
+      properties:
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          description: |-
+            The order's status.
+
+            * `awaiting_payment` - Awaiting payment
+            * `pending` - Pending
+            * `confirmed` - Confirmed
+            * `packed` - Packed
+            * `shipped` - Shipped
+            * `delivered` - Delivered
+            * `cancelled` - Cancelled
+            * `returned` - Returned
+        payment_status:
+          $ref: '#/components/schemas/PaymentStatusEnum'
+        reserved_until:
+          type: string
+          format: date-time
+          nullable: true
+          description: Pay before this; then the order is cancelled.
+        client_secret:
+          type: string
+          nullable: true
+          description: For Stripe.js. Null when there is nothing to pay.
+      required:
+      - client_secret
+      - payment_status
+      - reserved_until
+      - status
     PaymentStatusEnum:
       enum:
       - unpaid

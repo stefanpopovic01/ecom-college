@@ -1,6 +1,9 @@
+import logging
 from dataclasses import asdict
 from decimal import Decimal
 
+from django.conf import settings
+from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.generics import ListAPIView, RetrieveAPIView
@@ -12,6 +15,7 @@ from rest_framework.views import APIView
 from cart.services import CART_TOKEN_HEADER
 from cart.views import TOKEN_PARAM
 
+from . import card_payments, stripe_api
 from .models import Order
 from .serializers import (
     CheckoutOrderSerializer,
@@ -20,9 +24,12 @@ from .serializers import (
     CustomerOrderSerializer,
     GuestOrderSerializer,
     OrderListSerializer,
+    PaymentStateSerializer,
     TotalsSerializer,
 )
 from .services import CheckoutError, order_from_guest_token, place_order, preview_totals
+
+logger = logging.getLogger(__name__)
 
 # Which HTTP status each checkout refusal gets. 409 = "the world changed since you looked":
 # the customer can fix it by reviewing the cart, which is different from bad input (400).
@@ -90,6 +97,7 @@ class CheckoutView(APIView):
                 expected_total=data["expected_total"],
                 customer_note=data["customer_note"],
                 discount_code=data["discount_code"],
+                payment_method=data["payment_method"],
             )
         except CheckoutError as error:
             return checkout_error_response(error)
@@ -182,3 +190,79 @@ class GuestOrderView(APIView):
         # A name and a home address: no browser or proxy cache may keep a copy.
         response["Cache-Control"] = "no-store"
         return response
+
+
+PAYMENT_SCHEMA = extend_schema(request=None, responses={
+    200: PaymentStateSerializer,
+    404: OpenApiResponse(description="No such order (or a bad guest token)."),
+    503: OpenApiResponse(description="{code: payment_unavailable}: Stripe can't be reached, try again."),
+})
+
+
+def payment_response(order):
+    try:
+        order, client_secret = card_payments.payment_state(order)
+    except stripe_api.StripeUnavailable:
+        logger.exception("Payment of %s: Stripe unavailable.", order.order_number)
+        return Response({"code": "payment_unavailable", "detail": "Card payments are unavailable right now."},
+                        status=status.HTTP_503_SERVICE_UNAVAILABLE)
+    response = Response(PaymentStateSerializer({
+        "status": order.status, "payment_status": order.payment_status,
+        "reserved_until": order.reserved_until, "client_secret": client_secret,
+    }).data)
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+class MyOrderPaymentView(APIView):
+    """
+    Pay one of the customer's orders by card. Call it to start or continue paying, and again
+    after Stripe.js finishes: it asks Stripe, so the answer never depends on what a browser
+    claims or on the webhook having arrived. POST, because it can change the order.
+    """
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "payment"
+
+    @PAYMENT_SCHEMA
+    def post(self, request, order_number):
+        return payment_response(get_object_or_404(Order, user=request.user, order_number=order_number))
+
+
+class GuestOrderPaymentView(APIView):
+    """The same for a guest's order; the signed token comes in the X-Order-Token header."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "payment"
+
+    @extend_schema(parameters=[OpenApiParameter(ORDER_TOKEN_HEADER, str, OpenApiParameter.HEADER, required=True)])
+    @PAYMENT_SCHEMA
+    def post(self, request):
+        order = order_from_guest_token(request.headers.get(ORDER_TOKEN_HEADER, ""))
+        if order is None:
+            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        return payment_response(order)
+
+
+class StripeWebhookView(APIView):
+    """
+    Stripe tells us about payments here, also when the customer closed the page before we could
+    ask. Public, but only a request signed with STRIPE_WEBHOOK_SECRET is believed. Any answer
+    but 2xx makes Stripe send it again later, so an error on our side loses nothing.
+    """
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    @extend_schema(exclude=True)
+    def post(self, request):
+        if not settings.STRIPE_WEBHOOK_SECRET:
+            return Response(status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        try:
+            # The body exactly as sent: the signature is over its bytes.
+            event_type, intent = stripe_api.read_event(request.body, request.headers.get("Stripe-Signature", ""))
+        except stripe_api.BadSignature:
+            return Response(status=status.HTTP_400_BAD_REQUEST)
+        if event_type == "payment_intent.succeeded":
+            card_payments.settle(intent)
+        return Response(status=status.HTTP_200_OK)

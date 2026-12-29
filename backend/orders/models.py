@@ -20,6 +20,7 @@ class Order(models.Model):
     """
 
     class Status(models.TextChoices):
+        AWAITING_PAYMENT = "awaiting_payment", "Awaiting payment"   # card, not paid yet: stock only reserved
         PENDING = "pending", "Pending"          # placed, nobody looked at it yet
         CONFIRMED = "confirmed", "Confirmed"    # staff checked it / called the customer
         PACKED = "packed", "Packed"
@@ -30,7 +31,7 @@ class Order(models.Model):
 
     class PaymentMethod(models.TextChoices):
         COD = "cod", "Cash on delivery"
-        CARD = "card", "Card"                   # Stripe, later
+        CARD = "card", "Card"                   # Stripe
 
     class PaymentStatus(models.TextChoices):
         UNPAID = "unpaid", "Unpaid"
@@ -50,6 +51,9 @@ class Order(models.Model):
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING)
     payment_method = models.CharField(max_length=16, choices=PaymentMethod.choices, default=PaymentMethod.COD)
     payment_status = models.CharField(max_length=16, choices=PaymentStatus.choices, default=PaymentStatus.UNPAID)
+
+    # Card orders waiting for payment hold their stock until then (card_payments.expire). Else NULL.
+    reserved_until = models.DateTimeField(null=True, blank=True)
 
     subtotal = models.DecimalField(**MONEY)
     discount_total = models.DecimalField(**MONEY, default=0)
@@ -166,7 +170,7 @@ def new_idempotency_key():
 class Payment(models.Model):
     """
     One attempt to get paid. COD: created at checkout as pending, succeeded when
-    staff mark the order paid. Stripe later adds rows with provider="stripe".
+    staff mark the order paid. Card: provider="stripe", succeeded when Stripe has the money.
     """
 
     class Status(models.TextChoices):
@@ -178,8 +182,8 @@ class Payment(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="payments")
-    provider = models.CharField(max_length=20)                         # "cod", later "stripe"
-    provider_charge_id = models.CharField(max_length=255, blank=True)  # empty for COD
+    provider = models.CharField(max_length=20)                         # "cod" or "stripe"
+    provider_charge_id = models.CharField(max_length=255, blank=True)  # Stripe's payment id; empty for COD
     idempotency_key = models.CharField(max_length=64, unique=True, default=new_idempotency_key)
     amount = models.DecimalField(**MONEY)
     currency = models.CharField(max_length=3, default="RSD")

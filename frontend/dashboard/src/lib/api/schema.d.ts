@@ -594,6 +594,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/orders/{order_number}/payment/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Pay one of the customer's orders by card. Call it to start or continue paying, and again
+         *     after Stripe.js finishes: it asks Stripe, so the answer never depends on what a browser
+         *     claims or on the webhook having arrived. POST, because it can change the order.
+         */
+        post: operations["orders_payment_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/orders/guest/": {
         parameters: {
             query?: never;
@@ -612,6 +633,23 @@ export interface paths {
         get: operations["orders_guest_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/guest/payment/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The same for a guest's order; the signed token comes in the X-Order-Token header. */
+        post: operations["orders_guest_payment_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1134,7 +1172,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Cancel before shipping: stock goes back, the COD payment fails. */
+        /** @description Cancel before shipping: stock goes back, the COD payment fails, a card payment is refunded. */
         post: operations["staff_orders_cancel_create"];
         delete?: never;
         options?: never;
@@ -1236,7 +1274,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Money sent back. Only paid orders that were returned. */
+        /** @description Money sent back. Only paid orders that were returned, or cancelled when the automatic refund failed. Cash: staff already sent it. Card: Stripe sends it now (503 refund_failed: try again). */
         post: operations["staff_orders_mark_refunded_create"];
         delete?: never;
         options?: never;
@@ -2037,6 +2075,8 @@ export interface components {
             currency?: string;
             items: components["schemas"]["OrderItem"][];
             /** Format: date-time */
+            reserved_until?: string | null;
+            /** Format: date-time */
             readonly created_at: string;
             readonly guest_token: string | null;
         };
@@ -2068,6 +2108,8 @@ export interface components {
             billing_same_as_shipping: boolean;
             /** @description Required when billing_same_as_shipping is false, or for pickup. */
             billing_address?: components["schemas"]["CheckoutAddressRequest"];
+            /** @default cod */
+            payment_method: components["schemas"]["PaymentMethodEnum"];
             /** @default  */
             customer_note: string;
             /** @default  */
@@ -2382,6 +2424,8 @@ export interface components {
             currency?: string;
             items: components["schemas"]["CustomerOrderItem"][];
             /** Format: date-time */
+            reserved_until?: string | null;
+            /** Format: date-time */
             readonly created_at: string;
         };
         CustomerOrderItem: {
@@ -2453,6 +2497,8 @@ export interface components {
             tax_total: string;
             currency?: string;
             items: components["schemas"]["OrderItem"][];
+            /** Format: date-time */
+            reserved_until?: string | null;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -2567,6 +2613,7 @@ export interface components {
         };
         /** @description One field per Order.Status, so the dashboard's types know every key. */
         OrderStatusCounts: {
+            awaiting_payment: number;
             pending: number;
             confirmed: number;
             packed: number;
@@ -2576,7 +2623,8 @@ export interface components {
             returned: number;
         };
         /**
-         * @description * `pending` - Pending
+         * @description * `awaiting_payment` - Awaiting payment
+         *     * `pending` - Pending
          *     * `confirmed` - Confirmed
          *     * `packed` - Packed
          *     * `shipped` - Shipped
@@ -2585,7 +2633,7 @@ export interface components {
          *     * `returned` - Returned
          * @enum {string}
          */
-        OrderStatusEnum: "pending" | "confirmed" | "packed" | "shipped" | "delivered" | "cancelled" | "returned";
+        OrderStatusEnum: "awaiting_payment" | "pending" | "confirmed" | "packed" | "shipped" | "delivered" | "cancelled" | "returned";
         /** @description Order counts for the dashboard's tabs (GET /api/staff/orders/summary/). */
         OrderSummary: {
             total: number;
@@ -2987,6 +3035,30 @@ export interface components {
          * @enum {string}
          */
         PaymentRecordStatusEnum: "pending" | "succeeded" | "failed" | "refunded" | "partially_refunded";
+        /** @description Where a card payment is, after asking Stripe. */
+        PaymentState: {
+            /**
+             * @description The order's status.
+             *
+             *     * `awaiting_payment` - Awaiting payment
+             *     * `pending` - Pending
+             *     * `confirmed` - Confirmed
+             *     * `packed` - Packed
+             *     * `shipped` - Shipped
+             *     * `delivered` - Delivered
+             *     * `cancelled` - Cancelled
+             *     * `returned` - Returned
+             */
+            status: components["schemas"]["OrderStatusEnum"];
+            payment_status: components["schemas"]["PaymentStatusEnum"];
+            /**
+             * Format: date-time
+             * @description Pay before this; then the order is cancelled.
+             */
+            reserved_until: string | null;
+            /** @description For Stripe.js. Null when there is nothing to pay. */
+            client_secret: string | null;
+        };
         /**
          * @description * `unpaid` - Unpaid
          *     * `paid` - Paid
@@ -4760,6 +4832,41 @@ export interface operations {
             };
         };
     };
+    orders_payment_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentState"];
+                };
+            };
+            /** @description No such order (or a bad guest token). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description {code: payment_unavailable}: Stripe can't be reached, try again. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     orders_guest_retrieve: {
         parameters: {
             query?: never;
@@ -4782,6 +4889,41 @@ export interface operations {
             };
             /** @description Missing or invalid token. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    orders_guest_payment_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Order-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentState"];
+                };
+            };
+            /** @description No such order (or a bad guest token). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description {code: payment_unavailable}: Stripe can't be reached, try again. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5633,7 +5775,8 @@ export interface operations {
                 payment_status?: "paid" | "refunded" | "unpaid";
                 search?: string;
                 /**
-                 * @description * `pending` - Pending
+                 * @description * `awaiting_payment` - Awaiting payment
+                 *     * `pending` - Pending
                  *     * `confirmed` - Confirmed
                  *     * `packed` - Packed
                  *     * `shipped` - Shipped
@@ -5641,7 +5784,7 @@ export interface operations {
                  *     * `cancelled` - Cancelled
                  *     * `returned` - Returned
                  */
-                status?: "cancelled" | "confirmed" | "delivered" | "packed" | "pending" | "returned" | "shipped";
+                status?: "awaiting_payment" | "cancelled" | "confirmed" | "delivered" | "packed" | "pending" | "returned" | "shipped";
             };
             header?: never;
             path?: never;

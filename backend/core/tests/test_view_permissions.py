@@ -42,6 +42,9 @@ PUBLIC = {
     ("checkout", "CheckoutView"),
     ("checkout_preview", "CheckoutPreviewView"),
     ("guest_order", "GuestOrderView"),
+    ("guest_order_payment", "GuestOrderPaymentView"),
+    # Stripe has no account here: its signature is checked instead.
+    ("stripe_webhook", "StripeWebhookView"),
 }
 
 

@@ -33,6 +33,7 @@ class StaffOrderListSerializer(serializers.ModelSerializer):
 
 class OrderStatusCountsSerializer(serializers.Serializer):
     """One field per Order.Status, so the dashboard's types know every key."""
+    awaiting_payment = serializers.IntegerField()
     pending = serializers.IntegerField()
     confirmed = serializers.IntegerField()
     packed = serializers.IntegerField()

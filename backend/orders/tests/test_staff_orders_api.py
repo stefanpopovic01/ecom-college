@@ -406,7 +406,7 @@ def test_summary_counts_orders_by_status_and_missing_receipts(place, admin):
     assert data == {
         "total": 5,
         "missing_receipt": 1,       # packed without a number; the receipted one and pending don't count
-        "by_status": {"pending": 1, "confirmed": 1, "packed": 2, "shipped": 0, "delivered": 0,
+        "by_status": {"awaiting_payment": 0, "pending": 1, "confirmed": 1, "packed": 2, "shipped": 0, "delivered": 0,
                       "cancelled": 1, "returned": 0},
     }
 

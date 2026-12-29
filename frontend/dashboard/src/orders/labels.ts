@@ -5,6 +5,7 @@ export type PaymentStatus = components["schemas"]["PaymentStatusEnum"];
 
 /** One order's status, as a label next to it. */
 export const STATUS_LABELS: Record<OrderStatus, string> = {
+  awaiting_payment: "Čeka plaćanje",
   pending: "Nova",
   confirmed: "Potvrđena",
   packed: "Spakovana",

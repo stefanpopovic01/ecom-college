@@ -7,7 +7,7 @@ Add to it whenever a choice isn't obvious from the code.
 
 ## Project-wide
 
-**Cash on delivery first, Stripe later.** The shop launches with COD only. Card payments (Stripe) come after launch, so the order model already separates `status` from `payment_status`, and `payments` has a `provider` column (`cod` now, `stripe` later).
+**Cash on delivery and cards, one order model.** `status` (where the goods are) is separate from `payment_status` (where the money is), and `payments` has a `provider` column (`cod` or `stripe`). Card payments were added later without changing how cash orders work.
 
 **Business logic lives in services, not views.** Views only translate HTTP to Python and back. Anything that changes stock, orders or money is a function in `services.py` / `inventory.py`, so the staff API, management commands and future integrations all go through the same rules.
 
@@ -147,7 +147,7 @@ Add to it whenever a choice isn't obvious from the code.
 
 **`order_events` is the one timeline.** Status changes, payment changes, shipments, receipt numbers and internal staff notes are all rows in `order_events`, with who did it.
 
-**`reserved_until` comes back with Stripe.** It only makes sense for card payments, where an order exists before it's paid.
+**`reserved_until` is only for card orders.** It says how long an unpaid order (`awaiting_payment`) holds its stock. Empty for cash on delivery and as soon as the order is paid or cancelled.
 
 ---
 
@@ -159,7 +159,7 @@ Add to it whenever a choice isn't obvious from the code.
 
 **A transaction alone doesn't stop races; the locks do.** Postgres runs at Read Committed, so two transactions can read the same stock at once. `select_for_update()` makes the second one wait and re-read. The CHECK `quantity >= 0` on inventory is the safety net.
 
-**COD stock leaves the shelf at checkout.** As two logged steps, reservation then sale, both linked to the order. Stripe will later use the same split: reserve at checkout, sell on payment.
+**COD stock leaves the shelf at checkout.** As two logged steps, reservation then sale, both linked to the order. Card orders use the same split: reserved at checkout, sold when paid.
 
 **Double submit returns the first order.** `orders.cart_id` is unique. A checkout of an already-converted cart returns the existing order with 200 instead of creating a second one or an error, so a lost response or a double click never confuses the customer.
 
@@ -175,6 +175,26 @@ Add to it whenever a choice isn't obvious from the code.
 - Checkout is throttled at 30/hour per IP (it was 10/min). Not lower: many customers on Serbian mobile networks share one IP.
 
 Both numbers come from the environment, so a shop that sells in bulk can raise them without code changes. The open-order count is not locked: two checkouts at the same moment from different carts can end one order over the limit. Acceptable: the point is stopping hundreds of orders, not being exact. A determined attacker with many phone numbers and IPs still gets through; that needs a captcha or online payment, later if it ever happens.
+
+---
+
+## Card payments (Stripe)
+
+**Test mode only.** The backend refuses to start with a key that isn't a test key. Without a key, the shop takes cash on delivery only.
+
+**The card form is on our own page, not Stripe's.** Stripe's hosted payment page has no Serbian. The card fields are still Stripe's iframes: the number goes from the browser straight to Stripe and never reaches our server.
+
+**The order exists before the payment.** It waits as `awaiting_payment` with its stock reserved for 30 minutes, so nobody pays for something that sold out meanwhile. Paid: the stock is sold, the order becomes an ordinary new one and the confirmation email goes out.
+
+**Two ways to learn about a payment, one function.** The customer's page asks our API, which asks Stripe; Stripe's signed webhook covers a closed tab. Both end in `card_payments.settle`, which works in any order and any number of times. What the browser claims is never used.
+
+**An expired order is cancelled at Stripe first, then here.** The other way round, a customer could still pay after the stock went to someone else. If the payment turns out to have succeeded at the last moment, the order goes through. The customer's page expires its own order; `manage.py expire_card_payments`, run every few minutes, handles the rest.
+
+**No request to Stripe while checkout holds its locks.** The payment is created when the page first asks to pay, not inside the checkout transaction, so a slow Stripe never blocks other customers. The one exception is a refund: it keeps its own order's row locked, so two clicks can't both send money.
+
+**Refunds are always for the whole order.** Cancelling a paid card order refunds it automatically. If Stripe can't be reached, the order stays cancelled and paid, and staff can try again. A returned card order is refunded by staff, because someone has to look at the goods first.
+
+**No table of webhook events.** The original design had one, to skip repeated events. `settle` already does nothing the second time, and Stripe's dashboard keeps the log.
 
 ---
 

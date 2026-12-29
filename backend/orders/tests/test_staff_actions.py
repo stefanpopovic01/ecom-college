@@ -300,7 +300,7 @@ def test_refund_only_for_returned_and_paid(shop, staff):
     assert "mark_refunded" not in services.available_actions(cancelled)
     with pytest.raises(OrderActionError) as e:                         # cancelled: never paid
         services.mark_refunded(cancelled, by=staff)
-    assert e.value.code == "not_returned"
+    assert e.value.code == "invalid_payment_change"
 
     unpaid = place(shop)
     ship(unpaid, staff, number="DE000000002RS")

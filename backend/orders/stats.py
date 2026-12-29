@@ -17,8 +17,9 @@ from .models import Order, Payment
 S = Order.Status
 DAYS = 30
 
-# Cancelled and returned orders aren't sales. Everything else counts from the moment it's placed.
-COUNTED = ~Q(status__in=[S.CANCELLED, S.RETURNED])
+# Cancelled and returned orders aren't sales, and a card order isn't one until it's paid.
+# Everything else counts from the moment it's placed.
+COUNTED = ~Q(status__in=[S.AWAITING_PAYMENT, S.CANCELLED, S.RETURNED])
 
 # Cash on delivery, sent by courier, and nobody marked the money as received yet: the courier
 # is holding it (or the customer hasn't paid the courier yet). The same orders mark_paid

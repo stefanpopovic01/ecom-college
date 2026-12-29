@@ -31,6 +31,19 @@ def clear_cache(settings):
     cache.clear()
 
 
+@pytest.fixture(autouse=True)
+def no_stripe(settings, monkeypatch):
+    """
+    No test reaches Stripe, even with a real test key in .env: without a key the shop has no
+    card payments, and any request that got through would fail here.
+    orders/tests/test_card_payments.py has the fake one.
+    """
+    def refuse(*args, **kwargs):
+        raise AssertionError("A test tried to reach Stripe.")
+    settings.STRIPE_SECRET_KEY = settings.STRIPE_WEBHOOK_SECRET = ""
+    monkeypatch.setattr("orders.stripe_api._client", refuse)
+
+
 @pytest.fixture
 def api_client():
     """A client with no credentials, i.e. an anonymous visitor."""

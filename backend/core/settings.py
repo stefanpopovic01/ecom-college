@@ -259,6 +259,7 @@ REST_FRAMEWORK = {
         "admin_login": "10/hour",          # Django admin login form (accounts/forms.py), per IP
         "cart": "120/min",
         "checkout": "30/hour",             # placed orders; with the open-order limit below, against fake COD orders
+        "payment": "30/min",               # each one asks Stripe
         "reviews": "20/hour",              # per user: writing or changing reviews
         "checkout_preview": "30/min",      # protects discount codes from guessing
     },
@@ -303,6 +304,14 @@ SPECTACULAR_SETTINGS = {
 CHECKOUT_MAX_OPEN_ORDERS = env.int("CHECKOUT_MAX_OPEN_ORDERS", default=3)
 # ...and buy at most this many units of one product variant per order.
 CART_MAX_QUANTITY_PER_LINE = env.int("CART_MAX_QUANTITY_PER_LINE", default=10)
+
+# Card payments through Stripe. Empty: the shop takes cash on delivery only. This is a demo
+# shop, so only test keys are accepted: with a live one, real cards would be charged.
+STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
+STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")   # proves a webhook comes from Stripe
+if STRIPE_SECRET_KEY and not STRIPE_SECRET_KEY.startswith(("sk_test_", "rk_test_")):
+    raise ValueError("STRIPE_SECRET_KEY is not a test key (sk_test_...). This shop must never charge real cards.")
+CARD_PAYMENT_MINUTES = 30      # how long an unpaid card order holds its stock
 
 AUTH_USER_MODEL = "accounts.User"
 PHONENUMBER_DEFAULT_REGION = "RS"

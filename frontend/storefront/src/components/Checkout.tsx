@@ -163,6 +163,7 @@ export function Checkout({ methods }: Props) {
           email: text("email"),
           phone: text("phone"),
           shipping_method: methodId,
+          payment_method: "cod",
           shipping_address: needsAddress ? readAddress(data, "shipping") : undefined,
           billing_same_as_shipping: sameAsShipping,
           billing_address: sameAsShipping ? undefined : readAddress(data, "billing"),

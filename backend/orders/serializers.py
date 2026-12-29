@@ -31,6 +31,7 @@ class CheckoutSerializer(serializers.Serializer):
     shipping_address = CheckoutAddressSerializer(required=False, help_text="Required unless the method is in-store pickup.")
     billing_same_as_shipping = serializers.BooleanField(default=True)
     billing_address = CheckoutAddressSerializer(required=False, help_text="Required when billing_same_as_shipping is false, or for pickup.")
+    payment_method = serializers.ChoiceField(choices=Order.PaymentMethod.choices, default=Order.PaymentMethod.COD)
     customer_note = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
     discount_code = serializers.CharField(max_length=50, required=False, allow_blank=True, default="")
     expected_total = serializers.DecimalField(max_digits=10, decimal_places=2,
@@ -107,7 +108,7 @@ class OrderSerializer(serializers.ModelSerializer):
         fields = ["id", "order_number", "status", "payment_method", "payment_status",
                   "email", "phone", "shipping_address", "billing_address", "shipping_method_name",
                   "customer_note", "discount_code", "subtotal", "discount_total", "shipping_total", "grand_total",
-                  "tax_rate", "tax_total", "currency", "items", "created_at"]
+                  "tax_rate", "tax_total", "currency", "items", "reserved_until", "created_at"]
 
 
 class CustomerOrderItemSerializer(OrderItemSerializer):
@@ -175,3 +176,11 @@ class GuestOrderSerializer(OrderSerializer):
 
     def get_email(self, order) -> str:
         return mask_email(order.email)
+
+
+class PaymentStateSerializer(serializers.Serializer):
+    """Where a card payment is, after asking Stripe."""
+    status = serializers.ChoiceField(choices=Order.Status.choices, help_text="The order's status.")
+    payment_status = serializers.ChoiceField(choices=Order.PaymentStatus.choices)
+    reserved_until = serializers.DateTimeField(allow_null=True, help_text="Pay before this; then the order is cancelled.")
+    client_secret = serializers.CharField(allow_null=True, help_text="For Stripe.js. Null when there is nothing to pay.")

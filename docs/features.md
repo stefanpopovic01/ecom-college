@@ -58,7 +58,7 @@ How things are built, and why, is in `decisions.md`.
 - Stock per variant, with full history of every change (who, when, why)
 - Receiving deliveries and stock corrections
 - Low-stock list
-- Order lifecycle: pending → confirmed → packed → shipped → delivered, plus cancelled and returned
+- Order lifecycle: (awaiting payment, card only →) pending → confirmed → packed → shipped → delivered, plus cancelled and returned
 - Separate payment status: unpaid → paid → refunded
 - Order timeline (every status, payment and shipment change, with who did it)
 - Internal staff notes on orders
@@ -70,7 +70,9 @@ How things are built, and why, is in `decisions.md`.
 
 ## 5. Payments
 - Cash on delivery
-- Payments table ready for Stripe (card payments after launch)
+- Card payments through Stripe, test mode only (backend done; the shop's card form and the dashboard are next)
+- Stock held for 30 minutes while a card order waits for payment
+- Automatic refund when a paid card order is cancelled, refund button for returned ones
 
 ## 6. Shipping & Fulfillment
 - Flat shipping rates with an optional free-shipping threshold
@@ -159,6 +161,5 @@ How things are built, and why, is in `decisions.md`.
 - Replace the starter brand with the client's own
 
 ## After launch
-- Card payments (Stripe)
 - Courier API integrations
 - Automatic fiscal receipts through the provider's API

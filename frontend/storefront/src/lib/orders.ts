@@ -56,6 +56,8 @@ export function orderSteps(pickup: boolean): { status: Status; label: string }[]
 /** The page's heading and the line under it: the same page right after ordering and weeks later. */
 export function orderHeadline(status: Status, pickup: boolean) {
   switch (status) {
+    case "awaiting_payment":
+      return { title: "Porudžbina čeka plaćanje", text: "Artikle čuvamo dok ne platite karticom." };
     case "pending":
       return { title: "Hvala, porudžbina je primljena", text: "Uskoro Vas zovemo da je potvrdimo." };
     case "confirmed":
@@ -92,6 +94,8 @@ export function paymentText(status: GuestOrder["payment_status"]) {
 /** The status in one word, for the list of a customer's orders. */
 export function statusLabel(status: Status | undefined) {
   switch (status) {
+    case "awaiting_payment":
+      return "Čeka plaćanje";
     case "confirmed":
       return "Potvrđena";
     case "packed":

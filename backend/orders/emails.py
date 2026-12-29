@@ -60,6 +60,7 @@ def _discount_line(order):
 
 
 def send_order_confirmation(order):
+    payment = "karticom, plaćeno." if order.payment_method == "card" else "pouzećem, pri preuzimanju."
     if order.shipping_address:
         delivery = f"Dostava ({order.shipping_method_name}) na adresu:\n{_address(order.shipping_address)}"
     else:
@@ -75,7 +76,7 @@ def send_order_confirmation(order):
             f"{_discount_line(order)}"
             f"  Dostava: {rsd(order.shipping_total)}\n"
             f"  Ukupno: {rsd(order.grand_total)} (PDV uključen: {rsd(order.tax_total)})\n\n"
-            f"Plaćanje: pouzećem, pri preuzimanju.\n"
+            f"Plaćanje: {payment}\n"
             f"{delivery}\n\n"
             f"Status porudžbine možete pratiti ovde:\n{order_link(order)}\n\n"
             f"Za izmene ili otkazivanje odgovorite na ovaj mejl."
@@ -103,11 +104,14 @@ def send_order_shipped(order, shipment):
 
 
 def send_order_cancelled(order):
+    refund = ("Novac vraćamo na karticu kojom ste platili. Banci je za to obično potrebno 5 do 10 dana.\n\n"
+              if order.payment_method == "card" else "")
     send_mail(
         subject=f"Porudžbina {order.order_number} je otkazana",
         message=(
             f"{_greeting(order)}\n\n"
             f"Vaša porudžbina {order.order_number} je otkazana.\n\n"
+            f"{refund}"
             f"Ako niste tražili otkazivanje ili imate pitanja, odgovorite na ovaj mejl."
         ),
         from_email=None,

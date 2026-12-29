@@ -1,5 +1,7 @@
+import logging
 import secrets
 from dataclasses import dataclass
+from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
@@ -17,8 +19,10 @@ from discounts.services import DiscountError, check_code, email_key, find_code
 from shipping.couriers import CourierError, get_provider
 from shipping.models import ShippingMethod
 
-from . import emails
+from . import emails, stripe_api
 from .models import Order, OrderEvent, OrderItem, Payment, Shipment
+
+logger = logging.getLogger(__name__)
 
 # 31 characters: no 0/O, 1/I/L, so the number can be read over the phone without "was that a zero?"
 ORDER_NUMBER_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
@@ -174,7 +178,8 @@ def _check_open_orders(email, phone, user):
     Refuse a new order while this customer already has CHECKOUT_MAX_OPEN_ORDERS orders
     nobody has confirmed yet. "This customer" = same email, same phone or same account,
     so changing just one of them doesn't help. Against fake cash-on-delivery orders:
-    each one takes stock off the shelf until staff cancel it.
+    each one takes stock off the shelf until staff cancel it. An unpaid card order counts too
+    (it holds stock); a paid one doesn't, nobody pays for a fake order.
 
     Not locked: two checkouts at the very same moment from different carts can both
     pass and end one over the limit. That's acceptable; the limit is there to stop
@@ -184,7 +189,10 @@ def _check_open_orders(email, phone, user):
     same_customer = Q(email__iexact=email) | Q(phone=phone)
     if user is not None and user.is_authenticated:
         same_customer |= Q(user=user)
-    if Order.objects.filter(same_customer, status=Order.Status.PENDING).count() >= limit:
+    if Order.objects.filter(
+        same_customer, status__in=[Order.Status.PENDING, Order.Status.AWAITING_PAYMENT],
+        payment_status=Order.PaymentStatus.UNPAID,
+    ).count() >= limit:
         raise CheckoutError(
             f"You already have {limit} orders waiting for confirmation. We'll contact you about them soon.",
             "too_many_open_orders", limit=limit,
@@ -196,6 +204,18 @@ def _active_method(shipping_method_id):
     if method is None:
         raise CheckoutError("This shipping method is not available.", "shipping_method_unavailable")
     return method
+
+
+# Stripe refuses anything under about 0.50 USD. Rounded up, so a change of the exchange rate doesn't matter.
+MIN_CARD_TOTAL = Decimal("100.00")
+
+
+def _check_card(grand_total):
+    if not settings.STRIPE_SECRET_KEY:
+        raise CheckoutError("Card payments are not available.", "card_unavailable")
+    if grand_total < MIN_CARD_TOTAL:
+        raise CheckoutError("This order is too small for a card payment.", "card_total_too_low",
+                            min_total=MIN_CARD_TOTAL)
 
 
 def _totals_with_code(items, method, discount_code, email, lock, phone=""):
@@ -231,12 +251,16 @@ def preview_totals(*, cart_id, user, cart_token, shipping_method_id, discount_co
 
 
 def place_order(*, cart_id, user, cart_token, email, phone, shipping_method_id,
-                shipping_address, billing_address, expected_total, customer_note="", discount_code=""):
+                shipping_address, billing_address, expected_total, customer_note="", discount_code="",
+                payment_method=Order.PaymentMethod.COD):
     """
     Turn a cart into an order, all or nothing. Returns (order, created).
 
     created=False means this cart was already ordered (double click, retried request):
     we return that order instead of making a second one.
+
+    Cash on delivery: a new order at once, its stock sold, a confirmation sent. Card: the order
+    waits for payment with its stock reserved, and card_payments.py takes it from there.
 
     Locks, always in this order: the cart row, then the discount code row, then inventory
     rows sorted by variant (inside reserve_stock). Everything that decides anything is
@@ -270,11 +294,18 @@ def place_order(*, cart_id, user, cart_token, email, phone, shipping_method_id,
                                 "price_changed", subtotal=totals.subtotal, discount_total=totals.discount_total,
                                 shipping_total=totals.shipping_total, grand_total=totals.grand_total)
 
+        by_card = payment_method == Order.PaymentMethod.CARD
+        if by_card:
+            _check_card(totals.grand_total)
+
         # 4. The order itself (number retried in its own savepoint, see step 2).
         order = create_order_with_number(
             cart=cart,
             user=user if user is not None and user.is_authenticated else None,
             email=email, phone=phone,
+            status=Order.Status.AWAITING_PAYMENT if by_card else Order.Status.PENDING,
+            payment_method=payment_method,
+            reserved_until=timezone.now() + timedelta(minutes=settings.CARD_PAYMENT_MINUTES) if by_card else None,
             subtotal=totals.subtotal, discount_total=totals.discount_total,
             shipping_total=totals.shipping_total, grand_total=totals.grand_total,
             tax_rate=totals.tax_rate, tax_total=totals.tax_total,
@@ -285,6 +316,7 @@ def place_order(*, cart_id, user, cart_token, email, phone, shipping_method_id,
         )
 
         # 5. Stock. COD: it leaves the shelf now, as two logged steps (reserved, then sold).
+        #    Card: only reserved; sold when it's paid.
         #    reserve_stock locks the inventory rows sorted by variant and re-checks under the lock;
         #    if it raises, everything above rolls back with it: no order, no stock change.
         quantities = {i.variant_id: i.quantity for i in items}
@@ -294,7 +326,8 @@ def place_order(*, cart_id, user, cart_token, email, phone, shipping_method_id,
         except InsufficientStock:
             raise CheckoutError("Some items are no longer in stock in that quantity. Please check your cart.",
                                 "out_of_stock") from None
-        commit_sale(quantities, note=note, order=order)
+        if not by_card:
+            commit_sale(quantities, note=note, order=order)
 
         # 6. Snapshots, payment, timeline.
         OrderItem.objects.bulk_create([
@@ -308,12 +341,12 @@ def place_order(*, cart_id, user, cart_token, email, phone, shipping_method_id,
             )
             for i in items
         ])
-        Payment.objects.create(order=order, provider=Order.PaymentMethod.COD, amount=order.grand_total)
+        Payment.objects.create(order=order, provider="stripe" if by_card else "cod", amount=order.grand_total)
         if discount is not None:
             DiscountUsage.objects.create(discount_code=discount, order=order, email=email.strip().lower(),
                                          email_key=email_key(email))
         OrderEvent.objects.create(order=order, type=OrderEvent.Type.STATUS_CHANGED,
-                                  to_value=Order.Status.PENDING, note="Porudžbina je primljena.")
+                                  to_value=order.status, note="Porudžbina je primljena.")
 
         # 7. The cart is done. A retry now finds it converted and gets this order (step 1).
         cart.status = Cart.Status.CONVERTED
@@ -322,7 +355,9 @@ def place_order(*, cart_id, user, cart_token, email, phone, shipping_method_id,
         # Only after the commit: a rolled-back checkout sends nothing. robust=True: if the
         # mail server fails, it's logged and the customer still gets their order (a retried
         # request returns early above, so the email is never sent twice).
-        transaction.on_commit(lambda: emails.send_order_confirmation(order), robust=True)
+        # A card order gets it when it's paid (card_payments.settle).
+        if not by_card:
+            transaction.on_commit(lambda: emails.send_order_confirmation(order), robust=True)
 
     return order, True
 
@@ -361,6 +396,7 @@ def order_from_guest_token(token):
 S = Order.Status
 
 ALLOWED = {
+    S.AWAITING_PAYMENT: set(),                    # nothing for staff: it's paid or it expires by itself
     S.PENDING: {S.CONFIRMED, S.CANCELLED},
     S.CONFIRMED: {S.PACKED, S.CANCELLED},
     S.PACKED: {S.SHIPPED, S.CANCELLED},           # pickup orders: PACKED → DELIVERED instead
@@ -413,7 +449,7 @@ def available_actions(order):
     actions = [ACTION_FOR_STATUS[status] for status in allowed_moves(order)]
     if _can_be_marked_paid(order):
         actions.append("mark_paid")
-    if order.status == S.RETURNED and order.payment_status == Order.PaymentStatus.PAID:
+    if _can_be_refunded(order):
         actions.append("mark_refunded")
     if order.status in EDITABLE:
         actions.append("edit")
@@ -423,6 +459,14 @@ def available_actions(order):
     order_of_buttons = ["confirm", "pack", "ship", "deliver", "return", "cancel",
                         "mark_paid", "mark_refunded", "fiscal_receipt", "edit", "note"]
     return sorted(actions, key=order_of_buttons.index)
+
+
+def _can_be_refunded(order):
+    """
+    Paid, and the shop kept the goods: returned, or cancelled. Only a card order can be both
+    cancelled and paid, and its refund is automatic, so there this is for when that failed.
+    """
+    return order.status in {S.RETURNED, S.CANCELLED} and order.payment_status == Order.PaymentStatus.PAID
 
 
 def _can_be_marked_paid(order):
@@ -551,7 +595,11 @@ def deliver_order(order, *, by, delivered_at=None, note=""):
 
 @transaction.atomic
 def cancel_order(order, *, by, reason):
-    """Cancel before it ships: stock back on the shelf, the pending COD payment fails."""
+    """
+    Cancel before it ships: stock back on the shelf, the pending COD payment fails. A card
+    payment is sent back right after; if Stripe can't be reached, the order stays cancelled
+    and paid, and staff see the refund button.
+    """
     if not reason.strip():
         raise OrderActionError("Give a reason for cancelling.", "reason_required")
     order = _lock(order)
@@ -560,6 +608,8 @@ def cancel_order(order, *, by, reason):
     order.payments.filter(status=Payment.Status.PENDING).update(status=Payment.Status.FAILED,
                                                                 updated_at=timezone.now())
     transaction.on_commit(lambda: emails.send_order_cancelled(order), robust=True)
+    if order.payment_status == Order.PaymentStatus.PAID:
+        transaction.on_commit(lambda: mark_refunded(order, by=by), robust=True)
     return order
 
 
@@ -606,17 +656,23 @@ def mark_paid(order, *, by, note=""):
 
 @transaction.atomic
 def mark_refunded(order, *, by, note=""):
-    """We sent the money back (by bank transfer, outside the system).
-
-    Only returned orders: a cancelled order is never paid, because cash on delivery is
-    paid only after shipping and cancelling works only before it. Card payments, once
-    added, will refund a cancelled order through the payment provider instead.
+    """
+    The money goes back. Cash: staff sent it by bank transfer, this only records it. Card:
+    Stripe sends it now. The row stays locked meanwhile, so two clicks can't both do it, and
+    if our save failed afterwards, trying again is safe (refund_intent).
     """
     order = _lock(order)
-    if order.status != S.RETURNED:
-        raise OrderActionError("Only returned orders can be refunded.", "not_returned")
+    if order.status not in {S.RETURNED, S.CANCELLED}:
+        raise OrderActionError("Only returned or cancelled orders can be refunded.", "not_returned")
     if order.payment_status != Order.PaymentStatus.PAID:
         raise OrderActionError("Only paid orders can be refunded.", "invalid_payment_change")
+    card = order.payments.filter(provider="stripe", status=Payment.Status.SUCCEEDED).exclude(provider_charge_id="").first()
+    if card is not None:
+        try:
+            stripe_api.refund_intent(card.provider_charge_id)
+        except stripe_api.StripeUnavailable:
+            logger.exception("Refund for %s failed.", order.order_number)
+            raise OrderActionError("Stripe did not accept the refund. Try again.", "refund_failed") from None
     order.payment_status = Order.PaymentStatus.REFUNDED
     order.save(update_fields=["payment_status", "updated_at"])
     order.payments.filter(status=Payment.Status.SUCCEEDED).update(status=Payment.Status.REFUNDED,
