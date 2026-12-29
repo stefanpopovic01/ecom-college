@@ -266,7 +266,7 @@ REST_FRAMEWORK = {
     # control (nginx), set 1: DRF then takes the address that proxy appended.
     "NUM_PROXIES": env.int("NUM_PROXIES", default=0),
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
-    'PAGE_SIZE': 25,
+    'PAGE_SIZE': 24,  # fills the shop's product grid: rows of 4, 3 or 2
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 

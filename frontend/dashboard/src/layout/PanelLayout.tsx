@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet } from "react-router";
 
 import { useCan, useStaff } from "../auth/staff";
-import { PANEL_NAME } from "../lib/brand";
+import { Logo } from "../components/Logo";
 import { HOME_PATH } from "../paths";
 
 import { MENU } from "./menu";
@@ -64,12 +64,12 @@ export function PanelLayout() {
         >
           <span aria-hidden="true">☰</span> Meni
         </button>
-        <span className={styles.brand}>{PANEL_NAME}</span>
+        <Logo />
       </header>
 
       <aside id="meni" className={styles.sidebar} data-open={menuOpen}>
         <div className={styles.sidebarTop}>
-          <span className={styles.brand}>{PANEL_NAME}</span>
+          <Logo />
           <button ref={closeButton} type="button" className={styles.closeButton} onClick={closeMenu} aria-label="Zatvori meni">
             ✕
           </button>

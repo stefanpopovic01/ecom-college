@@ -107,8 +107,8 @@ def test_photo_files_match_the_catalog():
 def test_photos_are_linked_to_their_color():
     seed()
 
-    photos = Product.objects.get(slug="apple-iphone-15").images.order_by("sort_order")
-    assert [photo.variant and photo.variant.attributes["Boja"] for photo in photos] == ["Roze", None, "Zelena", "Crna"]
+    photos = Product.objects.get(slug="fairphone-4").images.order_by("sort_order")
+    assert [photo.variant and photo.variant.attributes["Boja"] for photo in photos] == ["Zelena", None, "Siva", None]
 
 
 def test_color_photos_name_real_colors_and_photos():

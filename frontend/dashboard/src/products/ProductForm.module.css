@@ -36,8 +36,10 @@
   margin: 0;
 }
 
+/* minmax(0, …): a select is as wide as its longest option, and would stick out of the panel. */
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
 }
 
@@ -52,7 +54,6 @@
 }
 
 .textarea {
-  padding-block: var(--space-2);
   resize: vertical;
 }
 

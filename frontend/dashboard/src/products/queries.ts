@@ -221,7 +221,7 @@ function putVariant(queryClient: QueryClient, productId: string, variant: Varian
   void queryClient.invalidateQueries({ queryKey: ["stock"] }); // Zalihe, and "Pri kraju" on the home page
 }
 
-/** A variant's stock changes, newest first, one API page (25) at a time: "Učitaj još" asks for the next. */
+/** A variant's stock changes, newest first, one API page (24) at a time: "Učitaj još" asks for the next. */
 export function useStockHistory(variantId: string) {
   return useInfiniteQuery({
     queryKey: ["variants", variantId, "history"],

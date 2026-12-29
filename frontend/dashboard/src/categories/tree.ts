@@ -15,6 +15,14 @@ export function childrenByParent(categories: Category[]) {
   return levels;
 }
 
+/** How many products are in the categories under this one, at any depth. */
+export function productsBelow(levels: Map<string | null, Category[]>, id: string): number {
+  return (levels.get(id) ?? []).reduce(
+    (sum, child) => sum + child.product_count + productsBelow(levels, child.id),
+    0,
+  );
+}
+
 /** The category and everything under it: none of them can become its parent. */
 export function selfAndDescendants(categories: Category[], id: string) {
   const ids = new Set([id]);

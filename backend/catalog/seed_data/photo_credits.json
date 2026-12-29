@@ -869,21 +869,6 @@
   "license": "Demo photo, author not stated",
   "source": "https://dummyjson.com/products/103"
  },
- "apple-ipad-10-1": {
-  "author": "Wiikiipediia",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Ipadtenthgen.jpg"
- },
- "apple-ipad-air-m2-1": {
-  "author": "KA KIT",
-  "license": "Public domain",
-  "source": "https://commons.wikimedia.org/wiki/File:Apple_iPads.PNG"
- },
- "apple-ipad-air-m2-2": {
-  "author": "KA KIT",
-  "license": "Public domain",
-  "source": "https://commons.wikimedia.org/wiki/File:Apple_iPad.png"
- },
  "apple-ipad-mini-2021-1": {
   "author": "DummyJSON",
   "license": "Demo photo, author not stated",
@@ -899,31 +884,6 @@
   "license": "Demo photo, author not stated",
   "source": "https://dummyjson.com/products/159"
  },
- "apple-ipad-mini-7-1": {
-  "author": "KA KIT",
-  "license": "Public domain",
-  "source": "https://commons.wikimedia.org/wiki/File:Apple_iPads.PNG"
- },
- "apple-ipad-mini-7-2": {
-  "author": "KA KIT",
-  "license": "Public domain",
-  "source": "https://commons.wikimedia.org/wiki/File:Apple_iPad.png"
- },
- "apple-ipad-pro-m4-1": {
-  "author": "KA KIT",
-  "license": "Public domain",
-  "source": "https://commons.wikimedia.org/wiki/File:Apple_iPad.png"
- },
- "apple-ipad-pro-m4-2": {
-  "author": "KA KIT",
-  "license": "Public domain",
-  "source": "https://commons.wikimedia.org/wiki/File:Apple_iPads.PNG"
- },
- "apple-iphone-11-1": {
-  "author": "IToms",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:IPhone_11_Product_RED.jpg"
- },
  "apple-iphone-13-pro-1": {
   "author": "DummyJSON",
   "license": "Demo photo, author not stated",
@@ -933,11 +893,6 @@
   "author": "DummyJSON",
   "license": "Demo photo, author not stated",
   "source": "https://dummyjson.com/products/123"
- },
- "apple-iphone-14-1": {
-  "author": "Hajoon0102",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:IPhone_14_Product_Red.jpg"
  },
  "apple-iphone-14-pro-1": {
   "author": "iGeeksBlog",
@@ -954,26 +909,6 @@
   "license": "CC BY-SA 4.0",
   "source": "https://commons.wikimedia.org/wiki/File:IPhone_14_Pro.jpg"
  },
- "apple-iphone-15-1": {
-  "author": "Ka Kit Pang",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:IPhone_15.png"
- },
- "apple-iphone-15-2": {
-  "author": "Ka Kit Pang",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:IPhone_%28Plus%29.png"
- },
- "apple-iphone-15-3": {
-  "author": "Ka Kit Pang",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:IPhone_%28Plus%29.png"
- },
- "apple-iphone-15-4": {
-  "author": "ThePhotoGraphIc",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Back_of_iPhone_15.jpg"
- },
  "apple-iphone-x-1": {
   "author": "DummyJSON",
   "license": "Demo photo, author not stated",
@@ -988,21 +923,6 @@
   "author": "DummyJSON",
   "license": "Demo photo, author not stated",
   "source": "https://dummyjson.com/products/124"
- },
- "apple-macbook-air-m1-1": {
-  "author": "Jelican9",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Macbook_Air_2020_%28M1%29.jpg"
- },
- "apple-macbook-air-m1-2": {
-  "author": "Wilfredo Rodríguez (Wilfredor)",
-  "license": "CC0",
-  "source": "https://commons.wikimedia.org/wiki/File:MacBook_M1.jpg"
- },
- "apple-macbook-air-m1-3": {
-  "author": "L",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Macbook_Air_M1_Silver_PNG.png"
  },
  "apple-macbook-pro-14-m1-pro-1": {
   "author": "DummyJSON",
@@ -1608,26 +1528,6 @@
   "author": "DummyJSON",
   "license": "Demo photo, author not stated",
   "source": "https://dummyjson.com/products/133"
- },
- "samsung-galaxy-s23-ultra-1": {
-  "author": "PantheraLeo1359531",
-  "license": "CC BY 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S23_Ultra%2C_512_GB%2C_Lavender_mit_S-Pen_20230416_HOF00335_RAW-Export_cens.png"
- },
- "samsung-galaxy-s23-ultra-2": {
-  "author": "PantheraLeo1359531",
-  "license": "CC BY 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S23_Ultra%2C_512_GB%2C_Lavender_20230416_HOF00324_RAW-Export_cens.png"
- },
- "samsung-galaxy-s23-ultra-3": {
-  "author": "PantheraLeo1359531",
-  "license": "CC BY 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S23_Ultra_%28512_GB%3B_12_GiB_RAM%29_%22Phantom_Black%22_20240217_HOF07459-HDR_RAW-Export_000561cens.png"
- },
- "samsung-galaxy-s23-ultra-4": {
-  "author": "PantheraLeo1359531",
-  "license": "CC BY 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S23_Ultra_%28512_GB%3B_12_GiB_RAM%29_%22Phantom_Black%22_20240217_HOF07519-HDR_RAW-Export_000571.png"
  },
  "samsung-galaxy-s7-1": {
   "author": "DummyJSON",

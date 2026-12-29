@@ -46,7 +46,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/kat
 }
 
 /**
- * A category's products: the category and all its subcategories, 25 a page, newest first
+ * A category's products: the category and all its subcategories, 24 a page, newest first
  * unless ?sort says otherwise, narrowed by any filters in the address (lib/filters.ts).
  * Reading the address makes Next render this page on every request (not cached like the
  * home page), so prices and stock are always current.

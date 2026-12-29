@@ -17,7 +17,7 @@ import { LEVEL_TABS, readFilters, shownSort, SORTS, writeFilters, type StockFilt
 import { useStock, type StockRow } from "./queries";
 import styles from "./StockPage.module.css";
 
-const PAGE_SIZE = 25; // the API's PAGE_SIZE (backend/core/settings.py)
+const PAGE_SIZE = 24; // the API's PAGE_SIZE (backend/core/settings.py)
 
 /** Which dialog is open, by variant id: it then always shows the row as it is now. */
 type OpenDialog = { kind: StockKind | "history" | "threshold"; variantId: string } | null;

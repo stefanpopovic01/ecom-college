@@ -87,7 +87,7 @@ class StaffProductFilter(django_filters.FilterSet):
     """
     Filters for the staff product list (all statuses):
 
-        ?search=majica           name or any variant's SKU contains the text
+        ?search=majica           name (diacritics ignored) or any variant's SKU contains the text
         ?status=draft            draft / active / archived
         ?category=<uuid>         exactly this category (no subcategories)
         ?in_stock=false          only products with nothing left to sell
@@ -106,7 +106,7 @@ class StaffProductFilter(django_filters.FilterSet):
         # Exists() checks the SKUs in a subquery instead of joining variants again,
         # so the annotated sums (stock, prices) aren't multiplied by the extra join.
         sku_match = ProductVariant.objects.filter(product=OuterRef("pk"), sku__icontains=value)
-        return queryset.filter(Q(name__icontains=value) | Q(Exists(sku_match)))
+        return queryset.filter(Q(name__unaccent__icontains=value) | Q(Exists(sku_match)))
 
     def filter_in_stock(self, queryset, name, value):
         if value:
@@ -134,7 +134,7 @@ class StaffStockFilter(django_filters.FilterSet):
         fields = []
 
     def filter_search(self, queryset, name, value):
-        return queryset.filter(Q(sku__icontains=value) | Q(product__name__icontains=value))
+        return queryset.filter(Q(sku__icontains=value) | Q(product__name__unaccent__icontains=value))
 
     def filter_level(self, queryset, name, value):
         on_sale = queryset.filter(product__status=Product.Status.ACTIVE)

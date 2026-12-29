@@ -3,42 +3,6 @@ from .helpers import photos, variant
 
 PRODUCTS = [
     dict(
-        name="Apple iPhone 15",
-        slug="apple-iphone-15",
-        category="mobilni-telefoni",
-        description=(
-            "Glavna kamera od 48 megapiksela, Dynamic Island na vrhu ekrana i USB-C priključak, pa "
-            "jedan kabl puni i telefon i laptop. Mat staklena leđa ne skupljaju otiske."
-        ),
-        attributes={
-            "Brend": "Apple",
-            "Ekran": "6,1\" OLED, 2556 × 1179",
-            "Procesor": "Apple A16 Bionic",
-            "RAM": "6 GB",
-            "Kamera": "48 MP + 12 MP ultraširoka",
-            "Baterija": "Do 20 h video reprodukcije",
-            "Povezivanje": "5G, USB-C",
-            "Zaštita": "IP68",
-            "Težina": "171 g",
-        },
-        variants=[
-            variant("IP15-128-RO", "84990.00", 14, Boja="Roze", Memorija="128 GB"),
-            variant("IP15-256-RO", "96990.00", 9, Boja="Roze", Memorija="256 GB"),
-            variant("IP15-128-ZE", "84990.00", 11, Boja="Zelena", Memorija="128 GB"),
-            variant("IP15-256-ZE", "96990.00", 2, Boja="Zelena", Memorija="256 GB"),
-            variant("IP15-128-CR", "84990.00", 18, Boja="Crna", Memorija="128 GB"),
-            variant("IP15-256-CR", "96990.00", 12, Boja="Crna", Memorija="256 GB"),
-        ],
-        images=photos(
-            "apple-iphone-15",
-            "Roze iPhone 15, zadnja strana",
-            "iPhone 15, prednja strana",
-            "Zeleni iPhone 15, zadnja strana",
-            "Crni iPhone 15, zadnja strana",
-        ),
-        color_photos={"Roze": 1, "Zelena": 3, "Crna": 4},
-    ),
-    dict(
         name="Apple iPhone 14 Pro",
         slug="apple-iphone-14-pro",
         category="mobilni-telefoni",
@@ -70,95 +34,6 @@ PRODUCTS = [
             "iPhone 14 Pro, prednja strana",
         ),
         color_photos={"Tamnoljubičasta": 1, "Svemirski crna": 2},
-    ),
-    dict(
-        name="Apple iPhone 14",
-        slug="apple-iphone-14",
-        category="mobilni-telefoni",
-        description=(
-            "Pouzdan telefon koji lepo snima i po mraku, a stabilizacija smiruje snimke u pokretu. "
-            "Baterija bez problema izdrži ceo dan."
-        ),
-        attributes={
-            "Brend": "Apple",
-            "Ekran": "6,1\" OLED, 2532 × 1170",
-            "Procesor": "Apple A15 Bionic",
-            "RAM": "6 GB",
-            "Kamera": "12 MP + 12 MP ultraširoka",
-            "Baterija": "Do 20 h video reprodukcije",
-            "Povezivanje": "5G, Lightning",
-            "Zaštita": "IP68",
-            "Težina": "172 g",
-        },
-        variants=[
-            variant("IP14-128-CV", "69990.00", 10, Boja="Crvena", Memorija="128 GB"),
-            variant("IP14-256-CV", "79990.00", 6, Boja="Crvena", Memorija="256 GB"),
-        ],
-        images=photos(
-            "apple-iphone-14",
-            "Crveni iPhone 14, zadnja strana",
-        ),
-    ),
-    dict(
-        name="Apple iPhone 11",
-        slug="apple-iphone-11",
-        category="mobilni-telefoni",
-        description=(
-            "Dve kamere, noćni režim i procesor koji je i danas dovoljno brz za sve aplikacije. "
-            "Odličan izbor za prvi iPhone."
-        ),
-        attributes={
-            "Brend": "Apple",
-            "Ekran": "6,1\" IPS, 1792 × 828",
-            "Procesor": "Apple A13 Bionic",
-            "RAM": "4 GB",
-            "Kamera": "12 MP + 12 MP ultraširoka",
-            "Baterija": "Do 17 h video reprodukcije",
-            "Zaštita": "IP68",
-            "Težina": "194 g",
-        },
-        variants=[
-            variant("IP11-64-CV", "37990.00", 13, compare_at_price="42990.00", Boja="Crvena", Memorija="64 GB"),
-            variant("IP11-128-CV", "41990.00", 8, compare_at_price="46990.00", Boja="Crvena", Memorija="128 GB"),
-        ],
-        images=photos(
-            "apple-iphone-11",
-            "Crveni iPhone 11, zadnja strana",
-        ),
-    ),
-    dict(
-        name="Samsung Galaxy S23 Ultra",
-        slug="samsung-galaxy-s23-ultra",
-        category="mobilni-telefoni",
-        description=(
-            "Kamera od 200 megapiksela, desetostruki optički zum i S Pen olovka u samom telefonu. Za "
-            "sve koji od telefona traže najviše."
-        ),
-        attributes={
-            "Brend": "Samsung",
-            "Ekran": "6,8\" AMOLED, 3088 × 1440, 120 Hz",
-            "Procesor": "Snapdragon 8 Gen 2",
-            "Kamera": "200 MP + 12 MP ultraširoka + 10 MP + 10 MP telefoto",
-            "Baterija": "5000 mAh",
-            "Punjenje": "45 W, bežično",
-            "Povezivanje": "5G, USB-C",
-            "Zaštita": "IP68",
-            "Težina": "234 g",
-        },
-        variants=[
-            variant("S23U-8-256-LA", "99990.00", 8, Boja="Lavanda", RAM="8 GB", Memorija="256 GB"),
-            variant("S23U-12-512-LA", "114990.00", 5, Boja="Lavanda", RAM="12 GB", Memorija="512 GB"),
-            variant("S23U-8-256-CR", "99990.00", 12, Boja="Fantomska crna", RAM="8 GB", Memorija="256 GB"),
-            variant("S23U-12-512-CR", "114990.00", 3, Boja="Fantomska crna", RAM="12 GB", Memorija="512 GB"),
-        ],
-        images=photos(
-            "samsung-galaxy-s23-ultra",
-            "Galaxy S23 Ultra u boji lavande sa S Pen olovkom",
-            "Galaxy S23 Ultra u boji lavande, zadnja strana",
-            "Crni Galaxy S23 Ultra, zadnja strana",
-            "Crni Galaxy S23 Ultra, prednja strana",
-        ),
-        color_photos={"Lavanda": 1, "Fantomska crna": 3},
     ),
     dict(
         name="Samsung Galaxy S7 edge",

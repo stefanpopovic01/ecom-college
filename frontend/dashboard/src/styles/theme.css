@@ -1,22 +1,34 @@
 /*
  * The panel's look: colours, type and sizes. Components use these variables, never
  * their own values. Deliberately quieter than the shop: neutral greys and white do the
- * work, and one near-black accent marks what can be clicked or is selected.
+ * work, and a near-black accent marks what can be clicked or is selected. The shop's amber
+ * is only on the logo, the main button of a page, the open menu item and the chart.
  */
 
 :root {
   /* Colours */
-  --color-page: #f6f6f7; /* around the content, and the sidebar */
+  --color-page: #f6f6f7; /* around the content */
   --color-surface: #ffffff; /* tables, forms, panels */
   --color-surface-hover: #f0f0f2;
   --color-text: #18181b;
   --color-muted: #63636b; /* labels, secondary text: 5.9:1 on white */
   --color-border: #e4e4e7;
   --color-border-strong: #c9c9cf; /* inputs, so their edge is visible (WCAG asks 3:1 for controls) */
-  --color-accent: #1f2328; /* near-black: main buttons, links, the active menu item, focus */
+  --color-accent: #1f2328; /* near-black: links, selected choices, focus */
   --color-accent-hover: #434a54;
   --color-accent-soft: #eceef1; /* behind a selected choice */
   --color-on-accent: #ffffff;
+  --color-brand: #ffb000; /* the shop's amber. Dark text on it; never as text on white (1.8:1) */
+  --color-brand-hover: #ffc233;
+  --color-on-brand: #101214;
+  --color-chart: #c27c00; /* the same amber, darker: 3:1 on white */
+  --color-chart-hover: #8a5200;
+  --color-sidebar: #101214; /* the menu, dark like the shop's header */
+  --color-on-sidebar: #ffffff;
+  --color-on-sidebar-muted: rgb(255 255 255 / 0.68);
+  --color-sidebar-hover: rgb(255 255 255 / 0.08);
+  --color-sidebar-active: rgb(255 255 255 / 0.13);
+  --color-sidebar-border: rgb(255 255 255 / 0.16);
   --color-danger: #b42318;
   --color-danger-hover: #912018;
   --color-danger-soft: #fef3f2;

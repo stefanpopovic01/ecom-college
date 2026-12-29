@@ -1,5 +1,6 @@
 import django_filters
 from django.db.models import Count, Exists, OuterRef, Prefetch, Q
+from django.db.models.fields.json import KeyTextTransform
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import mixins, status, viewsets
@@ -74,9 +75,14 @@ class StaffOrderFilter(django_filters.FilterSet):
         value = value.strip()
         # SKU through Exists, not a join: a join would repeat orders with several matching items.
         has_sku = OrderItem.objects.filter(order=OuterRef("pk"), sku__icontains=value)
-        return queryset.filter(
+        # The names are inside JSON. Taken out as text first, so unaccent can compare them
+        # without diacritics; in a plain JSON lookup it would be read as a key.
+        return queryset.alias(
+            shipping_name=KeyTextTransform("full_name", "shipping_address"),
+            billing_name=KeyTextTransform("full_name", "billing_address"),
+        ).filter(
             Q(order_number__icontains=value) | Q(email__icontains=value) | Q(phone__icontains=value)
-            | Q(shipping_address__full_name__icontains=value) | Q(billing_address__full_name__icontains=value)
+            | Q(shipping_name__unaccent__icontains=value) | Q(billing_name__unaccent__icontains=value)
             | Q(Exists(has_sku))
         )
 

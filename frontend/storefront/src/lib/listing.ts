@@ -6,7 +6,7 @@ type Query = Record<string, string | string[] | undefined>;
 
 // Must match PAGE_SIZE in Django's REST_FRAMEWORK settings: it's how many products one
 // page of the API holds, so it decides how many page links there are.
-export const PAGE_SIZE = 25;
+export const PAGE_SIZE = 24;
 
 /** "?page=2" gives 2, no ?page gives 1, anything else ("abc", "0", "2.5") gives null: a 404. */
 export function pageNumber(value: string | string[] | undefined): number | null {

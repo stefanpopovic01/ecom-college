@@ -79,6 +79,13 @@ def test_search_and_filter(client_for, staff_member, make_user):
     assert emails_in(client.get(USERS_URL, {"is_active": "false"})) == {"inactive@example.com"}
 
 
+def test_search_ignores_diacritics(client_for, staff_member, make_user):
+    make_user(email="kupac@example.com", first_name="Željko", last_name="Šarić")
+    client = client_for(staff_member)
+
+    assert emails_in(client.get(USERS_URL, {"search": "zeljko saric"})) == {"kupac@example.com"}
+
+
 def test_staff_without_group_cannot_list(client_for, make_user):
     """is_staff alone opens nothing: permissions come from groups."""
     no_group = make_user(email="nogroup@example.com", is_staff=True)

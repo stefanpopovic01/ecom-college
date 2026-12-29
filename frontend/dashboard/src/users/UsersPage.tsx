@@ -12,7 +12,7 @@ import { useUsers, type UserFilters, type UserRow } from "./queries";
 import { fullName, lastLoginText, rolesText, STATUS_LABELS, userStatus } from "./roles";
 import styles from "./Users.module.css";
 
-const PAGE_SIZE = 25; // the API's PAGE_SIZE (backend/core/settings.py)
+const PAGE_SIZE = 24; // the API's PAGE_SIZE (backend/core/settings.py)
 
 // The tabs: the address value, what the API filters on, the label. Staff first: it's the
 // shorter list, and the one the invite button belongs to.

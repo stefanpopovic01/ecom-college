@@ -12,7 +12,7 @@ import { STATUS_TABS } from "./labels";
 import { ProductsTable, ProductsTableSkeleton } from "./ProductsTable";
 import { useCategories, useProducts } from "./queries";
 
-const PAGE_SIZE = 25; // the API's PAGE_SIZE (backend/core/settings.py)
+const PAGE_SIZE = 24; // the API's PAGE_SIZE (backend/core/settings.py)
 const NO_FILTERS = { search: "", category: "", stock: "" } as const;
 
 export function ProductsPage() {

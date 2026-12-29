@@ -33,7 +33,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/proizvodi">
 }
 
 /**
- * Every product in the shop, 25 a page, newest first unless ?sort says otherwise, narrowed
+ * Every product in the shop, 24 a page, newest first unless ?sort says otherwise, narrowed
  * by any filters in the address. The same listing as a category page, without the
  * category: the top-level categories are pills to narrow it down in one click.
  * No slug, so nothing here can be unknown: no 404 check in a layout (docs/decisions.md,

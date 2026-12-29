@@ -64,13 +64,13 @@
   width: 100%;
   max-width: 24px;
   border-radius: 4px 4px 0 0;
-  background: var(--color-accent);
+  background: var(--color-chart);
   transform-origin: bottom;
   animation: rise 480ms var(--ease) both;
 }
 
 .column[data-active="true"] .bar {
-  background: var(--color-accent-hover);
+  background: var(--color-chart-hover);
 }
 
 /* The one moment of motion: the columns rise once when the chart first appears (off with

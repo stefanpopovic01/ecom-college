@@ -17,7 +17,7 @@ import styles from "./CategoriesPage.module.css";
 import { CategoryDialog } from "./CategoryDialog";
 import { DeleteCategoryDialog } from "./DeleteCategoryDialog";
 import { useReorderCategories } from "./queries";
-import { childrenByParent } from "./tree";
+import { childrenByParent, productsBelow } from "./tree";
 
 const THUMB_SIZE = 40;
 
@@ -171,6 +171,7 @@ function Level({
               first={index === 0}
               last={index === categories.length - 1}
               depth={depth}
+              inSubcategories={productsBelow(levels, category.id)}
               actions={actions}
             />
             {children.length > 0 && <Level categories={children} levels={levels} depth={depth + 1} actions={actions} />}
@@ -187,6 +188,7 @@ function Row({
   first,
   last,
   depth,
+  inSubcategories,
   actions,
 }: {
   category: Category;
@@ -194,6 +196,8 @@ function Row({
   first: boolean;
   last: boolean;
   depth: number;
+  /** Products in the categories under this one. */
+  inSubcategories: number;
   actions: Actions;
 }) {
   const url = thumbnailUrl(category.image ?? undefined, THUMB_SIZE);
@@ -214,7 +218,12 @@ function Row({
         {category.product_count > 0 ? (
           <Link to={`/proizvodi?kategorija=${category.id}`}>{formatProductCount(category.product_count)}</Link>
         ) : (
-          <span className={styles.muted}>Nema proizvoda</span>
+          inSubcategories === 0 && <span className={styles.muted}>Nema proizvoda</span>
+        )}
+        {inSubcategories > 0 && (
+          <span className={styles.below}>
+            {formatProductCount(inSubcategories)} u potkategorijama
+          </span>
         )}
       </div>
 

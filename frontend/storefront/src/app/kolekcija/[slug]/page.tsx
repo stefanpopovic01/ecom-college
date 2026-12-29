@@ -30,7 +30,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/kol
 }
 
 /**
- * A collection's products, 25 a page: in the order the shop chose in the admin
+ * A collection's products, 24 a page: in the order the shop chose in the admin
  * ("Preporučeno", which sends no ordering), unless ?sort says otherwise, and narrowed by
  * any filters in the address. Rendered on every request, like the category page.
  */

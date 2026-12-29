@@ -353,6 +353,7 @@ def test_stock_list_search_by_sku_or_product_name(warehouse, product):
 
     assert skus(warehouse, "?search=maj-x") == ["MAJ-XL"]
     assert skus(warehouse, "?search=TELEFON") == ["PU-50"]
+    assert skus(warehouse, "?search=punjac") == ["PU-50"]  # č typed as c
 
 
 def test_stock_list_levels_count_only_what_is_for_sale(warehouse, product):

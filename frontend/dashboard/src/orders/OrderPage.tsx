@@ -244,12 +244,21 @@ function AddressLines({ address }: { address: Address | null }) {
   );
 }
 
+/** An order without a shipment: a pickup never has one. */
+function notShippedText(order: OrderDetail) {
+  if (order.status === "cancelled") return "Nije poslato.";
+  if (order.requires_address) return "Još nije poslato.";
+  return order.status === "delivered" || order.status === "returned"
+    ? "Kupac je preuzeo porudžbinu."
+    : "Kupac preuzima sam, ne šalje se.";
+}
+
 function Delivery({ order }: { order: OrderDetail }) {
   return (
     <div className={styles.lines}>
       <span>{order.shipping_method_name}</span>
       {order.shipments.length === 0 ? (
-        <span className={styles.muted}>Još nije poslato.</span>
+        <span className={styles.muted}>{notShippedText(order)}</span>
       ) : (
         order.shipments.map((shipment) => (
           <div key={shipment.id} className={styles.record}>

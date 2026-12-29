@@ -136,7 +136,7 @@ function NewProduct({ categories, listSearch }: { categories: Category[]; listSe
         <h2>Varijante</h2>
         <p className={formStyles.hint}>
           Varijanta nosi šifru, cenu i stanje. Proizvod koji se prodaje u jednom obliku ima jednu; dodajte ih još ako
-          dolazi u više veličina ili nijansi.
+          dolazi u više boja ili sa različitom memorijom.
         </p>
         {variants.map((variant, index) => {
           const own = checked[variant.key] ?? NO_PROBLEMS;

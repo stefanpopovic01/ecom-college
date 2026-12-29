@@ -13,7 +13,7 @@ import styles from "./Discounts.module.css";
 import { useDiscountCodes, type DiscountCode, type DiscountFilters } from "./queries";
 import { CodeStatusBadge } from "./StatusBadge";
 
-const PAGE_SIZE = 25; // the API's PAGE_SIZE (backend/core/settings.py)
+const PAGE_SIZE = 24; // the API's PAGE_SIZE (backend/core/settings.py)
 
 // The tabs: the address value, what the API filters on, the label.
 const TABS = [

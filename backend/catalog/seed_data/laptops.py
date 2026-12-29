@@ -3,38 +3,6 @@ from .helpers import photos, variant
 
 PRODUCTS = [
     dict(
-        name="Apple MacBook Air 13\" M1",
-        slug="apple-macbook-air-m1",
-        category="laptopovi",
-        description=(
-            "Tanak laptop bez ventilatora: potpuno je tih, a baterija traje ceo dan. Savršen za "
-            "fakultet, posao i putovanja."
-        ),
-        attributes={
-            "Brend": "Apple",
-            "Ekran": "13,3\" IPS, 2560 × 1600",
-            "Procesor": "Apple M1",
-            "Grafika": "Integrisana",
-            "Baterija": "Do 18 h",
-            "Operativni sistem": "macOS",
-            "Povezivanje": "2 × USB-C, Wi-Fi 6",
-            "Težina": "1,29 kg",
-        },
-        variants=[
-            variant("MBA13-8-256-SI", "94990.00", 12, compare_at_price="104990.00", Boja="Svemirski siva", RAM="8 GB", Memorija="256 GB"),
-            variant("MBA13-16-512-SI", "124990.00", 5, compare_at_price="134990.00", Boja="Svemirski siva", RAM="16 GB", Memorija="512 GB"),
-            variant("MBA13-8-256-SR", "94990.00", 9, compare_at_price="104990.00", Boja="Srebrna", RAM="8 GB", Memorija="256 GB"),
-            variant("MBA13-16-512-SR", "124990.00", 0, compare_at_price="134990.00", Boja="Srebrna", RAM="16 GB", Memorija="512 GB"),
-        ],
-        images=photos(
-            "apple-macbook-air-m1",
-            "Svemirski sivi MacBook Air, pogled spreda",
-            "MacBook Air sa isključenim ekranom, pogled spreda",
-            "Srebrni MacBook Air, pogled iz ugla",
-        ),
-        color_photos={"Svemirski siva": 1, "Srebrna": 3},
-    ),
-    dict(
         name="HP EliteBook 840 G8",
         slug="hp-elitebook-840-g8",
         category="laptopovi",

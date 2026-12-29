@@ -125,6 +125,13 @@ def test_filters(place, admin, make_user, query, expected):
     assert sorted(r["order_number"] for r in rows) == sorted(by_name[n] for n in expected)
 
 
+def test_search_by_customer_name_ignores_diacritics(place, admin):
+    order = place(name="Željko Šarić")
+    place(name="Petar Ilić")
+    rows = admin.get(f"{URL}?search=zeljko saric").data["results"]
+    assert [r["order_number"] for r in rows] == [order.order_number]
+
+
 def test_search_by_part_of_order_number(place, admin):
     order = place()
     place()

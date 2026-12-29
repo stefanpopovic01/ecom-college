@@ -116,6 +116,7 @@ def test_list_available_stock_subtracts_reservations(manager, shop):
     ("status=draft", {"Nova kapa"}),
     ("status=archived", {"Stara torba"}),
     ("search=majica", {"Basic majica"}),           # by name
+    ("search=MAJIĆA", {"Basic majica"}),           # diacritics don't matter
     ("search=bm-l", {"Basic majica"}),             # by SKU, case-insensitive
     ("search=kapa-1", {"Nova kapa"}),
     ("in_stock=true", {"Basic majica", "Stara torba"}),

@@ -116,6 +116,8 @@ def test_list_filters(admin):
     assert [r["code"] for r in admin.get(f"{URL}?is_active=true").data["results"]] == ["ZIMA10"]
     assert [r["code"] for r in admin.get(f"{URL}?type=free_shipping").data["results"]] == ["DOSTAVA"]
     assert [r["code"] for r in admin.get(f"{URL}?search=zim").data["results"]] == ["ZIMA10"]
+    DiscountCode.objects.create(code="SKOLA", type="percentage", value=D("5"), description="Početak škole")
+    assert [r["code"] for r in admin.get(f"{URL}?search=pocetak").data["results"]] == ["SKOLA"]  # č typed as c
 
 
 def test_has_been_used_counts_cancelled_orders_too(admin, used_code):

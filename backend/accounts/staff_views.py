@@ -42,7 +42,7 @@ class StaffUserViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "patch", "post"]
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_fields = ["is_staff", "is_active"]
-    search_fields = ["email", "first_name", "last_name", "phone"]
+    search_fields = ["email", "first_name__unaccent", "last_name__unaccent", "phone"]
     ordering_fields = ["created_at", "email", "last_login"]
     ordering = ["-created_at"]
 

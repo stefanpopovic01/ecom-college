@@ -32,15 +32,15 @@
 }
 
 .button-primary {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
 }
 
 .button-primary:hover {
-  border-color: var(--color-accent-hover);
-  background: var(--color-accent-hover);
-  color: var(--color-on-accent);
+  border-color: var(--color-brand-hover);
+  background: var(--color-brand-hover);
+  color: var(--color-on-brand);
 }
 
 /* Can't be undone (cancel, return): red text on the page, solid red where it's confirmed. */
@@ -89,6 +89,11 @@
   font: inherit;
   font-size: var(--text-base);
   font-weight: 400;
+}
+
+/* More than one line of text needs room above and below it. */
+textarea.input {
+  padding-block: var(--space-2);
 }
 
 /* The API said this value is wrong. */

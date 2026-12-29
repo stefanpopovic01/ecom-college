@@ -62,8 +62,8 @@ COLLECTIONS = {
         description="Uređaji koje kupci najčešće biraju.",
         show_on_home=True,
         products=[
-            "apple-iphone-15", "sony-playstation-5", "apple-airpods-max", "apple-macbook-air-m1",
-            "samsung-galaxy-s23-ultra", "sony-dualsense", "bose-soundlink-micro", "xiaomi-mi-smart-band-4",
+            "apple-iphone-13-pro", "sony-playstation-5", "apple-airpods-max", "apple-macbook-pro-14-m1-pro",
+            "google-pixel-8", "sony-dualsense", "bose-soundlink-micro", "xiaomi-mi-smart-band-4",
         ],
     ),
     "za-studente": dict(
@@ -71,7 +71,7 @@ COLLECTIONS = {
         description="Sve za predavanja, učenje i pauzu između ispita.",
         show_on_home=True,
         products=[
-            "lenovo-yoga-920", "apple-ipad-10", "logitech-mx-master-3s", "solimo-ranac-za-laptop",
+            "lenovo-yoga-920", "apple-ipad-mini-2021", "logitech-mx-master-3s", "solimo-ranac-za-laptop",
             "amazon-kindle-paperwhite", "bose-quietcomfort-25", "google-pixel-6", "eono-usb-memorija",
         ],
     ),

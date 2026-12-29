@@ -17,7 +17,7 @@ type Orders = {
 };
 
 /**
- * The logged-in customer's orders, newest first, 25 to a page (the API's page size).
+ * The logged-in customer's orders, newest first, 24 to a page (the API's page size).
  * Starts once there's a user; loadMore() adds the next page under the ones shown.
  */
 export function useCustomerOrders(loggedIn: boolean): Orders {

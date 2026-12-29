@@ -22,7 +22,7 @@ import {
 } from "./queries";
 import { CodeStatusBadge } from "./StatusBadge";
 
-const PAGE_SIZE = 25; // the API's PAGE_SIZE (backend/core/settings.py)
+const PAGE_SIZE = 24; // the API's PAGE_SIZE (backend/core/settings.py)
 
 /** /popusti/:id: what the code gives, its limits, and the orders that used it. */
 export function DiscountPage() {

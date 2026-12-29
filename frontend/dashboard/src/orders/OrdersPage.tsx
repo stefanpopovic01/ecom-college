@@ -11,7 +11,7 @@ import styles from "../components/ListPage.module.css";
 import { OrdersTable, OrdersTableSkeleton } from "./OrdersTable";
 import { useOrders, useOrderSummary } from "./queries";
 
-const PAGE_SIZE = 25; // the API's PAGE_SIZE (backend/core/settings.py)
+const PAGE_SIZE = 24; // the API's PAGE_SIZE (backend/core/settings.py)
 
 export function OrdersPage() {
   const [params, setParams] = useSearchParams();

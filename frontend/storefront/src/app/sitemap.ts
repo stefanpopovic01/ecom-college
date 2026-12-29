@@ -41,7 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
  * rather than replaced by one that's missing every product.
  */
 
-/** Every product, page after page (25 a page) until there's no next one. */
+/** Every product, page after page (24 a page) until there's no next one. */
 async function allProducts() {
   const products: { slug: string }[] = [];
   for (let page = 1; ; page++) {

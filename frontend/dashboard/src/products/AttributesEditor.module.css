@@ -19,7 +19,6 @@
 /* One line to start with, growing with the text (where the browser can). */
 .value {
   min-height: 2.5rem;
-  padding-block: var(--space-2);
   resize: vertical;
   field-sizing: content;
 }

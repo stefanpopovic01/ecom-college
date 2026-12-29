@@ -23,7 +23,7 @@ class StaffDiscountCodeFilter(django_filters.FilterSet):
         fields = ["is_active"]
 
     def filter_search(self, queryset, name, value):
-        return queryset.filter(Q(code__icontains=value.strip()) | Q(description__icontains=value.strip()))
+        return queryset.filter(Q(code__icontains=value.strip()) | Q(description__unaccent__icontains=value.strip()))
 
 
 class StaffDiscountCodeViewSet(viewsets.ModelViewSet):
