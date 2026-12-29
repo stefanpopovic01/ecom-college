@@ -1,0 +1,67 @@
+.panel {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  max-width: 32rem;
+  margin-top: var(--space-6);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-soft);
+}
+
+.panel > div,
+.form {
+  width: 100%;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.heading {
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.muted {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.problem {
+  color: var(--color-danger);
+}
+
+.button {
+  padding: 0.95rem 1.75rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-text);
+  color: var(--color-background);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.25s var(--ease);
+}
+
+.button:hover:not([aria-disabled="true"]) {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.button[aria-disabled="true"] {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.skeleton {
+  display: block;
+  height: 12rem;
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 30rem) {
+  .panel {
+    padding: var(--space-5);
+  }
+}

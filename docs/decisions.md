@@ -184,6 +184,10 @@ Both numbers come from the environment, so a shop that sells in bulk can raise t
 
 **The card form is on our own page, not Stripe's.** Stripe's hosted payment page has no Serbian. The card fields are still Stripe's iframes: the number goes from the browser straight to Stripe and never reaches our server.
 
+**A refused card doesn't lose the order.** Checkout checks that the card fields are filled in, places the order, then pays. Whatever the bank says, the order's page opens next: paid, or with the reason and the same form to try again. So there is one place to continue a payment, also for a customer who left and came back.
+
+**Stripe's script loads only when a card form is shown.** Without its fraud signals, so Stripe doesn't follow visitors through the shop. The CSP allows only the Stripe addresses the card form needs.
+
 **The order exists before the payment.** It waits as `awaiting_payment` with its stock reserved for 30 minutes, so nobody pays for something that sold out meanwhile. Paid: the stock is sold, the order becomes an ordinary new one and the confirmation email goes out.
 
 **Two ways to learn about a payment, one function.** The customer's page asks our API, which asks Stripe; Stripe's signed webhook covers a closed tab. Both end in `card_payments.settle`, which works in any order and any number of times. What the browser claims is never used.

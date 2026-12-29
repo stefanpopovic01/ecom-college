@@ -10,6 +10,7 @@
     "api:types": "openapi-typescript openapi.yaml -o src/lib/api/schema.d.ts"
   },
   "dependencies": {
+    "@stripe/stripe-js": "^10.5.1",
     "next": "16.5.2",
     "openapi-fetch": "^0.17.0",
     "react": "19.3.1",

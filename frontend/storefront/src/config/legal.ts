@@ -36,7 +36,7 @@ export const legalPages: LegalPage[] = [
     slug: "dostava-i-placanje",
     title: "Dostava i plaćanje",
     description: `Kako, gde i za koliko stižu porudžbine iz radnje ${shop.name}, i kako se plaćaju.`,
-    updated: "2026-12-21",
+    updated: "2026-12-29",
     sections: [
       {
         id: "nacini-isporuke",
@@ -59,7 +59,12 @@ export const legalPages: LegalPage[] = [
         id: "placanje",
         heading: "Plaćanje",
         body: [
-          "Plaćate pouzećem: iznos porudžbine dajete kuriru gotovinom kada Vam donese paket, ili ga plaćate u radnji ako porudžbinu preuzimate lično.",
+          "Možete da platite na dva načina:",
+          [
+            "Pouzećem: iznos porudžbine dajete kuriru gotovinom kada Vam donese paket, ili ga plaćate u radnji ako porudžbinu preuzimate lično.",
+            "Karticom: plaćate odmah, pri poručivanju. Banka može da traži da plaćanje potvrdite, na primer kodom ili u svojoj aplikaciji.",
+          ],
+          "Plaćanje karticom obavlja Stripe. Podatke sa kartice unosite direktno kod njega, preko šifrovane veze; mi ih ne vidimo i ne čuvamo. Ako plaćanje ne uspe, proizvode čuvamo 30 minuta da pokušate ponovo, a zatim se porudžbina otkazuje i ništa se ne naplaćuje.",
           "Sve cene su u dinarima i uključuju PDV. Ukupan iznos, sa dostavom, vidite pre nego što pošaljete porudžbinu. Uz svaku porudžbinu dobijate fiskalni račun.",
         ],
       },
@@ -77,7 +82,7 @@ export const legalPages: LegalPage[] = [
     slug: "povracaj-i-reklamacije",
     title: "Povraćaj i reklamacije",
     description: `Kako odustati od kupovine u roku od 14 dana i kako prijaviti reklamaciju u radnji ${shop.name}.`,
-    updated: "2026-12-28",
+    updated: "2026-12-29",
     sections: [
       {
         id: "pravo-na-odustanak",
@@ -92,7 +97,7 @@ export const legalPages: LegalPage[] = [
         heading: "Vraćanje proizvoda i novca",
         body: [
           "Proizvod nam vratite najkasnije 14 dana od dana kada ste nam poslali izjavu o odustanku. Trošak vraćanja snosite Vi, a uputstvo za slanje dobijate u odgovoru na mejl.",
-          "Novac, zajedno sa troškom prvobitne dostave, vraćamo najkasnije 14 dana od dana kada smo primili Vašu izjavu, na tekući račun koji nam navedete. Povraćaj možemo odložiti dok ne primimo proizvod.",
+          "Novac, zajedno sa troškom prvobitne dostave, vraćamo najkasnije 14 dana od dana kada smo primili Vašu izjavu, na tekući račun koji nam navedete, a ako ste platili karticom, na istu karticu. Povraćaj možemo odložiti dok ne primimo proizvod.",
           "Proizvod možete da otpakujete i pregledate, ali treba da ga vratite nekorišćenog, sa svom opremom i u originalnom pakovanju. Za umanjenu vrednost proizvoda zbog rukovanja koje nije neophodno da biste ga pregledali odgovarate Vi.",
         ],
       },
@@ -121,7 +126,7 @@ export const legalPages: LegalPage[] = [
               "Datum prijema robe: ______",
               "Ime i prezime: ______",
               "Adresa: ______",
-              "Broj tekućeg računa za povraćaj novca: ______",
+              "Broj tekućeg računa za povraćaj novca (ako niste platili karticom): ______",
               "Datum: ______",
             ],
           },
@@ -142,7 +147,7 @@ export const legalPages: LegalPage[] = [
     slug: "uslovi-kupovine",
     title: "Uslovi kupovine",
     description: `Uslovi pod kojima se kupuje u internet radnji ${shop.name}.`,
-    updated: "2026-12-28",
+    updated: "2026-12-29",
     sections: [
       {
         id: "opste",
@@ -176,15 +181,15 @@ export const legalPages: LegalPage[] = [
         id: "porucivanje",
         heading: "Poručivanje",
         body: [
-          "Porudžbinu šaljete dugmetom „Poruči”, sa ili bez naloga. Odmah zatim dobijate mejl sa brojem i sadržajem porudžbine.",
-          "Ugovor je zaključen kada porudžbinu potvrdimo telefonom ili mejlom. Ako proizvod u međuvremenu nije na stanju ili porudžbinu ne možemo da isporučimo, javljamo Vam se i porudžbina se ne naplaćuje.",
+          "Porudžbinu šaljete dugmetom „Poruči”, ili „Poruči i plati” ako plaćate karticom, sa ili bez naloga. Odmah zatim dobijate mejl sa brojem i sadržajem porudžbine.",
+          "Ugovor je zaključen kada porudžbinu potvrdimo telefonom ili mejlom. Ako proizvod u međuvremenu nije na stanju ili porudžbinu ne možemo da isporučimo, javljamo Vam se i porudžbina se ne naplaćuje, a ako ste je već platili karticom, novac vraćamo na istu karticu.",
         ],
       },
       {
         id: "placanje-i-isporuka",
         heading: "Plaćanje i isporuka",
         body: [
-          "Plaćanje je pouzećem. Načine, cene i rokove isporuke opisuje stranica „Dostava i plaćanje”.",
+          "Plaćate pouzećem ili karticom. Načine plaćanja, cene i rokove isporuke opisuje stranica „Dostava i plaćanje”.",
         ],
       },
       {
@@ -215,7 +220,7 @@ export const legalPages: LegalPage[] = [
     slug: "privatnost",
     title: "Privatnost",
     description: `Koje podatke ${shop.name} prikuplja, zašto, koliko ih čuva i koja su Vaša prava.`,
-    updated: "2026-12-21",
+    updated: "2026-12-29",
     sections: [
       {
         id: "rukovalac",
@@ -232,6 +237,7 @@ export const legalPages: LegalPage[] = [
             "Pri poručivanju: ime i prezime, email, broj telefona, adresu za dostavu i račun, napomenu i sadržaj porudžbine.",
             "Ako napravite nalog: ime, prezime, email, telefon, sačuvane adrese, omiljene proizvode i recenzije. Uz objavljenu recenziju svi vide Vaše ime i početno slovo prezimena. Lozinku čuvamo samo u obliku koji ne može da se pročita, pa je ni mi ne znamo.",
             "Ako se prijavite preko Google naloga: ime i email koje nam Google prosledi. Dugme za tu prijavu dolazi sa Googleovih servera, pa na stranicama za prijavu i registraciju Google vidi Vašu IP adresu, čak i ako ga ne kliknete.",
+            "Ako plaćate karticom: podatke sa kartice prima samo Stripe, koji obavlja plaćanje, i pri tome vidi i Vašu IP adresu. Mi dobijamo samo potvrdu da je porudžbina plaćena.",
             "Tehnički: IP adresu i vreme zahteva, u zapisima servera, radi bezbednosti i otklanjanja grešaka.",
           ],
         ],
@@ -253,7 +259,7 @@ export const legalPages: LegalPage[] = [
         id: "primaoci",
         heading: "Kome ih prosleđujemo",
         body: [
-          "Samo onima bez kojih porudžbina ne može da stigne do Vas: kurirskoj službi (ime, adresa, telefon), pružaocu usluge slanja mejlova, kompanijama koje nam pružaju serverski prostor i knjigovođi. Svi oni podatke smeju da koriste samo za tu namenu.",
+          "Samo onima bez kojih porudžbina ne može da stigne do Vas: kurirskoj službi (ime, adresa, telefon), pružaocu usluge slanja mejlova, kompaniji Stripe ako plaćate karticom (iznos i broj porudžbine), kompanijama koje nam pružaju serverski prostor i knjigovođi. Svi oni podatke smeju da koriste samo za tu namenu.",
         ],
       },
       {
@@ -272,6 +278,7 @@ export const legalPages: LegalPage[] = [
         heading: "Kolačići i lokalno skladište",
         body: [
           "Koristimo samo ono bez čega radnja ne radi: kolačiće za prijavu na nalog i za zaštitu formulara, i zapis u pregledaču koji pamti Vašu korpu. Ne koristimo kolačiće za analitiku ni za reklame, pa za njih ne tražimo pristanak.",
+          "Ako izaberete plaćanje karticom, Stripe u svojim poljima za karticu može da postavi tehnički kolačić koji služi za zaštitu od zloupotreba.",
         ],
       },
       {

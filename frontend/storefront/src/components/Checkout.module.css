@@ -138,6 +138,11 @@
   outline-offset: 2px;
 }
 
+/* The card's fields, under the two ways to pay. */
+.card {
+  margin-top: var(--space-5);
+}
+
 .radio {
   width: 1.125rem;
   height: 1.125rem;

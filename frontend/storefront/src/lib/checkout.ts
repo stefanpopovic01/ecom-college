@@ -17,6 +17,10 @@ export function checkoutErrorMessage(code: string | undefined, status: number) {
       return "Neki proizvodi više nisu u prodaji. Otvorite korpu i uklonite ih.";
     case "shipping_method_unavailable":
       return "Ovaj način isporuke trenutno nije dostupan. Izaberite drugi.";
+    case "card_unavailable":
+      return "Plaćanje karticom trenutno nije dostupno. Izaberite plaćanje pouzećem.";
+    case "card_total_too_low":
+      return "Iznos je premali za plaćanje karticom. Izaberite plaćanje pouzećem.";
     case "address_required":
       return "Popunite adresu.";
     case "too_many_open_orders":

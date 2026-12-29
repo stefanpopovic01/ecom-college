@@ -7,6 +7,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import { browserApi } from "@/lib/api/browser";
 import type { components } from "@/lib/api/schema";
+import { askPayment, cardPayments, PAYMENT_FAILED, rememberProblem } from "@/lib/card";
 import { cartHeaders } from "@/lib/cart-token";
 import { ALL_PRODUCTS_HREF, readAttributes } from "@/lib/catalog";
 import {
@@ -22,6 +23,7 @@ import { customerOrderHref, guestOrderHref } from "@/lib/orders";
 
 import { useAccount } from "./AccountProvider";
 import { AddressFields, readAddress } from "./AddressFields";
+import { CardFields, type CardForm } from "./CardFields";
 import { useCart } from "./CartProvider";
 import styles from "./Checkout.module.css";
 import { DiscountCodeField } from "./DiscountCodeField";
@@ -75,6 +77,8 @@ export function Checkout({ methods }: Props) {
   const [codeError, setCodeError] = useState<string | null>(null);
 
   const [billingSame, setBillingSame] = useState(true);
+  const [byCard, setByCard] = useState(false);
+  const card = useRef<CardForm>(null);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -146,6 +150,8 @@ export function Checkout({ methods }: Props) {
       setFormError("Sačekajte da se izračuna ukupan iznos.");
       return;
     }
+    // Before ordering: an order shouldn't wait for a card number that isn't all there.
+    if (byCard && !card.current?.check()) return;
 
     const data = new FormData(event.currentTarget);
     const text = (name: string) => String(data.get(name) ?? "").trim();
@@ -163,7 +169,7 @@ export function Checkout({ methods }: Props) {
           email: text("email"),
           phone: text("phone"),
           shipping_method: methodId,
-          payment_method: "cod",
+          payment_method: byCard ? "card" : "cod",
           shipping_address: needsAddress ? readAddress(data, "shipping") : undefined,
           billing_same_as_shipping: sameAsShipping,
           billing_address: sameAsShipping ? undefined : readAddress(data, "billing"),
@@ -176,6 +182,9 @@ export function Checkout({ methods }: Props) {
       });
 
       if (placed) {
+        // The order now waits for payment, its products are kept. Not by what's chosen here
+        // but by the order: a repeated request returns the one placed the first time.
+        if (placed.status === "awaiting_payment") await payByCard(placed);
         setPlacedNumber(placed.order_number);
         refresh(); // the cart is ordered now: the provider forgets it and the count disappears
         // replace, not push: Back shouldn't return to a checkout whose cart is gone.
@@ -215,6 +224,19 @@ export function Checkout({ methods }: Props) {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  /**
+   * Pay with the card in the fields. Whatever happens, the order's page opens next: paid, or
+   * with the reason and the same form to try again.
+   */
+  async function payByCard(order: components["schemas"]["CheckoutOrder"]) {
+    const key = order.guest_token ? { token: order.guest_token } : { orderNumber: order.order_number };
+    const payment = await askPayment(key);
+    if (!card.current || (payment && !payment.client_secret)) return; // the order's page handles it
+    const problem = payment?.client_secret ? await card.current.pay(payment.client_secret) : PAYMENT_FAILED;
+    if (problem) rememberProblem(order.order_number, problem);
+    else await askPayment(key); // our API asks Stripe and marks the order paid
   }
 
   // Before the empty-cart check: once the order is placed, the cart is empty on purpose.
@@ -335,12 +357,48 @@ export function Checkout({ methods }: Props) {
           )}
         </fieldset>
 
-        <section className={styles.section} aria-labelledby="payment-heading">
-          <h2 id="payment-heading" className={styles.heading}>
-            Plaćanje
-          </h2>
-          <p>Plaćanje pouzećem: gotovinom kuriru pri preuzimanju, ili u radnji ako preuzimate lično.</p>
-        </section>
+        <fieldset className={styles.section}>
+          <legend className={styles.heading}>Plaćanje</legend>
+          <div className={styles.methods}>
+            <label className={styles.method}>
+              <input
+                type="radio"
+                name="payment_method"
+                checked={!byCard}
+                onChange={() => setByCard(false)}
+                disabled={submitting}
+                className={styles.radio}
+              />
+              <span className={styles.methodText}>
+                <span className={styles.methodName}>Pouzećem</span>
+                <span className={styles.muted}>
+                  {needsAddress ? "Gotovinom kuriru, kada Vam donese paket" : "U radnji, kada preuzmete porudžbinu"}
+                </span>
+              </span>
+            </label>
+            {cardPayments && (
+              <label className={styles.method}>
+                <input
+                  type="radio"
+                  name="payment_method"
+                  checked={byCard}
+                  onChange={() => setByCard(true)}
+                  disabled={submitting}
+                  className={styles.radio}
+                />
+                <span className={styles.methodText}>
+                  <span className={styles.methodName}>Karticom</span>
+                  <span className={styles.muted}>Visa, Mastercard i druge, plaćate odmah</span>
+                </span>
+              </label>
+            )}
+          </div>
+          {byCard && (
+            <div className={styles.card}>
+              <CardFields ref={card} />
+            </div>
+          )}
+        </fieldset>
 
         <div className={fieldStyles.field}>
           <label htmlFor="field-customer_note" className={fieldStyles.label}>
@@ -454,7 +512,13 @@ export function Checkout({ methods }: Props) {
           className={styles.submit}
           aria-disabled={submitting || !totals || cart?.has_issues}
         >
-          {submitting ? "Šaljem porudžbinu…" : "Poruči"}
+          {byCard
+            ? submitting
+              ? "Plaćanje je u toku…"
+              : "Poruči i plati"
+            : submitting
+              ? "Šaljem porudžbinu…"
+              : "Poruči"}
         </button>
         <p className={`${styles.muted} ${styles.terms}`}>
           Poručivanjem prihvatate <Link href="/uslovi-kupovine">Uslove kupovine</Link>.

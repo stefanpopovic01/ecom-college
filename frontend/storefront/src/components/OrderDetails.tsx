@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 
 import { shop } from "@/config/shop";
 import { readAttributes } from "@/lib/catalog";
+import type { OrderKey } from "@/lib/card";
 import { formatDate, formatPrice } from "@/lib/format";
 import {
   type OrderAddress,
@@ -17,26 +18,29 @@ import {
 } from "@/lib/orders";
 import { reviewsHref } from "@/lib/reviews";
 
+import { CardPayment } from "./CardPayment";
 import styles from "./OrderDetails.module.css";
 
 /**
  * One order as its customer sees it: what it is, where it is, what it cost. The same for a
  * guest (opened by the signed link) and a logged-in customer (opened from their account);
- * OrderView and CustomerOrderView only load it.
+ * OrderView and CustomerOrderView only load it, and load it again (onChange) when a card
+ * payment changed it.
  */
-export function OrderDetails({ order }: { order: ShownOrder }) {
+export function OrderDetails({ order, orderKey, onChange }: { order: ShownOrder; orderKey: OrderKey; onChange: () => void }) {
   const status = order.status ?? "pending";
   const shipping = readAddress(order.shipping_address);
   const billing = readAddress(order.billing_address);
   const pickup = shipping === null;
   // Usually billing is a copy of the delivery address: don't show the same lines twice.
   const separateBilling = billing !== null && !sameAddress(billing, shipping);
-  const { title, text } = orderHeadline(status, pickup);
+  const { title, text } = orderHeadline(order, pickup);
   const heading = useRef<HTMLHeadingElement>(null);
 
   // Right after ordering the customer arrives here from the button: focus moves to the
-  // heading, so a screen reader starts with "Hvala, porudžbina je primljena".
-  useEffect(() => heading.current?.focus(), []);
+  // heading, so a screen reader starts with "Hvala, porudžbina je primljena". Again after
+  // paying on this page, when the heading changes.
+  useEffect(() => heading.current?.focus(), [status]);
 
   return (
     <article>
@@ -51,6 +55,7 @@ export function OrderDetails({ order }: { order: ShownOrder }) {
         </p>
       </header>
 
+      {status === "awaiting_payment" && <CardPayment order={order} orderKey={orderKey} onChange={onChange} />}
       <Progress status={status} pickup={pickup} />
 
       <div className={styles.columns}>
@@ -120,7 +125,7 @@ export function OrderDetails({ order }: { order: ShownOrder }) {
           </section>
           <section>
             <h2 className={styles.heading}>Plaćanje</h2>
-            <p>{paymentText(order.payment_status)}</p>
+            <p>{paymentText(order)}</p>
           </section>
           {billing && separateBilling && (
             <section>
@@ -135,7 +140,10 @@ export function OrderDetails({ order }: { order: ShownOrder }) {
             </section>
           )}
           <p className={styles.muted}>
-            Potvrdu smo poslali na {order.email}. Pitanja o porudžbini? Pišite nam na{" "}
+            {/* A card order's confirmation goes out when it's paid. */}
+            {status === "awaiting_payment" && `Potvrdu šaljemo na ${order.email} kada platite. `}
+            {(order.payment_method !== "card" || order.payment_status !== "unpaid") && `Potvrdu smo poslali na ${order.email}. `}
+            Pitanja o porudžbini? Pišite nam na{" "}
             <a href={`mailto:${shop.contact.email}`}>{shop.contact.email}</a>.
           </p>
         </aside>

@@ -54,8 +54,15 @@ export function orderSteps(pickup: boolean): { status: Status; label: string }[]
 }
 
 /** The page's heading and the line under it: the same page right after ordering and weeks later. */
-export function orderHeadline(status: Status, pickup: boolean) {
-  switch (status) {
+export function orderHeadline(order: ShownOrder, pickup: boolean) {
+  // An unpaid card order is only ever cancelled because its time ran out.
+  if (order.status === "cancelled" && order.payment_method === "card" && order.payment_status === "unpaid") {
+    return {
+      title: "Vreme za plaćanje je isteklo",
+      text: "Porudžbina je otkazana i ništa nije naplaćeno. Ako i dalje želite proizvode, poručite ih ponovo.",
+    };
+  }
+  switch (order.status) {
     case "awaiting_payment":
       return { title: "Porudžbina čeka plaćanje", text: "Artikle čuvamo dok ne platite karticom." };
     case "pending":
@@ -77,11 +84,23 @@ export function orderHeadline(status: Status, pickup: boolean) {
       return { title: "Porudžbina je otkazana", text: "Ako imate pitanja o otkazivanju, pišite nam." };
     case "returned":
       return { title: "Porudžbina je vraćena", text: "Ako imate pitanja o povraćaju, pišite nam." };
+    default:
+      return { title: "Porudžbina", text: "" };
   }
 }
 
-export function paymentText(status: GuestOrder["payment_status"]) {
-  switch (status) {
+export function paymentText(order: ShownOrder) {
+  if (order.payment_method === "card") {
+    switch (order.payment_status) {
+      case "paid":
+        return "Plaćeno karticom.";
+      case "refunded":
+        return "Novac je vraćen na karticu.";
+      default:
+        return order.status === "cancelled" ? "Karticom, nije plaćeno." : "Karticom, čeka se plaćanje.";
+    }
+  }
+  switch (order.payment_status) {
     case "paid":
       return "Plaćeno pouzećem.";
     case "refunded":

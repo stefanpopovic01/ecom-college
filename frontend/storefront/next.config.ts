@@ -10,6 +10,9 @@ const cloudinary = `https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDIN
 // Google login's button (login and registration pages only): exactly the addresses Google
 // documents for its Identity Services with a CSP, nothing else of Google's.
 const googleLogin = "https://accounts.google.com/gsi/";
+// Card payments: Stripe's script, its frames (the card fields, and the bank's confirmation
+// window) and its API, as Stripe documents for a CSP.
+const stripe = "https://js.stripe.com https://*.js.stripe.com";
 
 /**
  * Content Security Policy: the browser refuses anything a page tries to load or contact
@@ -25,12 +28,12 @@ const googleLogin = "https://accounts.google.com/gsi/";
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${googleLogin}client`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${googleLogin}client ${stripe}`,
   `style-src 'self' 'unsafe-inline' ${googleLogin}style`,
-  `frame-src ${googleLogin}`, // the button and its popup are Google's own frames
+  `frame-src ${googleLogin} ${stripe} https://hooks.stripe.com`, // Google's button and Stripe's card fields are their own frames
   `img-src 'self' data: blob: ${cloudinary}`,
   "font-src 'self'", // next/font serves Manrope from the shop's own address
-  `connect-src 'self' ${api} ${googleLogin}`,
+  `connect-src 'self' ${api} ${googleLogin} https://api.stripe.com`,
   "frame-ancestors 'none'", // no other site may show the shop in a frame (clickjacking)
   "form-action 'self'", // forms (the search) only send to the shop itself
   "base-uri 'self'",

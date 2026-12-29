@@ -95,7 +95,7 @@ export const shop = {
       },
       {
         question: "Kako se plaća?",
-        answer: "Plaćate pouzećem: iznos porudžbine dajete kuriru kada Vam donese paket.",
+        answer: "Pouzećem, kada Vam kurir donese paket, ili odmah karticom pri poručivanju.",
       },
       {
         question: "Kako da pratim porudžbinu?",

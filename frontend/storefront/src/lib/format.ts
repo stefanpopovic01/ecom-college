@@ -50,6 +50,13 @@ export function formatDate(iso: string): string {
   return numericDate.format(new Date(iso));
 }
 
+const clock = new Intl.DateTimeFormat("sr-Latn-RS", { hour: "2-digit", minute: "2-digit", hour12: false });
+
+/** "14:35", in the visitor's own time zone. */
+export function formatTime(iso: string): string {
+  return clock.format(new Date(iso));
+}
+
 /** "+381601234567" (how the API stores it) as Serbians write it: "0601234567". The API takes either. */
 export function localPhone(phone: string | null | undefined): string {
   return phone?.startsWith("+381") ? `0${phone.slice(4)}` : (phone ?? "");

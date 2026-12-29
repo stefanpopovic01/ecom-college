@@ -98,6 +98,7 @@ export default defineConfig({
         NEXT_PUBLIC_API_URL: API,
         NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: "e2e-fake-cloud",
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: "",
+        NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "",
         SITE_URL: SHOP,
       },
       timeout: 300_000,

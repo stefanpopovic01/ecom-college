@@ -1,0 +1,36 @@
+/* The number on its own row, the two short fields side by side under it. */
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.fields > :first-child,
+.note {
+  grid-column: 1 / -1;
+}
+
+/* The same box as .input in FormField; Stripe puts its frame inside and these classes on it. */
+.box {
+  min-height: 3.125rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  transition: border-color 0.2s var(--ease);
+}
+
+.box:hover {
+  border-color: var(--color-muted);
+}
+
+.box:global(.StripeElement--focus) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+  border-color: var(--color-text);
+}
+
+.invalid {
+  border-color: var(--color-danger);
+}

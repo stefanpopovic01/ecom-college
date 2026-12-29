@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import styles from "@/app/nalog/account.module.css";
 import { shop } from "@/config/shop";
@@ -22,6 +22,8 @@ type State = { kind: "loading" } | { kind: "missing" } | { kind: "failed" } | { 
 export function CustomerOrderView({ orderNumber }: { orderNumber: string }) {
   const user = useRequireLogin();
   const [state, setState] = useState<State>({ kind: "loading" });
+  const [round, setRound] = useState(0); // raised to load the order again
+  const reload = useCallback(() => setRound((old) => old + 1), []);
 
   useEffect(() => {
     if (!user) return;
@@ -39,7 +41,7 @@ export function CustomerOrderView({ orderNumber }: { orderNumber: string }) {
     return () => {
       cancelled = true;
     };
-  }, [user, orderNumber]);
+  }, [user, orderNumber, round]);
 
   if (!user) return <AccountSkeleton />;
 
@@ -49,7 +51,7 @@ export function CustomerOrderView({ orderNumber }: { orderNumber: string }) {
         Sve porudžbine
       </Link>
       {state.kind === "loading" && <OrderSkeleton />}
-      {state.kind === "found" && <OrderDetails order={state.order} />}
+      {state.kind === "found" && <OrderDetails order={state.order} orderKey={{ orderNumber }} onChange={reload} />}
       {state.kind === "missing" && (
         <OrderMessage title="Porudžbina nije pronađena">
           Na ovom nalogu nema porudžbine sa brojem {orderNumber}. Ako ste je poručili bez prijave, otvorite je iz
